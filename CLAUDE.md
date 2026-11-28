@@ -12,7 +12,7 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
 - Signed with the fixed key `app/bolchi.keystore` (password `bolchi123`), so new builds install over old ones.
 - Bump `versionCode`/`versionName` in `app/build.gradle` for each release. GitHub's build number runs ahead of the app version.
 - No Android SDK in Claude's workspace: only GitHub can compile. Pure-Java parts (`Words`, `EmojiHints`, `Calc`, `Spoken`, translit) can be tested locally with `javac`.
-- Latest release: **app version 144 = build-232** (20 Nov 2026). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
+- Latest release: see the newest version block below (144 = build-232, 20 Nov 2026). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
 - Cloud sessions work on their own branch (`ccr-...`). To compile-check without a release, run the workflow on that branch (GitHub Actions `workflow_dispatch`
   of `build.yml`, about 1 minute). To release, fast-forward `main` to the branch. A head commit with `[skip ci]` makes NO build, so the last commit pushed to `main` must not carry it.
 
@@ -652,6 +652,18 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   - Known gaps: "pleas" / "cal" (real words), "aa" typos (pleaae), apostrophe typos (does'nt), digits in chat words (2day, b4), a mark after a closing bracket / quote, NBSP as a space, two-step fixes (thankyou + its) complete on a second tap, compound splits only for the known table,
     unknown first names that are one finger slip from a word (sumit -> summit) can still change when typed lower case and not in the phone book. Agent review of 0b03739..HEAD found and fixed: automatic switch closing Banglish sentences, layout key ignoring listening, pending phonetic letters, emoji search overriding the start rule, undo with a selection.
 
+- Versions 145-146 (another session): chats start on English keys typing Banglish; saved long numbers (Aadhaar) offered from 2 digits.
+- Version 147 (Tara, 29 Nov, screen recording in the Claude app: "typing is horrible, slow, keyboard is going, unable to write, always typo"). Video, measured frame by frame: the keyboard window
+  DISAPPEARS 5 times in 40 s, each about 0.15 s after a SPACE, for ~1 s until she taps the box again (7.1 s, 10.0 s, 29.2 s, 32.3 s, 34.9 s); 3 of the 5 came ~2 s after the previous return, i.e. while
+  the restarted keyboard was still loading. Reading: the keyboard process dies (an error Android does not forgive) and is restarted; NOT proven (no log). Also the space -> new word row took ~200 ms.
+  Fixes: (1) safety net: `handler` catches every error in posted / timed jobs, key actions catch Throwable, and the framework callbacks run inside try/catch (`selectionMoved` = onUpdateSelection,
+  `startBox` = onStartInputView, `leaveBox` = onFinishInputView, `partial` / `results` = voice). Errors go to the problem report instead of closing the keyboard.
+  (2) Speed: her word / phrase memory ("usage", ~300 KB) moved to its own settings file `bolchi_usage` (moved once from `bolchi`), because every small note (`nextWhy`, `learnLog`) rewrote the
+  whole main file 2-3 times per word; those notes are now written at most every 5 s and when the box closes (`maybeFlushNotes` / `flushNotes`); `saveUsage` (every 25 words) runs on a background
+  thread and `Words.exportUsage` copies under the lock and sorts outside it (was Integer.parseInt in every comparison, under the lock).
+  (3) Diary: pref `kbEvents` (last 12: keyboard started, hidden + ms after the last key + app, error caught + method:line, and on Android 11+ `ApplicationExitInfo`: why the last run ended - CRASH /
+  native / NOT RESPONDING / LOW MEMORY / killed, with memory MB). The Bolchi app shows it under "Installed version" as "Keyboard diary". NEXT STEP: ask her for a screenshot of that diary after it vanishes again:
+  "STOPPED ... CRASH" + "error caught" names the bug; "hidden ... ms after a key" with no STOPPED and no "started" means the APP hid the keyboard, not Bolchi.
 - Version 116 (Tara, 17 Nov: "check everything, whether each build is properly done; flag any issue and correct it; one go; final version"). AUDIT of versions 71-115:
   `BolchiIME.java` read end to end, the pure-Java parts tested on a PC. NOTHING here is seen on her phone. Faults found and fixed:
   - The row that points at a doubtful word after speaking (version 104) was wiped the moment it appeared: the dictation's own text update reached `onUpdateSelection` as
