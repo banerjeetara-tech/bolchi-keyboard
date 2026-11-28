@@ -494,7 +494,9 @@ public class SetupActivity extends Activity {
     private String diagText() {
         SharedPreferences p = getSharedPreferences("bolchi", Context.MODE_PRIVATE);
         String next = p.getString("nextWhy", "");
+        String ev = p.getString("kbEvents", "");
         return "Installed version: Bolchi " + BuildConfigInfo.version(this)
+                + (ev.isEmpty() ? "" : "\nKeyboard diary (started / hidden / stopped, newest last):\n" + ev)
                 + "\nAuto-correct: " + (p.getBoolean("autoFix", true) ? "ON" : "OFF (hold the Auto key on the keyboard to turn it on)")
                 + (p.getString("fixWhy", "").isEmpty() ? "" : "\nLast word not corrected: " + p.getString("fixWhy", ""))
                 + (p.getString("msgFix", "").isEmpty() ? "" : "\nLast whole-message fix (English tab): " + p.getString("msgFix", ""))

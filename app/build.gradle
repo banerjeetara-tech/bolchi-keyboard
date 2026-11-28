@@ -8,8 +8,8 @@ android {
         applicationId 'com.tara.bolchi'
         minSdk 24
         targetSdk 34
-        versionCode 146
-        versionName '146.0'
+        versionCode 147
+        versionName '147.0'
     }
     signingConfigs {
         debug {

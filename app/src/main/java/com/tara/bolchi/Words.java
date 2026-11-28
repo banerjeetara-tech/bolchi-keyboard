@@ -369,33 +369,34 @@ public final class Words {
 
     /** One text to keep in the phone's settings: the most used words and word pairs. */
     public static String exportUsage() {
-        StringBuilder b = new StringBuilder();
+        // copied under the lock (quick), sorted and written outside it, so typing never waits for the sort
+        final List<String> wk = new ArrayList<>(); final List<Integer> wc = new ArrayList<>();
+        final List<String[]> pairs = new ArrayList<>(); final List<Integer> pc = new ArrayList<>();
+        final List<String[]> ph = new ArrayList<>(); final List<Integer> hc = new ArrayList<>();
         synchronized (USE) {
-            List<java.util.Map.Entry<String, Integer>> all = new ArrayList<>(USE.entrySet());
-            java.util.Collections.sort(all, new java.util.Comparator<java.util.Map.Entry<String, Integer>>() {
-                @Override public int compare(java.util.Map.Entry<String, Integer> a, java.util.Map.Entry<String, Integer> c) { return c.getValue() - a.getValue(); }
-            });
-            for (int i = 0; i < all.size() && i < 3000; i++) b.append(all.get(i).getKey()).append(' ').append(all.get(i).getValue()).append('\n');
-            b.append("#pairs\n");
-            List<String[]> pairs = new ArrayList<>();
+            for (java.util.Map.Entry<String, Integer> e : USE.entrySet()) { wk.add(e.getKey()); wc.add(e.getValue()); }
             for (java.util.Map.Entry<String, HashMap<String, Integer>> e : NEXT.entrySet())
-                for (java.util.Map.Entry<String, Integer> f : e.getValue().entrySet())
-                    pairs.add(new String[]{e.getKey(), f.getKey(), String.valueOf(f.getValue())});      // also pairs seen once: the second time may come in another session
-            java.util.Collections.sort(pairs, new java.util.Comparator<String[]>() {
-                @Override public int compare(String[] a, String[] c) { return Integer.parseInt(c[2]) - Integer.parseInt(a[2]); }
-            });
-            for (int i = 0; i < pairs.size() && i < 5000; i++) b.append(pairs.get(i)[0]).append(' ').append(pairs.get(i)[1]).append(' ').append(pairs.get(i)[2]).append('\n');
-            b.append("#phrases\n");
-            List<String[]> ph = new ArrayList<>();
+                for (java.util.Map.Entry<String, Integer> f : e.getValue().entrySet()) { pairs.add(new String[]{e.getKey(), f.getKey()}); pc.add(f.getValue()); }      // also pairs seen once: the second time may come in another session
             for (java.util.Map.Entry<String, HashMap<String, Integer>> e : PHRASE.entrySet())
-                for (java.util.Map.Entry<String, Integer> f : e.getValue().entrySet())
-                    ph.add(new String[]{e.getKey(), f.getKey(), String.valueOf(f.getValue())});
-            java.util.Collections.sort(ph, new java.util.Comparator<String[]>() {
-                @Override public int compare(String[] a, String[] c) { return Integer.parseInt(c[2]) - Integer.parseInt(a[2]); }
-            });
-            for (int i = 0; i < ph.size() && i < 6000; i++) b.append(ph.get(i)[0]).append('\t').append(ph.get(i)[1]).append('\t').append(ph.get(i)[2]).append('\n');
+                for (java.util.Map.Entry<String, Integer> f : e.getValue().entrySet()) { ph.add(new String[]{e.getKey(), f.getKey()}); hc.add(f.getValue()); }
         }
+        StringBuilder b = new StringBuilder();
+        for (int i : byCount(wc, 3000)) b.append(wk.get(i)).append(' ').append(wc.get(i)).append('\n');
+        b.append("#pairs\n");
+        for (int i : byCount(pc, 5000)) b.append(pairs.get(i)[0]).append(' ').append(pairs.get(i)[1]).append(' ').append(pc.get(i)).append('\n');
+        b.append("#phrases\n");
+        for (int i : byCount(hc, 6000)) b.append(ph.get(i)[0]).append('\t').append(ph.get(i)[1]).append('\t').append(hc.get(i)).append('\n');
         return b.toString();
+    }
+
+    /** Indexes of the `max` biggest counts, biggest first. */
+    private static List<Integer> byCount(final List<Integer> counts, int max) {
+        List<Integer> idx = new ArrayList<>(counts.size());
+        for (int i = 0; i < counts.size(); i++) idx.add(i);
+        java.util.Collections.sort(idx, new java.util.Comparator<Integer>() {
+            @Override public int compare(Integer a, Integer c) { return counts.get(c) - counts.get(a); }
+        });
+        return idx.size() > max ? idx.subList(0, max) : idx;
     }
 
     public static void importUsage(String text) {

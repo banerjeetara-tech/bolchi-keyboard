@@ -89,7 +89,13 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private static final int KEY_H = 46;     // dp
     private static final float GAP = 1.5f;   // dp between keys
 
-    private final Handler handler = new Handler(Looper.getMainLooper());
+    // every timed / posted job runs through this handler: an error inside one is written to the problem report instead of closing the keyboard
+    // (a crash makes Android drop the keyboard window until she taps the box again: Tara's video of 29 Nov showed it vanishing for about a second)
+    private final Handler handler = new Handler(Looper.getMainLooper()) {
+        @Override public void dispatchMessage(android.os.Message msg) {
+            try { super.dispatchMessage(msg); } catch (Throwable t) { saveProblem(t); }
+        }
+    };
     private SpeechRecognizer recognizer;
     private boolean listening;
     private int failRounds;
@@ -435,6 +441,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         return getSharedPreferences("bolchi", Context.MODE_PRIVATE);
     }
 
+    private SharedPreferences usagePrefs() {
+        return getSharedPreferences("bolchi_usage", Context.MODE_PRIVATE);
+    }
+
     private void tick(View v) {
         v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
     }
@@ -494,7 +504,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             @Override public boolean onTouch(View v, MotionEvent e) {
                 int a = e.getActionMasked();
                 if (a == MotionEvent.ACTION_DOWN) {
-                    try { action.run(); } catch (Exception ex) { saveProblem(ex); }
+                    try { action.run(); } catch (Throwable ex) { saveProblem(ex); }
                     face(v, pressedOf(fill));
                     tick(v);
                 } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
@@ -727,7 +737,91 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             String txt = "Bolchi " + BuildConfigInfo.version(this) + "\n" + w.toString();
             if (txt.length() > 6000) txt = txt.substring(0, 6000);
             prefs().edit().putString("problem", txt).putLong("problemAt", System.currentTimeMillis()).commit();
+            String first = String.valueOf(t);
+            StackTraceElement[] st = t.getStackTrace();
+            for (StackTraceElement e : st) if (e.getClassName().startsWith("com.tara.bolchi")) { first += " at " + e.getMethodName() + ":" + e.getLineNumber(); break; }
+            noteEvent("error caught: " + (first.length() > 160 ? first.substring(0, 160) : first));
+            flushNotes(true);          // written at once: after an uncaught error the keyboard is about to close
         } catch (Throwable ignored) { /* nothing more we can do */ }
+    }
+
+    // ---------- a short diary for the Bolchi app screen: when the keyboard started, was hidden, caught an error, and why Android stopped it ----------
+    private final java.util.ArrayList<String> events = new java.util.ArrayList<>();
+    private boolean eventsLoaded;
+    private boolean notesDirty;
+    private long notesWrittenAt;
+
+    private synchronized void noteEvent(String what) {
+        if (!eventsLoaded) {
+            eventsLoaded = true;
+            for (String l : prefs().getString("kbEvents", "").split("\n")) if (!l.isEmpty()) events.add(l);
+        }
+        events.add(new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ENGLISH).format(new java.util.Date()) + " " + what);
+        while (events.size() > 12) events.remove(0);
+        notesDirty = true;
+    }
+
+    /** Small notes (diary, next-word note, learned words) are written at most every 5 s, and when the box closes: every write rewrites the whole settings file. */
+    private void maybeFlushNotes() {
+        if (System.currentTimeMillis() - notesWrittenAt > 5000) flushNotes();
+        else notesDirty = true;
+    }
+
+    private void flushNotes() { flushNotes(false); }
+
+    private synchronized void flushNotes(boolean now) {
+        try {
+            if (!notesDirty && pendingNextWhy == null && pendingLearnLog == null) return;
+            SharedPreferences.Editor ed = prefs().edit();
+            if (eventsLoaded) {
+                StringBuilder b = new StringBuilder();
+                for (String l : events) { if (b.length() > 0) b.append('\n'); b.append(l); }
+                ed.putString("kbEvents", b.toString());
+            }
+            if (pendingNextWhy != null) ed.putString("nextWhy", pendingNextWhy + " | memory: " + Words.memoryStats());
+            if (pendingLearnLog != null) ed.putString("learnLog", pendingLearnLog);
+            if (now) ed.commit(); else ed.apply();
+            pendingNextWhy = null;
+            pendingLearnLog = null;
+            notesDirty = false;
+            notesWrittenAt = System.currentTimeMillis();
+        } catch (Throwable ignored) { /* a help only */ }
+    }
+    private String pendingNextWhy, pendingLearnLog;
+
+    /** Android 11+: why the keyboard's last runs ended (crash, low memory, killed...). Written once per new ending into the diary. */
+    private void noteExitReasons() {
+        if (Build.VERSION.SDK_INT < 30) return;
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+            if (am == null) return;
+            long seen = prefs().getLong("exitSeen", 0), newest = seen;
+            java.util.List<android.app.ApplicationExitInfo> list = am.getHistoricalProcessExitReasons(getPackageName(), 0, 5);
+            for (int i = list.size() - 1; i >= 0; i--) {
+                android.app.ApplicationExitInfo x = list.get(i);
+                if (x.getTimestamp() <= seen) continue;
+                newest = Math.max(newest, x.getTimestamp());
+                String why;
+                switch (x.getReason()) {
+                    case android.app.ApplicationExitInfo.REASON_CRASH: why = "CRASH (Java)"; break;
+                    case android.app.ApplicationExitInfo.REASON_CRASH_NATIVE: why = "CRASH (native)"; break;
+                    case android.app.ApplicationExitInfo.REASON_ANR: why = "NOT RESPONDING"; break;
+                    case android.app.ApplicationExitInfo.REASON_LOW_MEMORY: why = "LOW MEMORY"; break;
+                    case android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE: why = "too much battery / CPU"; break;
+                    case android.app.ApplicationExitInfo.REASON_SIGNALED: why = "killed by the phone (signal " + x.getStatus() + ")"; break;
+                    case android.app.ApplicationExitInfo.REASON_USER_REQUESTED: why = "stopped (force stop / update)"; break;
+                    case android.app.ApplicationExitInfo.REASON_PACKAGE_UPDATED: why = "app updated"; break;
+                    case android.app.ApplicationExitInfo.REASON_DEPENDENCY_DIED: why = "a helper died"; break;
+                    case android.app.ApplicationExitInfo.REASON_OTHER: why = "other"; break;
+                    default: why = "reason " + x.getReason();
+                }
+                String d = x.getDescription();
+                String when = new java.text.SimpleDateFormat("dd MMM HH:mm:ss", java.util.Locale.ENGLISH).format(new java.util.Date(x.getTimestamp()));
+                noteEvent("STOPPED at " + when + ": " + why + (d == null || d.isEmpty() ? "" : " - " + (d.length() > 120 ? d.substring(0, 120) : d))
+                        + ", memory " + (x.getPss() / 1024) + " MB");
+            }
+            if (newest > seen) prefs().edit().putLong("exitSeen", newest).apply();
+        } catch (Throwable ignored) { /* a help only */ }
     }
 
     @Override
@@ -748,7 +842,17 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             }
         });
         for (String w : prefs().getString("ownWords", "").split(" ")) Words.addOwn(w);
-        Words.importUsage(prefs().getString("usage", ""));
+        noteEvent("keyboard started");
+        noteExitReasons();
+        flushNotes();
+        // her word memory lives in its own small settings file: in the main file every little note rewrote ~300 KB on each word (slow typing)
+        String usage = usagePrefs().getString("usage", null);
+        if (usage == null) {
+            usage = prefs().getString("usage", "");
+            usagePrefs().edit().putString("usage", usage).apply();
+            prefs().edit().remove("usage").apply();
+        }
+        Words.importUsage(usage);
         if (!prefs().contains("keptWords")) {                      // first run of this version: the words she already kept stay kept
             for (String w : prefs().getString("ownWords", "").split(" ")) Words.addKept(w);
             prefs().edit().putString("keptWords", Words.keptAsText()).apply();
@@ -775,7 +879,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 if (!prefs().getBoolean("keptCleaned81", false)) {
                     Words.cleanKept();
                     prefs().edit().putString("keptWords", Words.keptAsText()).putString("ownWords", Words.ownAsText())
-                            .putString("usage", Words.exportUsage()).putBoolean("keptCleaned81", true).apply();
+                            .putBoolean("keptCleaned81", true).apply();
+                    usagePrefs().edit().putString("usage", Words.exportUsage()).apply();
                 }
             } catch (Throwable t) { saveProblem(t); }
             try { EmojiHints.load(getAssets().open("emoji.txt")); } catch (Throwable t) { saveProblem(t); }
@@ -1235,10 +1340,11 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             boolean plainNote = why.startsWith("this box has no word row") || why.startsWith("no word before");
             if (plainNote && !prefs().getString("nextWhy", "").isEmpty()) return;        // an empty box / the Bolchi app's own boxes must not hide what happened while she typed words
             String t = "[" + (curApp == null || curApp.isEmpty() ? "?" : curApp) + " " + new java.text.SimpleDateFormat("HH:mm", java.util.Locale.ENGLISH).format(new java.util.Date()) + "] "
-                    + why + " | memory: " + Words.memoryStats();
+                    + why;
             if (t.equals(nextWhyLast)) return;
             nextWhyLast = t;
-            prefs().edit().putString("nextWhy", t).apply();
+            pendingNextWhy = t;
+            maybeFlushNotes();
         } catch (Throwable ignored) { /* a help only */ }
     }
 
@@ -1346,7 +1452,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             while (learnedLately.size() > 8) learnedLately.remove(0);
             StringBuilder b = new StringBuilder();
             for (String x : learnedLately) { if (b.length() > 0) b.append('\n'); b.append(x); }
-            prefs().edit().putString("learnLog", b.toString()).apply();
+            pendingLearnLog = b.toString();
+            maybeFlushNotes();
         } catch (Throwable ignored) { /* a help only */ }
     }
 
@@ -1648,6 +1755,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     public void onUpdateSelection(int oldSelStart, int oldSelEnd, int newSelStart, int newSelEnd,
                                   int candidatesStart, int candidatesEnd) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd);
+        try { selectionMoved(oldSelStart, oldSelEnd, newSelStart, newSelEnd); } catch (Throwable t) { saveProblem(t); }
+    }
+
+    private void selectionMoved(int oldSelStart, int oldSelEnd, int newSelStart, int newSelEnd) {
         if (newSelStart == 0 && newSelEnd == 0 && oldSelStart > 0) { notePendingWord(); shiftAfterDelete(); }      // the box was emptied (sent, cleared, all deleted): a new start
         // the cursor was moved by hand: forget the word we were tracking
         // with a font on, one typed letter is two characters long (a styled letter, or a letter plus its line), so the cursor moves by 2 per letter
@@ -1806,7 +1917,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     private void saveUsage() {
         usageEdits = 0;
-        prefs().edit().putString("usage", Words.exportUsage()).apply();
+        // sorting and writing thousands of words and phrases took the keys away for a moment every 25 words: done off the keys now
+        new Thread(new Runnable() { @Override public void run() {
+            try { usagePrefs().edit().putString("usage", Words.exportUsage()).apply(); } catch (Throwable t) { saveProblem(t); }
+        } }).start();
     }
 
     // her own phone numbers: typed in the Bolchi app, plus the "Me" card of the phone book
@@ -4095,6 +4209,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     @Override
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
+        try { startBox(info, restarting); } catch (Throwable t) { saveProblem(t); }
+    }
+
+    private void startBox(EditorInfo info, boolean restarting) {
         phon.setLength(0);
         cands = new ArrayList<>();
         word.setLength(0);
@@ -4722,6 +4840,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     @Override
     public void onPartialResults(Bundle partialResults) {
+        try { partial(partialResults); } catch (Throwable t) { saveProblem(t); }
+    }
+
+    private void partial(Bundle partialResults) {
         if (!listening) return;
         String heard = first(partialResults);
         if (heard.isEmpty()) return;
@@ -4745,6 +4867,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     @Override
     public void onResults(Bundle results) {
+        try { results(results); } catch (Throwable t) { saveProblem(t); }
+    }
+
+    private void results(Bundle results) {
         if (!listening) return;
         hushBeep();
         String heard = first(results);
@@ -4857,7 +4983,23 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     @Override
     public void onFinishInputView(boolean finishingInput) {
+        try { leaveBox(); } catch (Throwable t) { saveProblem(t); }
+        super.onFinishInputView(finishingInput);
+    }
+
+    @Override
+    public void onWindowHidden() {
+        super.onWindowHidden();
+        try {
+            long since = System.currentTimeMillis() - lastTypeAt;
+            noteEvent("hidden in " + curApp + (since < 5000 ? ", " + since + " ms after a key" : ""));
+            flushNotes();
+        } catch (Throwable ignored) { /* a help only */ }
+    }
+
+    private void leaveBox() {
         if (usageEdits > 0) saveUsage();
+        flushNotes();
         clearOtp();                                   // leaving the box: the code strips go
         clearSms();
         if (contactScroll != null) contactScroll.setVisibility(View.GONE);
@@ -4865,7 +5007,6 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         prefs().edit().putString("lastApp", curApp).apply();
         if (listening) stopListening(null);
         handler.removeCallbacks(repeatDelete);
-        super.onFinishInputView(finishingInput);
     }
 
     @Override
