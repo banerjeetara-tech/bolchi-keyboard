@@ -668,6 +668,9 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   while the keyboard kept running. The video: keyboard height unchanged before the hide, hide starts ~70 ms after the space is typed (space types on finger UP). Bolchi has no requestHideSelf / hide call.
   So the Claude app (or Android for it: focus moved, e.g. a popup) hides the keyboard. Asked her to type the same in the Claude app with the SAMSUNG keyboard: if it also vanishes it is the Claude app
   (send feedback to Anthropic); if not, log onFinishInput / onStartInput and the InputConnection calls around a space next. So far seen only in the Claude app.
+  ANSWER (Tara): it happens in OTHER apps too and with the SAMSUNG keyboard as well. So it is the PHONE, not Bolchi. Likely: the edge back-swipe being triggered by her palm / grip on the wide screen
+  (back closes the keyboard first), or the navigation bar's "hide keyboard" button, or ghost touches (Touch sensitivity / case). Told her to test with Navigation bar = Buttons; if that stops it, go back to
+  gestures with Back gesture sensitivity low, and turn off "Show button to hide keyboard". Do not change Bolchi for this unless her test points back at it.
 - Version 116 (Tara, 17 Nov: "check everything, whether each build is properly done; flag any issue and correct it; one go; final version"). AUDIT of versions 71-115:
   `BolchiIME.java` read end to end, the pure-Java parts tested on a PC. NOTHING here is seen on her phone. Faults found and fixed:
   - The row that points at a doubtful word after speaking (version 104) was wiped the moment it appeared: the dictation's own text update reached `onUpdateSelection` as
