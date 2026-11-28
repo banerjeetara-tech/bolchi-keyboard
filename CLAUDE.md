@@ -664,6 +664,10 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   (3) Diary: pref `kbEvents` (last 12: keyboard started, hidden + ms after the last key + app, error caught + method:line, and on Android 11+ `ApplicationExitInfo`: why the last run ended - CRASH /
   native / NOT RESPONDING / LOW MEMORY / killed, with memory MB). The Bolchi app shows it under "Installed version" as "Keyboard diary". NEXT STEP: ask her for a screenshot of that diary after it vanishes again:
   "STOPPED ... CRASH" + "error caught" names the bug; "hidden ... ms after a key" with no STOPPED and no "started" means the APP hid the keyboard, not Bolchi.
+  RESULT (her diary screenshot on 147, 29 Nov 04:29): NO crash and no restart: only "app updated" / "force stop" stops; "hidden in com.anthropic.claude, 422 ms after a key" and "2196 ms after a key"
+  while the keyboard kept running. The video: keyboard height unchanged before the hide, hide starts ~70 ms after the space is typed (space types on finger UP). Bolchi has no requestHideSelf / hide call.
+  So the Claude app (or Android for it: focus moved, e.g. a popup) hides the keyboard. Asked her to type the same in the Claude app with the SAMSUNG keyboard: if it also vanishes it is the Claude app
+  (send feedback to Anthropic); if not, log onFinishInput / onStartInput and the InputConnection calls around a space next. So far seen only in the Claude app.
 - Version 116 (Tara, 17 Nov: "check everything, whether each build is properly done; flag any issue and correct it; one go; final version"). AUDIT of versions 71-115:
   `BolchiIME.java` read end to end, the pure-Java parts tested on a PC. NOTHING here is seen on her phone. Faults found and fixed:
   - The row that points at a doubtful word after speaking (version 104) was wiped the moment it appeared: the dictation's own text update reached `onUpdateSelection` as
