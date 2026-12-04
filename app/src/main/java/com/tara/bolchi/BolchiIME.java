@@ -351,7 +351,36 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (lifted == null) return plain;
         if (plain != null && lifted.getParent() != plain.getParent()
                 && (lifted.getParent() == sugRow || lifted.getParent() == candRow)) return plain;
-        return lifted;
+        if (plain == null || lifted == plain) return lifted;
+        // The lift moved the tap into ANOTHER key (Tara, 4 Dec: "coming" came out "c9mijg": o -> 9, n -> j, the key above each time).
+        // Then the word decides: the letter that keeps the word real wins; a digit never wins inside a word. Undecided: only half the lift.
+        View pick = likelierKey(plain, lifted);
+        if (pick != null) return pick;
+        View half = keyAt(x, y - lift / 2f);
+        return half != null ? half : plain;
+    }
+
+    /** Of two keys a tap could mean, the one whose letter fits the word being typed; null when the word cannot tell. */
+    private View likelierKey(View a, View b) {
+        if (layout != 0 || page != PAGE_ABC || !wordsOn() || !Words.ready || word.length() == 0) return null;
+        if (!(a instanceof TextView) || !(b instanceof TextView)) return null;
+        String ka = ((TextView) a).getText().toString().toLowerCase(java.util.Locale.ROOT);
+        String kb = ((TextView) b).getText().toString().toLowerCase(java.util.Locale.ROOT);
+        if (ka.length() != 1 || kb.length() != 1) return null;
+        boolean la = Character.isLetter(ka.charAt(0)), lb = Character.isLetter(kb.charAt(0));
+        if (la && !lb) return a;                              // "co" + 9: a word goes on with a letter
+        if (lb && !la) return b;
+        if (!la) return null;
+        String w = word.toString().toLowerCase(java.util.Locale.ROOT);
+        boolean ga = fitsWord(w + ka), gb = fitsWord(w + kb);
+        if (ga && !gb) return a;
+        if (gb && !ga) return b;
+        return null;
+    }
+
+    /** True when some dictionary word, or a word she uses, starts with these letters. */
+    private static boolean fitsWord(String prefix) {
+        try { return Words.hasDictionaryStart(prefix) || !Words.usedMatches(prefix, 1).isEmpty(); } catch (Throwable t) { return true; }
     }
 
     /**

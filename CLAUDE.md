@@ -671,6 +671,12 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   ANSWER (Tara): it happens in OTHER apps too and with the SAMSUNG keyboard as well. So it is the PHONE, not Bolchi. Likely: the edge back-swipe being triggered by her palm / grip on the wide screen
   (back closes the keyboard first), or the navigation bar's "hide keyboard" button, or ghost touches (Touch sensitivity / case). Told her to test with Navigation bar = Buttons; if that stops it, go back to
   gestures with Back gesture sensitivity low, and turn off "Show button to hide keyboard". Do not change Bolchi for this unless her test points back at it.
+- Version 148 (Tara, 4 Dec: "Not disappearing but I'm ty pop ing not coming nit.. Even see what its c9mijg"; Key touch point was "Higher" = 8 dp, measured bias 6.8 dp low on 23445 taps): her own text shows
+  the key ABOVE coming (coming -> c9mijg: o -> 9, n -> j): the fixed lift pushes taps that land in the upper part of a key into the row above. `keyUnderThumb` now, when the lift moves a tap into a
+  DIFFERENT key, lets the word decide (`likelierKey`, EN keys while a word is being typed): a letter beats a digit inside a word; the letter whose prefix starts a dictionary word or one of her used words
+  (`fitsWord`) wins; undecided -> only HALF the lift. PC test (20 common words, every letter vs the key above it): intended key 121, wrong key 0, undecided 17 of 138. Not tested on a phone.
+  "ty pop ing" (extra spaces / letters) not explained; the bottom letter row is never lifted, so a low tap on z..m can hit the space bar row. Ask her to set Key touch point to Auto too.
+  The disappearing keyboard (version 147 block) she now says is gone.
 - Version 116 (Tara, 17 Nov: "check everything, whether each build is properly done; flag any issue and correct it; one go; final version"). AUDIT of versions 71-115:
   `BolchiIME.java` read end to end, the pure-Java parts tested on a PC. NOTHING here is seen on her phone. Faults found and fixed:
   - The row that points at a doubtful word after speaking (version 104) was wiped the moment it appeared: the dictation's own text update reached `onUpdateSelection` as
