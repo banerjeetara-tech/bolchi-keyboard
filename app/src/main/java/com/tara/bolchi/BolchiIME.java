@@ -289,6 +289,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     }
 
     private void finishSwipe() {
+        flushSugs();
         InputConnection ic = getCurrentInputConnection();
         if (ic == null || !Words.ready || letterKeys.size() < 26) return;
         float[] cx = new float[26], cy = new float[26];
@@ -344,9 +345,14 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         View plain = keyAt(x, y);
         learnTouch(plain, y);
         float lift = dp(liftDp());
-        if (lift <= 0 || keysBox == null || keysBox.getChildCount() == 0) return plain;
+        if (lift <= 0 || keysBox == null || keysBox.getChildCount() == 0) return besideChoice(plain, x, y);
         View lastRow = keysBox.getChildAt(keysBox.getChildCount() - 1);
         if (y >= lastRow.getTop()) return plain;                     // the bottom row (space bar and its neighbours) is hit as it is
+        View k = liftedKey(plain, x, y, lift);
+        return besideChoice(k, x, y);
+    }
+
+    private View liftedKey(View plain, float x, float y, float lift) {
         View lifted = keyAt(x, y - lift);
         if (lifted == null) return plain;
         if (plain != null && lifted.getParent() != plain.getParent()
@@ -358,6 +364,29 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (pick != null) return pick;
         View half = keyAt(x, y - lift / 2f);
         return half != null ? half : plain;
+    }
+
+    /**
+     * A tap near the left / right edge of a letter key: when the letter under it makes no word ("comung") but the letter beside it does
+     * ("comin"), the one beside it is taken. Only in the outer quarter of the key, only inside a word on the English keys, and her own
+     * words and Banglish / Hinglish words count as words too.
+     */
+    private View besideChoice(View k, float x, float y) {
+        try {
+            if (k == null || !letterKeys.contains(k) || !(k.getParent() instanceof View)) return k;
+            View row = (View) k.getParent();
+            float l = row.getLeft() + k.getLeft(), w = k.getWidth();
+            if (w <= 0) return k;
+            y = row.getTop() + k.getTop() + k.getHeight() / 2f;          // look beside it in the same row
+            float f = (x - l) / w;
+            View other;
+            if (f < 0.25f) other = keyAt(l - dp(2), y);
+            else if (f > 0.75f) other = keyAt(l + w + dp(2), y);
+            else return k;
+            if (other == null || other == k || !letterKeys.contains(other) || other.getParent() != k.getParent()) return k;
+            View pick = likelierKey(k, other);
+            return pick == null ? k : pick;
+        } catch (Throwable t) { return k; }
     }
 
     /** Of two keys a tap could mean, the one whose letter fits the word being typed; null when the word cannot tell. */
@@ -380,7 +409,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     /** True when some dictionary word, or a word she uses, starts with these letters. */
     private static boolean fitsWord(String prefix) {
-        try { return Words.hasDictionaryStart(prefix) || !Words.usedMatches(prefix, 1).isEmpty(); } catch (Throwable t) { return true; }
+        try {
+            return Words.known(prefix) || Words.isDesi(prefix) || Words.hasDictionaryStart(prefix) || !Words.usedMatches(prefix, 1).isEmpty() || !Words.desiCompletions(prefix, 1).isEmpty()
+                    || !Words.contactNamesFor(prefix, 1).isEmpty();
+        } catch (Throwable t) { return true; }
     }
 
     /**
@@ -533,9 +565,15 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             @Override public boolean onTouch(View v, MotionEvent e) {
                 int a = e.getActionMasked();
                 if (a == MotionEvent.ACTION_DOWN) {
-                    try { action.run(); } catch (Throwable ex) { saveProblem(ex); }
+                    // the key lights up and buzzes FIRST, then the letter goes in (Tara, 4 Dec: "keys pressing seems slow")
                     face(v, pressedOf(fill));
                     tick(v);
+                    long t0 = android.os.SystemClock.uptimeMillis();
+                    try {
+                        if (!letterKeys.contains(v)) flushSugs();      // a space, mark, Enter... reads the word row: bring it up to date first
+                        action.run();
+                    } catch (Throwable ex) { saveProblem(ex); }
+                    noteSpeed(t0 - e.getEventTime(), android.os.SystemClock.uptimeMillis() - t0);
                 } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
                     face(v, fill);
                     if (v == shiftKey) updateShift();
@@ -1138,7 +1176,50 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         autoShift();
     }
 
+    // ---------- typing speed: the word row is worked out just AFTER a letter, so the letter and the key's light come at once ----------
+    private boolean sugsPending;
+    private final Runnable sugJob = new Runnable() { @Override public void run() { if (sugsPending) paintSugs(); } };
+
+    private void paintSugsSoon() {
+        sugsPending = true;
+        handler.removeCallbacks(sugJob);
+        handler.postDelayed(sugJob, 25);          // the next screen frame shows the key and letter first; quick taps share one repaint
+    }
+
+    /** Anything that reads the word row (space, marks, a tap on a word) first brings it up to date. */
+    private void flushSugs() {
+        if (sugsPending) paintSugs();
+    }
+
+    private long keyN, lagSum, lagMax, workSum, workMax, rowN, rowSum, rowMax;
+
+    /** Key timings for the Bolchi app's diary: how long a touch waited before the keyboard saw it, and how long the key's work took. */
+    private void noteSpeed(long lag, long work) {
+        if (lag < 0 || lag > 5000) return;
+        keyN++; lagSum += lag; workSum += work;
+        if (lag > lagMax) lagMax = lag;
+        if (work > workMax) workMax = work;
+    }
+
+    private void noteSpeedReport() {
+        if (keyN < 15) return;
+        noteEvent("typing in " + curApp + ": " + keyN + " keys; touch reached keyboard after " + (lagSum / keyN) + " ms (worst " + lagMax
+                + "), key work " + (workSum / keyN) + " ms (worst " + workMax + ")"
+                + (rowN > 0 ? ", word row " + (rowSum / rowN) + " ms (worst " + rowMax + ")" : ""));
+        keyN = lagSum = lagMax = workSum = workMax = rowN = rowSum = rowMax = 0;
+    }
+
     private void paintSugs() {
+        long r0 = android.os.SystemClock.uptimeMillis();
+        try { paintSugs0(); } finally {
+            long r = android.os.SystemClock.uptimeMillis() - r0;
+            rowN++; rowSum += r; if (r > rowMax) rowMax = r;
+        }
+    }
+
+    private void paintSugs0() {
+        sugsPending = false;
+        handler.removeCallbacks(sugJob);
         if (sugRow == null) { if (contactScroll != null) contactScroll.setVisibility(View.GONE); return; }
         if (emoSearch) { paintEmojiSearch(); return; }
         String w = word.toString();
@@ -1522,6 +1603,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     }
 
     private void pickSug(int i) {
+        flushSugs();
         lastTypeAt = System.currentTimeMillis();       // the cursor move that follows this tap is hers, not a jump (a jump forgets the word before: the phrase would break)
         String val = sugVal[i];
         String w = word.toString();
@@ -2406,7 +2488,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 } });
             } }).start();
         } };
-        handler.postDelayed(gifAsk, 150);
+        // in the middle of a word ("meet" of "meeting", "goo" of "good") GIFs wait until she stops typing: every search used to start pictures loading under her fingers
+        handler.postDelayed(gifAsk, word.length() > 0 ? 800 : 150);
     }
 
     private boolean acceptsGif(EditorInfo ei) {
@@ -3721,7 +3804,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             token.append(s);
             fixTyped = null;
             fixShownTyped = fixShownDone = null;
-            paintSugs();
+            paintSugsSoon();
             return;
         }
         flushPhon(true);
@@ -4098,6 +4181,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     }
 
     private void deleteOne0() {
+        flushSugs();
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
         lastTypeAt = System.currentTimeMillis();
@@ -5028,6 +5112,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     private void leaveBox() {
         if (usageEdits > 0) saveUsage();
+        noteSpeedReport();
         flushNotes();
         clearOtp();                                   // leaving the box: the code strips go
         clearSms();
