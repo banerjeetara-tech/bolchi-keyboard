@@ -99,7 +99,6 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private SpeechRecognizer recognizer;
     private boolean listening;
     private int failRounds;
-    private boolean googleFailed;
     private boolean composing;
     private String roundLead = "";
     private final StringBuilder spokenAll = new StringBuilder();   // everything written in this Speak session
@@ -160,6 +159,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private int fontStyle = 3;   // the style chosen under "Font style" (starts on Script)
     private int convJob = 0;
     private String convResult = null;
+    // A converter answer that starts with CONV_WARN is an error message, not a result (shown in the box, "Try again" button).
+    private static final String CONV_WARN = "\u26A0";
+    private boolean convFailed() { return convResult != null && convResult.startsWith(CONV_WARN); }
     private volatile String convNote = null;       // a few words next to "Result": where the answer came from
     private TextView convBtn;
     private TextView convResBox;
@@ -3557,7 +3559,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         CharSequence srcShow = src.isEmpty() ? "Type or speak a message first" : src;
         CharSequence resShow = convResult != null ? convResult : src.isEmpty() ? "" : "Working\u2026";
         String changeNote = "";
-        if ((convOption == 4 || convOption == 5 || convOption == 12) && convResult != null && !convResult.startsWith("\u26A0")
+        if ((convOption == 4 || convOption == 5 || convOption == 12) && convResult != null && !convFailed()
                 && !src.isEmpty() && FontStyles.detect(src) < 0) {
             try {
                 TextDiff d = TextDiff.compare(src, convResult);
@@ -3599,7 +3601,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         // reshuffle: a different version of an AI answer (translate, grammar, rewrite, tone), as often as she likes
         boolean aiAnswer = convOption == 0 || convOption == 4 || convOption == 5 || convOption == 7 || convOption == 12 || convOption == 13
                 || (convOption == 1 && Converter.hasDevanagari(src));
-        if (aiAnswer && convResult != null && !convResult.startsWith("\u26A0")) {
+        if (aiAnswer && convResult != null && !convFailed()) {
             TextView mix = makeKey("\uD83D\uDD00 Another", 1f, cFn, cInk, 14);
             onPress(mix, cFn, new Runnable() { @Override public void run() { shuffleNext = true; convResult = null; convNote = null; buildKeysSoon(); } });
             act.addView(mix);
@@ -3607,7 +3609,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         final TextView use = makeKey("Replace my text", 1f, cAcc, cOnAcc, 14);
         onPress(use, cAcc, new Runnable() { @Override public void run() {
             if (convResult == null || convResult.isEmpty()) return;
-            if (convResult.startsWith("\u26A0")) { convResult = null; buildKeysSoon(); return; }
+            if (convFailed()) { convResult = null; buildKeysSoon(); return; }
             String out = convResult;
             if (convOption == 3) {
                 // units: add the answer after the message instead of replacing it
@@ -3619,7 +3621,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         } });
         if (convOption == 3) use.setText("Add result");
         else if (convOption >= 8 && convOption <= 11) use.setText("Done");
-        if (convResult != null && convResult.startsWith("\u26A0")) use.setText("Try again");
+        if (convFailed()) use.setText("Try again");
         act.addView(use);
         keysBox.addView(act);
 
@@ -3672,7 +3674,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             if (secs >= 30) {
                 convJob++;
                 Converter.cancel();
-                convResult = "\u26A0 Took too long while " + Converter.stage + ". Tap Try again";
+                convResult = CONV_WARN + " Took too long while " + Converter.stage + ". Tap Try again";
                 buildKeys();
                 return;
             }
@@ -4415,7 +4417,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 || act == EditorInfo.IME_ACTION_SEARCH || act == EditorInfo.IME_ACTION_GO;
         token.setLength(0);
         if (keysBox == null) return;
-        capsLock = false;
+        // a new box ends caps lock completely: shift went with it, so autoShift() below decides afresh (and marks its own capital as automatic);
+        // before, shift stayed on as if she had pressed it, so the first word counted as a name and was never auto-corrected
+        if (capsLock) { capsLock = false; shift = false; shiftAuto = false; updateShift(); }
         int want = (cls == EditorInfo.TYPE_CLASS_NUMBER || cls == EditorInfo.TYPE_CLASS_PHONE) ? PAGE_SYM1 : PAGE_ABC;
         if (page != want || wasNoFix != noFix || layoutBack) { page = want; buildKeys(); }
         paintEnter();
@@ -4736,7 +4740,6 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     /** Something went wrong mid-way: start a fresh recogniser and carry on. */
     private void retryLater() {
         failRounds++;
-        if (failRounds == 3) googleFailed = true;
         if (failRounds > 6) { stopListening("Voice stopped. Tap Speak again."); return; }
         try { freshRecognizer(); } catch (Exception e) { /* try again below */ }
         handler.postDelayed(nextRound, 400);

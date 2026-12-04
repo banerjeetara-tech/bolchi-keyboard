@@ -12,7 +12,7 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
 - Signed with the fixed key `app/bolchi.keystore` (password `bolchi123`), so new builds install over old ones.
 - Bump `versionCode`/`versionName` in `app/build.gradle` for each release. GitHub's build number runs ahead of the app version.
 - No Android SDK in Claude's workspace: only GitHub can compile. Pure-Java parts (`Words`, `EmojiHints`, `Calc`, `Spoken`, translit) can be tested locally with `javac`.
-- Latest release: **app version 148 = build-238** (4 Dec 2026). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
+- Latest release: **app version 150** (5 Dec 2026; build number in the notes commit after it). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
 - Cloud sessions work on their own branch (`ccr-...`). To compile-check without a release, run the workflow on that branch (GitHub Actions `workflow_dispatch`
   of `build.yml`, about 1 minute). To release, fast-forward `main` to the branch. A head commit with `[skip ci]` makes NO build, so the last commit pushed to `main` must not carry it.
 
@@ -677,6 +677,12 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   (`fitsWord`) wins; undecided -> only HALF the lift. PC test (20 common words, every letter vs the key above it): intended key 121, wrong key 0, undecided 17 of 138. Not tested on a phone.
   "ty pop ing" (extra spaces / letters) not explained; the bottom letter row is never lifted, so a low tap on z..m can hit the space bar row. Ask her to set Key touch point to Auto too.
   The disappearing keyboard (version 147 block) she now says is gone.
+- Version 149 = build-240 (another session, 4 Dec): keys light up and buzz before the letter work, word row painted just after; GIFs wait mid-word; sideways slips decided by the word; typing speed in the diary.
+- Version 150 (5 Dec, Tara asked for an audit of "implicit state machines" in all her apps, then "correct ... push new versions"): small state fixes, nothing she reported.
+  (1) Caps lock + a new box: `onStartInputView` cleared `capsLock` but left `shift` on (caps lock always has shift on) without `shiftAuto`, so in an EMPTY new box the shift key kept the ⇪ icon
+  and the first word counted as a capital she typed herself (`wordAutoCap` false = treated like a name, never auto-corrected). Now a new box ends caps lock fully (shift, shiftAuto off, `updateShift`) and `autoShift` decides afresh.
+  (2) The converter's error state is named: `CONV_WARN` + `convFailed()` instead of five `startsWith("\u26A0")` checks (same behaviour). (3) `googleFailed` removed (set after 3 voice failures, never read).
+  Compile-checked on the branch; not tested on a phone.
 - Version 116 (Tara, 17 Nov: "check everything, whether each build is properly done; flag any issue and correct it; one go; final version"). AUDIT of versions 71-115:
   `BolchiIME.java` read end to end, the pure-Java parts tested on a PC. NOTHING here is seen on her phone. Faults found and fixed:
   - The row that points at a doubtful word after speaking (version 104) was wiped the moment it appeared: the dictation's own text update reached `onUpdateSelection` as
