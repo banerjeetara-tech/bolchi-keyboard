@@ -677,6 +677,12 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   (`fitsWord`) wins; undecided -> only HALF the lift. PC test (20 common words, every letter vs the key above it): intended key 121, wrong key 0, undecided 17 of 138. Not tested on a phone.
   "ty pop ing" (extra spaces / letters) not explained; the bottom letter row is never lifted, so a low tap on z..m can hit the space bar row. Ask her to set Key touch point to Auto too.
   The disappearing keyboard (version 147 block) she now says is gone.
+- Version 149 (Tara, 4 Dec, on 148 with Key touch point Auto: "keys pressing and words coming seems slow, typing not yet corrected"): (1) `onPress` lights the key and buzzes BEFORE the action
+  (it came after the letter + word-row work); letters call `paintSugsSoon` (word row 25 ms later, coalesced; `flushSugs` before space / marks / delete / picks / swipe). (2) GIFs: in the middle of a word
+  ("meet", "goo", "mess", "off" have emoji) the Giphy search waits 800 ms (was 150): pictures used to load under her fingers. (3) `besideChoice`: a tap in the outer quarter of a letter key whose letter makes
+  no word, when the letter beside it does, takes that one (PC test: 103 of 166 sideways slips in English words repaired, 0 of 166 correct letters swapped; Banglish 1 of 396, "porjonto"). `fitsWord` now also counts
+  known / Banglish words and contacts. (4) Diary line per box: "typing in app: N keys; touch reached keyboard after X ms (worst), key work, word row" (`noteSpeed`, `noteSpeedReport` in `leaveBox`).
+  If she still finds it slow, read that line: a big "touch reached" means the phone / main thread is busy; big "key work" or "word row" names Bolchi. Not tested on a phone.
 - Version 116 (Tara, 17 Nov: "check everything, whether each build is properly done; flag any issue and correct it; one go; final version"). AUDIT of versions 71-115:
   `BolchiIME.java` read end to end, the pure-Java parts tested on a PC. NOTHING here is seen on her phone. Faults found and fixed:
   - The row that points at a doubtful word after speaking (version 104) was wiped the moment it appeared: the dictation's own text update reached `onUpdateSelection` as
