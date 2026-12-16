@@ -12,7 +12,7 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
 - Signed with the fixed key `app/bolchi.keystore` (password `bolchi123`), so new builds install over old ones.
 - Bump `versionCode`/`versionName` in `app/build.gradle` for each release. GitHub's build number runs ahead of the app version.
 - No Android SDK in Claude's workspace: only GitHub can compile. Pure-Java parts (`Words`, `EmojiHints`, `Calc`, `Spoken`, translit) can be tested locally with `javac`.
-- Latest release: **app version 150 = build-242** (5 Dec 2026). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
+- Latest release: **app version 151 = build-244** (16 Dec 2026). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
 - Cloud sessions work on their own branch (`ccr-...`). To compile-check without a release, run the workflow on that branch (GitHub Actions `workflow_dispatch`
   of `build.yml`, about 1 minute). To release, fast-forward `main` to the branch. A head commit with `[skip ci]` makes NO build, so the last commit pushed to `main` must not carry it.
 
@@ -683,6 +683,18 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   and the first word counted as a capital she typed herself (`wordAutoCap` false = treated like a name, never auto-corrected). Now a new box ends caps lock fully (shift, shiftAuto off, `updateShift`) and `autoShift` decides afresh.
   (2) The converter's error state is named: `CONV_WARN` + `convFailed()` instead of five `startsWith("\u26A0")` checks (same behaviour). (3) `googleFailed` removed (set after 3 voice failures, never read).
   Compile-checked on the branch; not tested on a phone.
+- Version 151 = build-244 (Tara, 16 Dec: "the bolchi keyboard is really slow and always it comes wrong letter even if I try pressing correct one; my typing speed is getting reduced"). No diary / screenshot.
+  (1) Wrong letters: versions 148-150 let the WORD overrule her finger (`likelierKey` on the lifted key, and `besideChoice` in the outer quarter of every key's width). A PC simulation of her taps
+  (QWERTY geometry, 50 dp rows, measured 6.8 dp low bias, "Higher" 8 dp lift, spreads 7 / 10 / 13 dp, English + known + new Banglish) showed that rule turned about 1 in 70 CORRECT taps into the
+  neighbour at a wide spread. Replaced by `betweenKeys`: the key under the (lifted) finger wins; only when its letter makes no word with the letters typed so far (`Words.anyWordStarts`) can a nearby
+  letter that does make a word take over, and only if the tap is almost as close to it (`closeness`, Gaussian from each key's middle, 0.32 x width / 0.30 x height, her key x 0.3). Lift kept: no letters
+  typed yet -> half lift when the lift changes key (as before); inside a word a digit never wins over the letter under the finger. Simulation: wrong letters lower in every case (e.g. 9.8 -> 9.1 %,
+  5.9 -> 4.7 %), correct-turned-wrong 1.4 % -> 0.3-0.4 % at the widest spread.
+  (2) Slow: every letter and every tap scanned her whole word memory and the 31,000-word list. `Words.USE` is now a TreeMap (prefix ranges), `hasDictionaryStart` / `dictCompletions` /
+  `desiCompletions` use a sorted copy with binary search (`sortedList`, `startsIn`): PC 0.4-0.8 ms -> 0.005-0.2 ms per call; results identical (only ties in count order differ). On space the
+  app was asked for the text before the cursor three times: `endWord` now hands the words read for learning to the next-word row (`ctxLast` / `ctxOnce`), and `Calc.tail` is skipped while a space
+  ends a word (`spaceEnd`). Not tested on a phone. If she still finds it slow, ask for the "Keyboard diary" screenshot in the Bolchi app (the "typing in ...: touch reached keyboard after N ms,
+  key work N ms, word row N ms" line of version 149) before changing more.
 - Version 116 (Tara, 17 Nov: "check everything, whether each build is properly done; flag any issue and correct it; one go; final version"). AUDIT of versions 71-115:
   `BolchiIME.java` read end to end, the pure-Java parts tested on a PC. NOTHING here is seen on her phone. Faults found and fixed:
   - The row that points at a doubtful word after speaking (version 104) was wiped the moment it appeared: the dictation's own text update reached `onUpdateSelection` as
