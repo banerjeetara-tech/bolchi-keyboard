@@ -347,74 +347,68 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         View plain = keyAt(x, y);
         learnTouch(plain, y);
         float lift = dp(liftDp());
-        if (lift <= 0 || keysBox == null || keysBox.getChildCount() == 0) return besideChoice(plain, x, y);
+        if (keysBox == null || keysBox.getChildCount() == 0) return plain;
         View lastRow = keysBox.getChildAt(keysBox.getChildCount() - 1);
         if (y >= lastRow.getTop()) return plain;                     // the bottom row (space bar and its neighbours) is hit as it is
-        View k = liftedKey(plain, x, y, lift);
-        return besideChoice(k, x, y);
+        View base = plain;
+        if (lift > 0) {
+            View lifted = keyAt(x, y - lift);
+            if (lifted != null && !(plain != null && lifted.getParent() != plain.getParent()
+                    && (lifted.getParent() == sugRow || lifted.getParent() == candRow))) base = lifted;
+            if (base != plain && plain != null) {
+                if (!wordGuides()) {
+                    // nothing typed yet to tell which row she meant: only half the lift
+                    View half = keyAt(x, y - lift / 2f);
+                    base = half != null && half.getParent() != sugRow && half.getParent() != candRow ? half : plain;
+                    lift = lift / 2f;
+                } else if (letterKeys.contains(plain) && !letterKeys.contains(base)) {
+                    base = plain;               // inside a word a digit never wins over the letter under the finger (Tara, 4 Dec: "coming" came out "c9mijg")
+                    lift = 0;
+                }
+            }
+        } else lift = 0;
+        return betweenKeys(base, x, y - lift);
     }
 
-    private View liftedKey(View plain, float x, float y, float lift) {
-        View lifted = keyAt(x, y - lift);
-        if (lifted == null) return plain;
-        if (plain != null && lifted.getParent() != plain.getParent()
-                && (lifted.getParent() == sugRow || lifted.getParent() == candRow)) return plain;
-        if (plain == null || lifted == plain) return lifted;
-        // The lift moved the tap into ANOTHER key (Tara, 4 Dec: "coming" came out "c9mijg": o -> 9, n -> j, the key above each time).
-        // Then the word decides: the letter that keeps the word real wins; a digit never wins inside a word. Undecided: only half the lift.
-        View pick = likelierKey(plain, lifted);
-        if (pick != null) return pick;
-        View half = keyAt(x, y - lift / 2f);
-        return half != null ? half : plain;
+    /** True when a word is being typed on the English letter keys, so the letters typed so far can tell which key a doubtful tap meant. */
+    private boolean wordGuides() {
+        return layout == 0 && page == PAGE_ABC && wordsOn() && !emoSearch && Words.ready && word.length() > 0;
     }
 
     /**
-     * A tap near the left / right edge of a letter key: when the letter under it makes no word ("comung") but the letter beside it does
-     * ("comin"), the one beside it is taken. Only in the outer quarter of the key, only inside a word on the English keys, and her own
-     * words and Banglish / Hinglish words count as words too.
+     * Version 151 (Tara, 16 Dec: "always it comes wrong letter even if I try pressing the correct one"): the key under the finger wins.
+     * Versions 148-150 let the word overrule it in a quarter of every key's width, which on a PC test changed about 1 in 70 CORRECT taps into the
+     * neighbour. Now another letter is taken only when (1) the letter under the finger makes no word with the letters before it, (2) the other
+     * letter does, and (3) the tap is almost as close to the other key as to its own (scored by distance from each key's middle).
      */
-    private View besideChoice(View k, float x, float y) {
+    private View betweenKeys(View k, float x, float y) {
         try {
-            if (k == null || !letterKeys.contains(k) || !(k.getParent() instanceof View)) return k;
-            View row = (View) k.getParent();
-            float l = row.getLeft() + k.getLeft(), w = k.getWidth();
-            if (w <= 0) return k;
-            y = row.getTop() + k.getTop() + k.getHeight() / 2f;          // look beside it in the same row
-            float f = (x - l) / w;
-            View other;
-            if (f < 0.25f) other = keyAt(l - dp(2), y);
-            else if (f > 0.75f) other = keyAt(l + w + dp(2), y);
-            else return k;
-            if (other == null || other == k || !letterKeys.contains(other) || other.getParent() != k.getParent()) return k;
-            View pick = likelierKey(k, other);
-            return pick == null ? k : pick;
+            if (k == null || !letterKeys.contains(k) || !wordGuides() || !(k.getParent() instanceof View)) return k;
+            String w = word.toString().toLowerCase(java.util.Locale.ROOT);
+            String kl = ((TextView) k).getText().toString().toLowerCase(java.util.Locale.ROOT);
+            if (kl.length() != 1 || Words.anyWordStarts(w + kl)) return k;      // the usual case: one quick lookup and the key stands
+            View best = k;
+            double bestScore = closeness(k, x, y) * 0.3;                         // her key still counts, a little less because it makes no word
+            for (TextView o : letterKeys) {
+                if (o == k || !(o.getParent() instanceof View) || ((View) o.getParent()).getParent() != keysBox) continue;
+                View row = (View) o.getParent();
+                float cx = row.getLeft() + o.getLeft() + o.getWidth() / 2f, cy = row.getTop() + o.getTop() + o.getHeight() / 2f;
+                if (Math.abs(cx - x) > o.getWidth() * 1.5f || Math.abs(cy - y) > o.getHeight() * 1.5f) continue;
+                double sc = closeness(o, x, y);
+                if (sc <= bestScore) continue;
+                String ol = o.getText().toString().toLowerCase(java.util.Locale.ROOT);
+                if (ol.length() == 1 && Words.anyWordStarts(w + ol)) { best = o; bestScore = sc; }
+            }
+            return best;
         } catch (Throwable t) { return k; }
     }
 
-    /** Of two keys a tap could mean, the one whose letter fits the word being typed; null when the word cannot tell. */
-    private View likelierKey(View a, View b) {
-        if (layout != 0 || page != PAGE_ABC || !wordsOn() || !Words.ready || word.length() == 0) return null;
-        if (!(a instanceof TextView) || !(b instanceof TextView)) return null;
-        String ka = ((TextView) a).getText().toString().toLowerCase(java.util.Locale.ROOT);
-        String kb = ((TextView) b).getText().toString().toLowerCase(java.util.Locale.ROOT);
-        if (ka.length() != 1 || kb.length() != 1) return null;
-        boolean la = Character.isLetter(ka.charAt(0)), lb = Character.isLetter(kb.charAt(0));
-        if (la && !lb) return a;                              // "co" + 9: a word goes on with a letter
-        if (lb && !la) return b;
-        if (!la) return null;
-        String w = word.toString().toLowerCase(java.util.Locale.ROOT);
-        boolean ga = fitsWord(w + ka), gb = fitsWord(w + kb);
-        if (ga && !gb) return a;
-        if (gb && !ga) return b;
-        return null;
-    }
-
-    /** True when some dictionary word, or a word she uses, starts with these letters. */
-    private static boolean fitsWord(String prefix) {
-        try {
-            return Words.known(prefix) || Words.isDesi(prefix) || Words.hasDictionaryStart(prefix) || !Words.usedMatches(prefix, 1).isEmpty() || !Words.desiCompletions(prefix, 1).isEmpty()
-                    || !Words.contactNamesFor(prefix, 1).isEmpty();
-        } catch (Throwable t) { return true; }
+    /** How well a tap fits a key: 1 at its middle, falling off with distance (about a third of the key's width / height counts as one step). */
+    private double closeness(View k, float x, float y) {
+        View row = (View) k.getParent();
+        float cx = row.getLeft() + k.getLeft() + k.getWidth() / 2f, cy = row.getTop() + k.getTop() + k.getHeight() / 2f;
+        double dx = (x - cx) / Math.max(1f, k.getWidth() * 0.32f), dy = (y - cy) / Math.max(1f, k.getHeight() * 0.30f);
+        return Math.exp(-0.5 * (dx * dx + dy * dy));
     }
 
     /**
@@ -1328,8 +1322,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (!plainField) {
             String sum = token.length() >= 3 ? token.toString() : null;
             String ans = sum == null ? null : Calc.eval(sum);
-            if (ans == null && w.isEmpty()) {
+            if (ans == null && w.isEmpty() && !spaceEnd) {
                 // not typed just now (pasted, or she came back to it): look at the sum that sits right before the cursor
+                // (not while a space is being typed: a word just ended there, and asking the app costs time on every space)
                 InputConnection sc = getCurrentInputConnection();
                 sum = sc == null ? null : Calc.tail(sc.getTextBeforeCursor(400, 0));
                 ans = sum == null ? null : Calc.eval(sum);
@@ -1549,12 +1544,16 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     /** The context for the next-word guesses: the words in the text before the cursor when they can be read, else the word the keyboard remembers. */
     private List<String> nextContext() {
-        List<String> c = fontOn() ? new ArrayList<String>() : contextWords(getCurrentInputConnection());
+        List<String> c = ctxOnce != null ? new ArrayList<String>(ctxOnce) : fontOn() ? new ArrayList<String>() : contextWords(getCurrentInputConnection());
         if (c.isEmpty() && !lastWord.isEmpty()) c.add(lastWord);
         return c;
     }
 
     private final java.util.ArrayList<String> learnedLately = new java.util.ArrayList<>();
+
+    // Version 151 (speed): every question to the app ("what text is before the cursor?") makes the keyboard wait for the app's answer.
+    // A space used to ask the same thing three times; the words read for learning are now reused for the next-word row (same moment, same text).
+    private List<String> ctxLast, ctxOnce;
 
     /** For the Bolchi app screen: the last few words learned, each with the words before it that the keyboard read from the text ("ami cheye > cheye"). */
     private void noteLearned(List<String> t, String last) {
@@ -1575,6 +1574,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             String[] parts = finalWord.trim().split(" ");
             String last = parts[parts.length - 1].toLowerCase(java.util.Locale.ROOT);
             List<String> t = fontOn() ? new ArrayList<String>() : contextWords(ic);
+            ctxLast = new ArrayList<String>(t);
             noteLearned(t, last);
             if (t.size() >= parts.length && t.get(t.size() - 1).equals(last)) {
                 for (int i = t.size() - parts.length; i < t.size(); i++) {
@@ -1739,6 +1739,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     /** A word just ended (space or punctuation): fix it if it is a typing mistake. */
     private void endWord(InputConnection ic) {
+        ctxLast = null;
         String w = word.toString();
         word.setLength(0);
         fixTyped = null;
@@ -1803,10 +1804,11 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             // emoji and GIFs go by the RIGHT word, also when the correction was only offered and her text still holds the typed one
             justEnded = fixShownDone != null && w.equals(fixShownTyped) ? fixShownDone : finalWord;
             justEndedAt = System.currentTimeMillis();
+            ctxOnce = ctxLast;                 // the next-word row below reads the same text learnFinished just read
         } else {
             lastWord = "";
         }
-        paintSugs();
+        try { paintSugs(); } finally { ctxOnce = null; ctxLast = null; }
     }
 
     /** A space or Enter ended a stretch of typing: if it was an email address, remember it. */

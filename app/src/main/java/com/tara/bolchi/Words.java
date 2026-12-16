@@ -54,7 +54,8 @@ public final class Words {
     private static final java.util.TreeMap<String, String> CONTACT = new java.util.TreeMap<>();
 
     // ---------- what she writes: how often each word, and which word follows which (kept on her phone only) ----------
-    private static final HashMap<String, Integer> USE = new HashMap<>();
+    // kept in letter order, so the words that start with some letters are found at once (version 151: every letter used to go through all of them)
+    private static final java.util.TreeMap<String, Integer> USE = new java.util.TreeMap<>();
     private static final HashMap<String, HashMap<String, Integer>> NEXT = new HashMap<>();
 
     /** Phrases: two words in a row -> the word that followed (key "first second"). Also kept on her phone only. */
@@ -262,7 +263,7 @@ public final class Words {
         String p = prefix.toLowerCase(Locale.ROOT);
         final HashMap<String, Integer> snapshot = new HashMap<>();
         synchronized (USE) {
-            for (java.util.Map.Entry<String, Integer> e : USE.entrySet()) {
+            for (java.util.Map.Entry<String, Integer> e : USE.subMap(p, true, p + '\uffff', true).entrySet()) {
                 if (e.getValue() >= 2 && e.getKey().length() > p.length() && e.getKey().startsWith(p)) snapshot.put(e.getKey(), e.getValue());
             }
         }
@@ -671,6 +672,9 @@ public final class Words {
             for (int i = 0; i < arr.length; i++) mk[i] = mask(arr[i]);
             masks = mk;
             list = arr;
+            String[] so = arr.clone();
+            Arrays.sort(so);
+            sortedList = so;
         }
         forget();
         ready = true;
@@ -679,10 +683,32 @@ public final class Words {
     /** True when some ordinary English word starts with these letters (so predictions have something to offer). */
     public static boolean hasDictionaryStart(String prefix) {
         if (prefix == null || prefix.isEmpty()) return false;
+        return startsIn(sortedList, prefix.toLowerCase(Locale.ROOT));
+    }
+
+    /** The word list in letter order (for "does any word start with these letters", asked on every key). */
+    private static volatile String[] sortedList = new String[0];
+
+    /** True when a word of the sorted array starts with p (binary search). */
+    private static boolean startsIn(String[] sorted, String p) {
+        int i = Arrays.binarySearch(sorted, p);
+        if (i >= 0) return true;
+        i = -i - 1;
+        return i < sorted.length && sorted[i].startsWith(p);
+    }
+
+    /**
+     * True when any word she could mean starts with these letters: an English word, a Banglish / Hinglish word, a word she uses, a phone book name.
+     * Asked on every key tap that lands between two letters, so it only uses quick lookups.
+     */
+    public static boolean anyWordStarts(String prefix) {
+        if (prefix == null || prefix.isEmpty()) return false;
         String p = prefix.toLowerCase(Locale.ROOT);
-        String[] l = list;
-        for (int i = 0; i < l.length; i++) if (l[i].startsWith(p)) return true;
-        return false;
+        if (known(p) || isDesi(p) || startsIn(sortedList, p) || startsIn(desiSorted(), p)) return true;
+        synchronized (USE) {
+            for (java.util.Map.Entry<String, Integer> e : USE.subMap(p, true, p + '\uffff', true).entrySet()) if (e.getValue() >= 2) return true;
+        }
+        return !contactNamesFor(p, 1).isEmpty();
     }
 
     // ---------- English words written down by sound (the Bengali speech engine writes "myanejment" for "management") ----------
@@ -916,6 +942,7 @@ public final class Words {
         List<String> out = new ArrayList<>();
         if (typed == null || typed.isEmpty()) return out;
         String p = typed.toLowerCase(Locale.ROOT);
+        if (!startsIn(sortedList, p)) return out;          // no English word starts so (Banglish, a name, a slip): no need to go through the whole list
         String[] l = list;
         for (int i = 0; i < l.length && out.size() < max; i++) {
             String w = l[i];
@@ -1083,7 +1110,9 @@ public final class Words {
             if (!rank.containsKey(u) && !out.contains(u)) out.add(u);
         }
         List<String> more = new ArrayList<>();
-        for (String x : desiSorted()) if (x.length() > p.length() && x.startsWith(p) && !rank.containsKey(x)) more.add(x);
+        String[] ds = desiSorted();
+        int at = Arrays.binarySearch(ds, p);
+        for (int i = at >= 0 ? at : -at - 1; i < ds.length && ds[i].startsWith(p); i++) { String x = ds[i]; if (x.length() > p.length() && !rank.containsKey(x)) more.add(x); }
         java.util.Collections.sort(more, new java.util.Comparator<String>() {
             @Override public int compare(String a, String b) { return a.length() != b.length() ? a.length() - b.length() : a.compareTo(b); }
         });
