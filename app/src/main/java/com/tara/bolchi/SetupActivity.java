@@ -497,6 +497,7 @@ public class SetupActivity extends Activity {
         String ev = p.getString("kbEvents", "");
         return "Installed version: Bolchi " + BuildConfigInfo.version(this)
                 + (ev.isEmpty() ? "" : "\nKeyboard diary (started / hidden / stopped, newest last):\n" + ev)
+                + touchText(p)
                 + "\nAuto-correct: " + (p.getBoolean("autoFix", true) ? "ON" : "OFF (hold the Auto key on the keyboard to turn it on)")
                 + (p.getString("fixWhy", "").isEmpty() ? "" : "\nLast word not corrected: " + p.getString("fixWhy", ""))
                 + (p.getString("msgFix", "").isEmpty() ? "" : "\nLast whole-message fix (English tab): " + p.getString("msgFix", ""))
@@ -505,6 +506,33 @@ public class SetupActivity extends Activity {
                 + "\nNext-word guesses: " + (next.isEmpty()
                     ? "nothing noted yet. Type a few words with spaces in any app (English keys), then open this app again. If this stays empty, the keyboard installed is older than version 120."
                     : next);
+    }
+
+    /** Version 152: which way her taps drift sideways (each thumb), and the wrong letters she put right herself (letter, backspace, a neighbour letter). */
+    private String touchText(SharedPreferences p) {
+        StringBuilder b = new StringBuilder();
+        int nl = p.getInt("touchNXL", 0), nr = p.getInt("touchNXR", 0);
+        if (nl + nr >= 30) {
+            b.append("\nSideways (from ").append(nl + nr).append(" taps): left thumb ").append(side(p.getFloat("touchBiasXL", 0f)))
+             .append(", right thumb ").append(side(p.getFloat("touchBiasXR", 0f)));
+        }
+        String[] a = p.getString("slipStats", "").split("\t");
+        if (a.length >= 6) {
+            try {
+                int letters = Integer.parseInt(a[0]), slips = Integer.parseInt(a[1]);
+                b.append("\nWrong letters you fixed: ").append(slips).append(" in ").append(letters).append(" letters");
+                if (letters > 0) b.append(String.format(java.util.Locale.US, " (%.1f%%)", 100.0 * slips / letters));
+                if (slips > 0) b.append(". The key you wanted was ABOVE ").append(a[2]).append(", BELOW ").append(a[3])
+                        .append(", LEFT ").append(a[4]).append(", RIGHT ").append(a[5]).append(" times");
+                if (a.length >= 7 && !a[6].isEmpty()) b.append(". Last: ").append(a[6]);
+            } catch (NumberFormatException ignored) { /* nothing to show */ }
+        }
+        return b.toString();
+    }
+
+    private static String side(float dp) {
+        if (Math.abs(dp) < 0.5f) return "on the middle";
+        return String.format(java.util.Locale.US, "%.1f dp to the %s", Math.abs(dp), dp > 0 ? "RIGHT" : "LEFT");
     }
 
     private void refresh() {

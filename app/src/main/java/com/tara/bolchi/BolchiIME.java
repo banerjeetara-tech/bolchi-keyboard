@@ -345,11 +345,12 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
      */
     private View keyUnderThumb(float x, float y) {
         View plain = keyAt(x, y);
-        learnTouch(plain, y);
+        learnTouch(plain, x, y);
         float lift = dp(liftDp());
         if (keysBox == null || keysBox.getChildCount() == 0) return plain;
         View lastRow = keysBox.getChildAt(keysBox.getChildCount() - 1);
         if (y >= lastRow.getTop()) return plain;                     // the bottom row (space bar and its neighbours) is hit as it is
+        x -= dp(sideDp(x));                                          // version 152: each thumb's measured sideways drift (Auto only)
         View base = plain;
         if (lift > 0) {
             View lifted = keyAt(x, y - lift);
@@ -366,8 +367,25 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                     lift = 0;
                 }
             }
-        } else lift = 0;
+        } else {
+            lift = 0;
+            View side = keyAt(x, y);
+            if (side != null && side.getParent() != sugRow && side.getParent() != candRow) base = side;
+        }
         return betweenKeys(base, x, y - lift);
+    }
+
+    /**
+     * Version 152: sideways drift of each thumb (left half / right half of the keys), measured like the up / down one. Used only in Auto,
+     * after 200 taps on that side, when it is 1.5 dp or more, and at most 6 dp. Returns how far (dp) taps land to the RIGHT of the key's middle.
+     */
+    private float sideDp(float x) {
+        if (prefs().getInt("touchUp", -1) != -1 || keysBox == null) return 0f;
+        boolean left = x < keysBox.getWidth() / 2f;
+        int n = left ? touchNXL : touchNXR;
+        float b = left ? touchBiasXL : touchBiasXR;
+        if (n < 200 || Math.abs(b) < 1.5f) return 0f;
+        return Math.max(-6f, Math.min(6f, b));
     }
 
     /** True when a word is being typed on the English letter keys, so the letters typed so far can tell which key a doubtful tap meant. */
@@ -427,20 +445,100 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private boolean touchLoaded;
 
     /** Measures where a tap lands inside the letter key it hit (the position inside a key repeats every row, so this works even when some taps hit a neighbour). */
-    private void learnTouch(View k, float y) {
+    private void learnTouch(View k, float x, float y) {
         if (!touchLoaded) {
             touchLoaded = true;
-            touchBias = prefs().getFloat("touchBias", 0f);
-            touchN = prefs().getInt("touchN", 0);
+            SharedPreferences p = prefs();
+            touchBias = p.getFloat("touchBias", 0f);
+            touchN = p.getInt("touchN", 0);
+            touchBiasXL = p.getFloat("touchBiasXL", 0f);
+            touchBiasXR = p.getFloat("touchBiasXR", 0f);
+            touchNXL = p.getInt("touchNXL", 0);
+            touchNXR = p.getInt("touchNXR", 0);
         }
         if (k == null || !(k instanceof TextView) || !letterKeys.contains(k) || !(k.getParent() instanceof View)) return;
         View row = (View) k.getParent();
+        float dens = getResources().getDisplayMetrics().density;
         float centre = row.getTop() + k.getTop() + k.getHeight() / 2f;
-        float dy = (y - centre) / getResources().getDisplayMetrics().density;
+        float dy = (y - centre) / dens;
         dy = Math.max(-25f, Math.min(25f, dy));
         touchN++;
         touchBias += (dy - touchBias) / Math.min(touchN, 150);
-        if (touchN % 15 == 0) prefs().edit().putFloat("touchBias", touchBias).putInt("touchN", touchN).apply();
+        float cx = row.getLeft() + k.getLeft() + k.getWidth() / 2f;
+        float dx = Math.max(-20f, Math.min(20f, (x - cx) / dens));
+        if (keysBox != null && cx < keysBox.getWidth() / 2f) { touchNXL++; touchBiasXL += (dx - touchBiasXL) / Math.min(touchNXL, 300); }
+        else { touchNXR++; touchBiasXR += (dx - touchBiasXR) / Math.min(touchNXR, 300); }
+        if (touchN % 15 == 0) prefs().edit().putFloat("touchBias", touchBias).putInt("touchN", touchN)
+                .putFloat("touchBiasXL", touchBiasXL).putFloat("touchBiasXR", touchBiasXR)
+                .putInt("touchNXL", touchNXL).putInt("touchNXR", touchNXR).apply();
+    }
+    private float touchBiasXL, touchBiasXR;     // dp: + = this thumb's taps land RIGHT of the key's middle
+    private int touchNXL, touchNXR;
+
+    // ---------- version 152: a diary of wrong letters she fixed herself (letter, backspace, a different neighbour letter) ----------
+    private TextView slipKey;          // the last letter key typed
+    private long slipAt;
+    private TextView slipFrom;         // the letter just taken back with backspace
+    private long slipFromAt;
+    private int slipLetters, slipCount, slipUp, slipDown, slipLeft, slipRight;
+    private String slipLast = "";
+    private boolean slipLoaded;
+
+    private void slipLoad() {
+        if (slipLoaded) return;
+        slipLoaded = true;
+        String s = prefs().getString("slipStats", "");
+        String[] a = s.split("\t");
+        try {
+            if (a.length >= 6) {
+                slipLetters = Integer.parseInt(a[0]); slipCount = Integer.parseInt(a[1]);
+                slipUp = Integer.parseInt(a[2]); slipDown = Integer.parseInt(a[3]);
+                slipLeft = Integer.parseInt(a[4]); slipRight = Integer.parseInt(a[5]);
+            }
+            if (a.length >= 7) slipLast = a[6];
+        } catch (NumberFormatException ignored) { /* start afresh */ }
+    }
+
+    /** A letter key was typed: if the letter before it was just deleted and was a NEIGHBOUR key, that was a wrong letter she put right. */
+    private void slipLetterTyped(TextView k) {
+        try {
+            slipLoad();
+            long now = System.currentTimeMillis();
+            slipLetters++;
+            if (slipFrom != null && now - slipFromAt < 3000 && slipFrom != k
+                    && slipFrom.getParent() instanceof View && k.getParent() instanceof View) {
+                View rf = (View) slipFrom.getParent(), rk = (View) k.getParent();
+                float fx = rf.getLeft() + slipFrom.getLeft() + slipFrom.getWidth() / 2f, fy = rf.getTop() + slipFrom.getTop() + slipFrom.getHeight() / 2f;
+                float kx = rk.getLeft() + k.getLeft() + k.getWidth() / 2f, ky = rk.getTop() + k.getTop() + k.getHeight() / 2f;
+                float dx = (kx - fx) / Math.max(1, k.getWidth()), dy = (ky - fy) / Math.max(1, k.getHeight());
+                if (Math.abs(dx) <= 1.6f && Math.abs(dy) <= 1.2f) {         // a neighbour key: a finger slip, not a change of spelling
+                    slipCount++;
+                    if (dy < -0.5f) slipUp++; else if (dy > 0.5f) slipDown++;
+                    if (dx < -0.5f) slipLeft++; else if (dx > 0.5f) slipRight++;
+                    String pair = slipFrom.getText() + "\u2192" + k.getText();
+                    slipLast = (pair + " " + slipLast).trim();
+                    if (slipLast.length() > 60) slipLast = slipLast.substring(0, slipLast.lastIndexOf(' ', 60) > 0 ? slipLast.lastIndexOf(' ', 60) : 60);
+                }
+            }
+            slipFrom = null;
+            slipKey = k;
+            slipAt = now;
+            if (slipLetters % 40 == 0) slipSave();
+        } catch (Throwable ignored) { /* a help only */ }
+    }
+
+    /** Backspace: the letter typed just before may have been a wrong one. A second backspace in a row is a change of mind, not a slip. */
+    private void slipDeleted() {
+        long now = System.currentTimeMillis();
+        if (slipKey != null && now - slipAt < 2500) { slipFrom = slipKey; slipFromAt = now; }
+        else slipFrom = null;
+        slipKey = null;
+    }
+
+    private void slipSave() {
+        if (!slipLoaded) return;
+        prefs().edit().putString("slipStats", slipLetters + "\t" + slipCount + "\t" + slipUp + "\t" + slipDown + "\t" + slipLeft + "\t" + slipRight
+                + "\t" + slipLast.replace('\t', ' ')).apply();
     }
 
     /** The key under the finger, or the closest one when the finger lands just beside a key. */
@@ -1187,7 +1285,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (sugsPending) paintSugs();
     }
 
-    private long keyN, lagSum, lagMax, workSum, workMax, rowN, rowSum, rowMax;
+    private long keyN, lagSum, lagMax, workSum, workMax, rowN, rowSum, rowMax, spaceN, spaceSum, spaceMax;
 
     /** Key timings for the Bolchi app's diary: how long a touch waited before the keyboard saw it, and how long the key's work took. */
     private void noteSpeed(long lag, long work) {
@@ -1201,8 +1299,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (keyN < 15) return;
         noteEvent("typing in " + curApp + ": " + keyN + " keys; touch reached keyboard after " + (lagSum / keyN) + " ms (worst " + lagMax
                 + "), key work " + (workSum / keyN) + " ms (worst " + workMax + ")"
-                + (rowN > 0 ? ", word row " + (rowSum / rowN) + " ms (worst " + rowMax + ")" : ""));
-        keyN = lagSum = lagMax = workSum = workMax = rowN = rowSum = rowMax = 0;
+                + (rowN > 0 ? ", word row " + (rowSum / rowN) + " ms (worst " + rowMax + ")" : "")
+                + (spaceN > 0 ? ", space " + (spaceSum / spaceN) + " ms (worst " + spaceMax + ")" : ""));
+        keyN = lagSum = lagMax = workSum = workMax = rowN = rowSum = rowMax = spaceN = spaceSum = spaceMax = 0;
+        slipSave();
     }
 
     private void paintSugs() {
@@ -1998,7 +2098,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                     handler.removeCallbacks(longHold);
                     face(v, cKey);
                     if (a == MotionEvent.ACTION_UP && !held) {
+                        long s0 = android.os.SystemClock.uptimeMillis();
                         try { typeSpace(); refreshVowelRow(); } catch (Exception ex) { saveProblem(ex); }
+                        long sp = android.os.SystemClock.uptimeMillis() - s0;
+                        spaceN++; spaceSum += sp; if (sp > spaceMax) spaceMax = sp;
                     }
                 }
                 return true;
@@ -3152,6 +3255,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             String out = t.getText().toString();
             if (".".equals(ch) || ",".equals(ch) || "?".equals(ch) || "!".equals(ch)) typeMark(out);
             else commit(out);
+            if (letter) slipLetterTyped(t);
             if (letter && shift && !capsLock) { shift = false; updateShift(); }
         } });
         return t;
@@ -4174,6 +4278,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     }
 
     private void deleteOne() {
+        slipDeleted();
         deleteOne0();
         shiftAfterDelete();
         handler.postDelayed(new Runnable() { @Override public void run() { shiftAfterDelete(); } }, 90);   // the app may show the shorter text a moment later
