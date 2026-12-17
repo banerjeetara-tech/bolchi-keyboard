@@ -12,7 +12,7 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
 - Signed with the fixed key `app/bolchi.keystore` (password `bolchi123`), so new builds install over old ones.
 - Bump `versionCode`/`versionName` in `app/build.gradle` for each release. GitHub's build number runs ahead of the app version.
 - No Android SDK in Claude's workspace: only GitHub can compile. Pure-Java parts (`Words`, `EmojiHints`, `Calc`, `Spoken`, translit) can be tested locally with `javac`.
-- Latest release: **app version 151 = build-244** (16 Dec 2026). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
+- Latest release: **app version 152 = build-246** (17 Dec 2026). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
 - Cloud sessions work on their own branch (`ccr-...`). To compile-check without a release, run the workflow on that branch (GitHub Actions `workflow_dispatch`
   of `build.yml`, about 1 minute). To release, fast-forward `main` to the branch. A head commit with `[skip ci]` makes NO build, so the last commit pushed to `main` must not carry it.
 
@@ -695,6 +695,13 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   app was asked for the text before the cursor three times: `endWord` now hands the words read for learning to the next-word row (`ctxLast` / `ctxOnce`), and `Calc.tail` is skipped while a space
   ends a word (`spaceEnd`). Not tested on a phone. If she still finds it slow, ask for the "Keyboard diary" screenshot in the Bolchi app (the "typing in ...: touch reached keyboard after N ms,
   key work N ms, word row N ms" line of version 149) before changing more.
+- Version 152 = build-246 (Tara, 17 Dec, screenshot of the Bolchi app on 151: "why still typing coming wrong word and slow"). Her diary shows the keyboard's own work is FAST in WhatsApp
+  (touch reached keyboard 2 ms, key work 0-1 ms, word row 2-3 ms; worst 32 ms), Key touch point = Auto, 6.1 dp low on 63885 taps. So "slow" is not Bolchi's key work; the space key
+  (types on finger UP, runs the word end / learning) was not measured. Added: (1) space timing in the diary ("space N ms (worst M)"); (2) each thumb's SIDEWAYS drift measured
+  (left / right half of the keys, prefs `touchBiasXL/XR`, `touchNXL/NXR`) and, in Auto only, corrected after 200 taps when 1.5 dp or more, at most 6 dp (`sideDp` in `keyUnderThumb`);
+  (3) a diary of wrong letters she fixes herself (letter, ONE backspace within 2.5 s, a different NEIGHBOUR letter within 3 s; `slipLetterTyped` / `slipDeleted`, pref `slipStats`):
+  the Bolchi app shows "Wrong letters you fixed: N in M letters (x%). The key you wanted was ABOVE / BELOW / LEFT / RIGHT ..., Last: o→i ..." and the sideways line.
+  NEXT: ask for that screenshot after a day of typing: it tells which direction the wrong letters go, then fix that direction. Not tested on a phone.
 - Version 116 (Tara, 17 Nov: "check everything, whether each build is properly done; flag any issue and correct it; one go; final version"). AUDIT of versions 71-115:
   `BolchiIME.java` read end to end, the pure-Java parts tested on a PC. NOTHING here is seen on her phone. Faults found and fixed:
   - The row that points at a doubtful word after speaking (version 104) was wiped the moment it appeared: the dictation's own text update reached `onUpdateSelection` as
