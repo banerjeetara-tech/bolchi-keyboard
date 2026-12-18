@@ -733,6 +733,13 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   Still open (need her phone): the three screenshots (Bolchi app screen; a dictation result; the keyboard after typing "Ma ke niye"); "stoppedAnd" / "removing.fter"
   (lost space / letter at a voice round boundary, seen once on version 90, cause not found).
 
+## Handover (18 Dec 2026)
+- Tara is moving to a NEW Claude account. Everything needed is in this file; read "How it ships", "Working with Tara" and the newest version blocks (147-152) first.
+- Latest: app version 152 = build-246. Open item: her Bolchi-app screenshot of "Wrong letters you fixed ..." and the space timing line after a day of typing (version 152 NEXT step).
+- In the Bolchi app, "Test AI key" REPLACES the grey "Installed version / Keyboard diary" text (same TextView `testOut` = `diagView`); to see the diary again she closes the app from
+  recent apps and reopens it without tapping Test AI key.
+- Her screenshots show her Giphy / AI keys: never repeat them.
+
 ## iPhone version (asked 14 Nov 2026, nothing built)
 - Tara asked for Bolchi on iPhone. Told her: it must be rewritten in Swift; Apple needs a paid developer account (about ₹8,700 a year) which she does not have; Apple blocks
   the microphone inside keyboards (voice would have to go through the Bolchi app or iPhone's own mic button), SMS reading, and direct GIF sending.
