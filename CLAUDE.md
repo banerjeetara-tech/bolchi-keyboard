@@ -12,7 +12,7 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
 - Signed with the fixed key `app/bolchi.keystore` (password `bolchi123`), so new builds install over old ones.
 - Bump `versionCode`/`versionName` in `app/build.gradle` for each release. GitHub's build number runs ahead of the app version.
 - No Android SDK in Claude's workspace: only GitHub can compile. Pure-Java parts (`Words`, `EmojiHints`, `Calc`, `Spoken`, translit) can be tested locally with `javac`.
-- Latest release: **app version 156 = build-254** (22 Dec 2026). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
+- Latest release: **app version 156 = build-255** (22 Dec 2026). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
 - Cloud sessions work on their own branch (`ccr-...`). To compile-check without a release, run the workflow on that branch (GitHub Actions `workflow_dispatch`
   of `build.yml`, about 1 minute). To release, fast-forward `main` to the branch. A head commit with `[skip ci]` makes NO build, so the last commit pushed to `main` must not carry it.
 
@@ -714,7 +714,7 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   `Themes.GONE` maps each removed name to its kept look-alike, so a saved one comes back as that (`indexOf` falls back to it).
   120 FRESH sets now stand FIRST in the list (`Themes.FRESH` = 120; `combo()` covers them): near-white (tinted or ivory) frame with letter keys in a real soft colour (darker than the frame, the opposite of every older theme),
   "Two:" side keys in the frame's colour, "Three:" side keys a third colour and the number row the frame's colour. Each at least 0.21 from every kept old theme. 395 themes. Contact sheets sent. Not seen on a phone.
-- Version 156 (Tara, 22 Dec, on 155: "All r same", then after a picture of 4 bolder styles (bright / dark / two strong / three bold): "Look same... Some light colour combo decent type new for all 120"): the 120 near-white-frame sets of 155 all looked alike as a group.
+- Version 156 = build-255 (Tara, 22 Dec, on 155: "All r same", then after a picture of 4 bolder styles (bright / dark / two strong / three bold): "Look same... Some light colour combo decent type new for all 120"): the 120 near-white-frame sets of 155 all looked alike as a group.
   REPLACED by 120 LIGHT sets, still first in the list (`Themes.FRESH`): the FRAME itself has a light colour of every hue, letter keys a second light colour (80+ degrees of hue away), side keys a deeper frame colour ("Two:") or a third colour with its pale shade on the number row ("Three:").
   Three lightness patterns mixed (tinted frame + clearly coloured keys; coloured frame + paler keys; medium-light frame + light keys); Two / Three alternate in the grid. Each at least 0.17 from every old theme and from each other. Not seen on a phone.
   Same version, her next words: "Keep old ones / Add new only genuine new": ALL 318 older themes are back (the 43 look-alike removals of 155 undone, `Themes.GONE` left empty). RULE: never remove old themes; only add new ones that are clearly unlike every existing one. 438 themes.
