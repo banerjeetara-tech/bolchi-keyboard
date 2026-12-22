@@ -52,7 +52,28 @@ final class Themes {
             // colour packs (version 115): letter keys in their own colour on a coloured background; "Two:" = 2 colours, "Three:" = 3 colours
             "Two: Teal & Cream", "Two: Rose & Mint", "Two: Sky & Butter", "Two: Lavender & Peach", "Two: Sage & Blush", "Two: Peach & Aqua", "Two: Lilac & Butter", "Two: Mint & Blush", "Two: Sand & Sky", "Two: Coral & Cream", "Two: Aqua & Rose", "Two: Butter & Lavender", "Three: Teal, Butter & Coral", "Three: Lavender, Mint & Peach", "Three: Sky, Blush & Butter", "Three: Rose, Cream & Aqua", "Three: Sage, Lilac & Butter", "Three: Coral, Aqua & Cream", "Three: Mint, Lilac & Peach", "Three: Butter, Sky & Rose", "Three: Lilac, Mint & Butter", "Three: Aqua, Peach & Lavender", "Three: Blush, Sage & Sky", "Three: Sand, Aqua & Lilac",
             // soft colour sets (version 138): pale background / white keys / deeper side keys, three soft colours, or one colour in light and dark shades; each chosen as far from the others as possible
-            "Cloud & Spice", "Wisteria & Fern", "Pistachio & Fuchsia", "Lavender & Fuchsia", "Pistachio & Fern", "Pistachio & Violet", "Blush & Violet", "Lavender & Violet", "Lavender & Brick", "Mist & Chilli", "Petal & Pine", "Opal & Orchid", "Lavender & Fern", "Lavender & Orchid", "Sand & Violet", "Blush & Denim", "Pistachio & Lavender", "Petal & Denim", "Linen & Azure", "Petal & Chilli", "Blush & Forest", "Lilac & Ruby", "Lilac & Mehendi", "Sky & Chilli", "Lilac & Caramel", "Seafoam & Fuchsia", "Mint & Ruby", "Cloud & Magenta", "Lavender & Periwinkle", "Sand & Denim", "Mist & Violet", "Lavender & Mehendi", "Mist & Caramel", "Linen & Ocean", "Opal & Lal", "Linen & Lagoon Blue", "Seafoam & Lal", "Lavender & Jasmine", "Opal & Poppy", "Seafoam & Violet", "Violet & Orchid", "Wisteria & Wisteria", "Lavender & Chilli", "Sand & Indigo", "Sand & Butter", "Cloud & Berry", "Wisteria & Opal", "Seafoam & Pistachio", "Lilac & Teal", "Lilac & Violet", "Seafoam & Hibiscus", "Linen & Emerald", "Petal & Opal", "Mist & Mehendi", "Mist & Neem", "Mist & Brick", "Pistachio & Pistachio", "Blush & Spice", "Jasmine & Violet", "Opal & Spice", "Blush & Sky", "Lavender & Grape", "Sand & Azure", "Lilac & Chilli", "Apricot & Brick", "Apricot & Nila", "Opal & Cobalt", "Petal & Hibiscus", "Sand & Sand", "Cloud & Violet", "Lilac & Forest", "Jasmine & Nila", "Lilac & Lagoon Blue", "Seafoam & Emerald", "Lilac & Fern", "Lavender & Rose", "Apricot & Denim", "Seafoam & Magenta", "Seafoam & Orchid", "Mist & Azure", "Mist & Spice", "Blush & Caramel", "Lavender & Seafoam", "Violet & Pistachio", "Lavender & Aqua", "Mist & Terracotta", "Sky & Aqua", "Lilac & Lal", "Lavender & Pistachio", "Petal & Clay", "Orchid & Aqua", "Lilac & Fuchsia", "Jasmine & Sand", "Mist & Hibiscus", "Lilac & Magenta", "Fuchsia & Pistachio", "Apricot & Emerald", "Mist & Butter", "Seafoam & Pudina", "Opal & Magenta", "Pistachio & Mehendi", "Wisteria & Emerald", "Mist & Sherbet", "Mist & Indigo", "Blush & Emerald", "Lavender & Poppy", "Fern & Pistachio", "Opal & Mint", "Blush & Mehendi", "Blush & Cherry", "Apricot & Sand", "Opal & Violet", "Cream & Indigo", "Opal & Fuchsia", "Cream & Denim", "Apricot & Ocean", "Sand & Cobalt", "Blush & Indigo", "Opal & Berry", "Sky & Brick", "Seafoam & Brick", "Seafoam & Lilac", "Pistachio & Pudina", "Mist & Lavender", "Sand & Caramel", "Pistachio, Violet & Pistachio", "Apricot & Violet", "Violet & Seafoam", "Lilac & Lilac", "Seafoam & Poppy", "Lilac & Plum", "Opal & Cherry", "Linen & Mehendi", "Emerald & Sky", "Pistachio & Lime", "Mist & Orchid", "Sky & Indigo", "Lilac & Lavender", "Lilac & Sherbet", "Lavender & Caramel", "Opal & Brick", "Blush & Aqua", "Sky & Caramel", "Violet & Pudina", "Mist & Magenta", "Blush & Hibiscus", "Cloud & Fuchsia", "Lilac & Emerald"};
+            "Cloud & Spice", "Wisteria & Fern", "Pistachio & Fuchsia", "Lavender & Fuchsia", "Pistachio & Fern", "Pistachio & Violet", "Blush & Violet", "Lavender & Violet", "Lavender & Brick", "Mist & Chilli", "Petal & Pine", "Opal & Orchid", "Lavender & Fern", "Lavender & Orchid", "Sand & Violet", "Blush & Denim", "Pistachio & Lavender", "Petal & Denim", "Linen & Azure", "Petal & Chilli", "Blush & Forest", "Lilac & Ruby", "Lilac & Mehendi", "Sky & Chilli", "Lilac & Caramel", "Seafoam & Fuchsia", "Mint & Ruby", "Cloud & Magenta", "Lavender & Periwinkle", "Sand & Denim", "Mist & Violet", "Lavender & Mehendi", "Mist & Caramel", "Linen & Ocean", "Opal & Lal", "Linen & Lagoon Blue", "Seafoam & Lal", "Lavender & Jasmine", "Opal & Poppy", "Seafoam & Violet", "Violet & Orchid", "Wisteria & Wisteria", "Lavender & Chilli", "Sand & Indigo", "Sand & Butter", "Cloud & Berry", "Wisteria & Opal", "Seafoam & Pistachio", "Lilac & Teal", "Lilac & Violet", "Seafoam & Hibiscus", "Linen & Emerald", "Petal & Opal", "Mist & Mehendi", "Mist & Neem", "Mist & Brick", "Pistachio & Pistachio", "Blush & Spice", "Jasmine & Violet", "Opal & Spice", "Blush & Sky", "Lavender & Grape", "Sand & Azure", "Lilac & Chilli", "Apricot & Brick", "Apricot & Nila", "Opal & Cobalt", "Petal & Hibiscus", "Sand & Sand", "Cloud & Violet", "Lilac & Forest", "Jasmine & Nila", "Lilac & Lagoon Blue", "Seafoam & Emerald", "Lilac & Fern", "Lavender & Rose", "Apricot & Denim", "Seafoam & Magenta", "Seafoam & Orchid", "Mist & Azure", "Mist & Spice", "Blush & Caramel", "Lavender & Seafoam", "Violet & Pistachio", "Lavender & Aqua", "Mist & Terracotta", "Sky & Aqua", "Lilac & Lal", "Lavender & Pistachio", "Petal & Clay", "Orchid & Aqua", "Lilac & Fuchsia", "Jasmine & Sand", "Mist & Hibiscus", "Lilac & Magenta", "Fuchsia & Pistachio", "Apricot & Emerald", "Mist & Butter", "Seafoam & Pudina", "Opal & Magenta", "Pistachio & Mehendi", "Wisteria & Emerald", "Mist & Sherbet", "Mist & Indigo", "Blush & Emerald", "Lavender & Poppy", "Fern & Pistachio", "Opal & Mint", "Blush & Mehendi", "Blush & Cherry", "Apricot & Sand", "Opal & Violet", "Cream & Indigo", "Opal & Fuchsia", "Cream & Denim", "Apricot & Ocean", "Sand & Cobalt", "Blush & Indigo", "Opal & Berry", "Sky & Brick", "Seafoam & Brick", "Seafoam & Lilac", "Pistachio & Pudina", "Mist & Lavender", "Sand & Caramel", "Pistachio, Violet & Pistachio", "Apricot & Violet", "Violet & Seafoam", "Lilac & Lilac", "Seafoam & Poppy", "Lilac & Plum", "Opal & Cherry", "Linen & Mehendi", "Emerald & Sky", "Pistachio & Lime", "Mist & Orchid", "Sky & Indigo", "Lilac & Lavender", "Lilac & Sherbet", "Lavender & Caramel", "Opal & Brick", "Blush & Aqua", "Sky & Caramel", "Violet & Pudina", "Mist & Magenta", "Blush & Hibiscus", "Cloud & Fuchsia", "Lilac & Emerald",
+            // subtle sets (version 157): close, calm colours (dusty, tone-on-tone, one family in three steps); shown first under "Subtle"
+            "Soft: Lavender Grey & Lilac Grey", "Soft: Mint Grey, Duck Egg & Powder Blue", "Soft: Celery & Mint Grey", "Soft: Oat, Cream & Clay", "Soft: Dusty Rose & Ballet Pink", "Soft: Sage Leaf, Eucalyptus & Oat",
+            "Soft: Cream & Sage Leaf", "Soft: Berry Mist, Lilac Grey & Apricot Mist", "Soft: Hazy Blue & Dove Blue", "Soft: Mauve, Berry Mist & Lavender Grey", "Soft: Biscuit & Apricot Mist", "Soft: Cream, Apricot Mist & Mint Grey",
+            "Soft: Dusty Rose & Apricot Mist", "Soft: Dove Blue, Lavender Grey & Duck Egg", "Soft: Stone Teal & Dove Blue", "Soft: Cream, Sage Leaf & Apricot Mist", "Soft: Hazy Blue & Lilac Grey", "Soft: Apricot Mist, Biscuit & Ballet Pink",
+            "Soft: Powder Blue & Duck Egg", "Soft: Dove Blue, Stone Teal & Lilac Grey", "Soft: Ballet Pink & Mauve", "Soft: Eucalyptus, Powder Blue & Sage Leaf", "Soft: Eucalyptus & Sage Leaf", "Soft: Dove Blue, Lavender Grey & Eucalyptus",
+            "Soft: Heather Blue & Dove Blue", "Soft: Mint Grey, Duck Egg & Celery", "Soft: Berry Mist & Apricot Mist", "Soft: Apricot Mist, Oat & Ballet Pink", "Soft: Lilac Grey & Lavender Grey", "Soft: Hazy Blue, Powder Blue & Lilac Grey",
+            "Soft: Sage Leaf & Oat", "Soft: Clay, Biscuit & Ballet Pink", "Soft: Clay & Berry Mist", "Soft: Lilac Grey, Ballet Pink & Dove Blue", "Soft: Hazy Blue & Powder Blue", "Soft: Stone Teal, Mint Grey & Sage Leaf",
+            "Soft: Duck Egg & Powder Blue", "Soft: Eucalyptus, Celery & Stone Teal", "Soft: Biscuit & Celery", "Soft: Mint Grey, Celery & Stone Teal", "Soft: Sea Mist & Sage Leaf", "Soft: Stone Teal, Dove Blue & Hazy Blue",
+            "Soft: Rosewood & Ballet Pink", "Soft: Lilac Grey, Mauve & Dove Blue", "Soft: Mint Grey & Stone Teal", "Soft: Lavender Grey, Hazy Blue & Berry Mist", "Soft: Apricot Mist & Dusty Rose", "Soft: Powder Blue, Hazy Blue & Eucalyptus",
+            "Soft: Mauve & Berry Mist", "Soft: Apricot Mist, Dusty Rose & Oat", "Soft: Powder Blue & Hazy Blue", "Soft: Ballet Pink, Mauve & Apricot Mist", "Soft: Clay & Biscuit", "Soft: Ballet Pink, Dusty Rose & Lavender Grey",
+            "Soft: Dove Blue & Lavender Grey", "Soft: Celery, Biscuit & Eucalyptus", "Soft: Thistle & Lilac Grey", "Soft: Mint Grey, Duck Egg & Oat", "Soft: Lilac Grey & Hazy Blue", "Soft: Stone Teal, Eucalyptus & Hazy Blue",
+            "Soft: Mint Grey & Sage Leaf", "Soft: Cream, Biscuit & Mint Grey", "Soft: Almond & Dusty Rose", "Soft: Ballet Pink, Clay & Lavender Grey", "Soft: Eucalyptus & Moss", "Soft: Oat, Almond & Apricot Mist",
+            "Soft: Lavender Grey & Ballet Pink", "Soft: Apricot Mist, Dusty Rose & Cream", "Soft: Mauve & Dusty Rose", "Soft: Lilac Grey, Hazy Blue & Berry Mist", "Soft: Chambray & Lavender Grey", "Soft: Berry Mist, Mauve & Lilac Grey",
+            "Soft: Moss & Oat", "Soft: Chambray, Stone Teal & Lilac Grey", "Soft: Cream & Mint Grey", "Soft: Sage Leaf, Sea Mist & Eucalyptus", "Soft: Eucalyptus & Duck Egg", "Soft: Lilac Grey, Lavender Grey & Hazy Blue",
+            "Soft: Mauve & Lavender Grey", "Soft: Sage Leaf, Eucalyptus & Duck Egg", "Soft: Ballet Pink & Dusty Rose", "Soft: Ballet Pink, Mauve & Clay", "Soft: Hazy Blue & Stone Teal", "Soft: Lilac Grey, Hazy Blue & Dove Blue",
+            "Soft: Lavender Grey & Mauve", "Soft: Sage Leaf, Mint Grey & Cream", "Soft: Sage Leaf & Eucalyptus", "Soft: Duck Egg, Powder Blue & Sage Leaf", "Soft: Ballet Pink & Lilac Grey", "Soft: Mauve, Ballet Pink & Dusty Rose",
+            "Soft: Wisteria & Hazy Blue", "Soft: Mauve, Thistle & Lavender Grey", "Soft: Dove Blue & Stone Teal", "Soft: Biscuit, Cream & Clay", "Soft: Blossom & Apricot Mist", "Soft: Biscuit, Apricot Mist & Clay",
+            "Soft: Apricot Mist & Rosewood", "Soft: Hazy Blue, Powder Blue & Stone Teal", "Soft: Cream & Oat", "Soft: Lavender Grey, Lilac Grey & Ballet Pink", "Soft: Lilac Grey & Ballet Pink", "Soft: Cream, Sage Leaf & Eucalyptus",
+            "Soft: Frost & Dove Blue", "Soft: Clay, Blossom & Berry Mist", "Soft: Cream & Biscuit", "Soft: Eucalyptus, Stone Teal & Celery", "Soft: Lilac Grey & Berry Mist", "Soft: Oat, Apricot Mist & Sage Leaf",
+            "Soft: Old Mauve & Dusty Rose", "Soft: Powder Blue, Duck Egg & Eucalyptus", "Soft: Duck Egg & Mint Grey", "Soft: Ballet Pink, Lilac Grey & Clay", "Soft: Dusty Rose & Mauve", "Soft: Linen, Apricot Mist & Sage Leaf",
+            "Soft: Rosewood & Apricot Mist", "Soft: Dusty Rose, Clay & Mauve", "Soft: Mist & Hazy Blue", "Soft: Clay, Apricot Mist & Mauve", "Soft: Stone Teal & Powder Blue", "Soft: Hazy Blue, Lavender Grey & Powder Blue"};
 
     /** The list of the earlier build (43 themes), only to keep the theme she already picked when the list changes. */
     static final String[] OLD = {
@@ -506,10 +527,159 @@ final class Themes {
             {"#CBE3F4", "#FBFAFD", "#ED8C93", "#122330", "#405F77", "#DC1B88", "#F9E1E3"},
             {"#F3CADE", "#FDFDED", "#A0EEC7", "#301221", "#77405C", "#C91970", "#F3F3D4"},
             {"#C9ECF2", "#FAFEFC", "#EBCB91", "#122C30", "#406F77", "#B826A2", "#F7F0E4"},
-            {"#EDB2E0", "#FBF9F2", "#97F2AB", "#301229", "#77406B", "#328745", "#FBF2D9"}};
+            {"#EDB2E0", "#FBF9F2", "#97F2AB", "#301229", "#77406B", "#328745", "#FBF2D9"},
+            {"#D3D8F6", "#F7F2FF", "#C9B8DF", "#251E2D", "#4F536C", "#545B96"},
+            {"#CBE6D0", "#DCF7EF", "#9CCCD4", "#112621", "#455C4A", "#2A6C5D", "#CAE4E9"},
+            {"#ECF0E0", "#C5E1C5", "#BDC79E", "#192519", "#53593F", "#49764A"},
+            {"#ECD4B5", "#F8F6E2", "#E2B2AD", "#242211", "#63523C", "#77582D", "#FAD8D4"},
+            {"#FDE9ED", "#EECFE9", "#E8B9C3", "#2A1C28", "#694C53", "#8B4D5D"},
+            {"#D4E1C8", "#E1F9EF", "#D6C19F", "#12261F", "#4E5A42", "#4B6726", "#EDDCC2"},
+            {"#D7D4B5", "#E8F3E4", "#B8B38B", "#1B2517", "#59563C", "#567946"},
+            {"#E6CEDA", "#F5EEFE", "#D3B7AD", "#251E2D", "#664D5A", "#765C92", "#F3D7CD"},
+            {"#DFECFE", "#BCE3F7", "#A6C0E3", "#12242D", "#47576C", "#3A5F8F"},
+            {"#E7D5F5", "#FEEDF5", "#B6C0DF", "#2C1C25", "#5C4F66", "#7E6093", "#D9DFF1"},
+            {"#FAEDDF", "#FBD7C5", "#E0C19F", "#2E1D15", "#64523D", "#92522F"},
+            {"#DCD5C3", "#FBE9DE", "#A8BFAB", "#2D1D14", "#5E553C", "#8C5A3D", "#CFE5D2"},
+            {"#F3CBD3", "#FEEAE6", "#E9B9AF", "#2F1C19", "#694C52", "#8A4255"},
+            {"#C1DEF4", "#EFF2FF", "#9FCFC5", "#1D2130", "#41596A", "#505A85", "#CDE6E0"},
+            {"#C3DFDC", "#E9F4FB", "#95BCB9", "#12242E", "#3A5D5A", "#347597"},
+            {"#F1EFE3", "#CFE2C3", "#E3C1B7", "#1C2516", "#5B563C", "#766B35", "#F9E1DA"},
+            {"#E6EEFD", "#E5DAFB", "#BACBE9", "#241E2E", "#49566C", "#456297"},
+            {"#FBD0C7", "#FFEEE2", "#D6BBCF", "#2D1E13", "#6A4D47", "#985D50", "#EED7E7"},
+            {"#DDF3F7", "#C0E6D8", "#A3D2DB", "#122620", "#3A5B62", "#28735E"},
+            {"#E2EFFA", "#BCE8EA", "#C3BADC", "#0E2627", "#42586A", "#006A6E", "#E9E4F7"},
+            {"#D8C6D6", "#EFE9F6", "#C6A7C3", "#261E2D", "#624D60", "#745A8C"},
+            {"#E4F4EE", "#C1DFE6", "#B9C4A3", "#0F252A", "#3F5D52", "#2E745E", "#E4EBD5"},
+            {"#C1E4D4", "#F0F6E4", "#C3CCAC", "#202413", "#405D50", "#5C6C23"},
+            {"#DBF2FD", "#D1DCF9", "#9ED0BD", "#1C2130", "#3E5A67", "#53628E", "#CCEDE0"},
+            {"#BECCE2", "#DEEEF9", "#AABCD9", "#13242E", "#48566C", "#196B93"},
+            {"#C1D0C1", "#E4F7F2", "#BAB99B", "#102622", "#485B48", "#2C7E70", "#E3E3C7"},
+            {"#F4E4EB", "#FAD2C9", "#D8B1C3", "#2E1C18", "#674C59", "#824B40"},
+            {"#E1C7C0", "#F7F1E7", "#C2A9BA", "#292011", "#6A4E46", "#8F5B4D", "#F4D9EA"},
+            {"#EAE5F1", "#D5D5F3", "#C6B6DD", "#202030", "#5A5068", "#665180"},
+            {"#C9E0FB", "#E3F5FE", "#CAC1E1", "#11252D", "#45576B", "#3C6693", "#E1DBF3"},
+            {"#E6ECDA", "#E9D6B4", "#C0CAA7", "#292010", "#525940", "#63703F"},
+            {"#FDE8E4", "#F6D7BF", "#E0B7D3", "#2C1E13", "#6A4D49", "#934E44", "#FADEF1"},
+            {"#DEC5C3", "#FFEEF5", "#D2ACA8", "#2D1C23", "#6A4D4A", "#86514D"},
+            {"#EAEAF8", "#F0D3EA", "#9AC7DF", "#2A1C28", "#54526B", "#676194", "#CAE5F4"},
+            {"#CBDFF6", "#DDF4FE", "#98CBDF", "#10252C", "#45576B", "#23748E"},
+            {"#C6E6E3", "#E6F8EA", "#B3C6A2", "#16261A", "#3A5D5A", "#2E7A76", "#D7E5CB"},
+            {"#D9EDE8", "#BDE2F1", "#A4D5CA", "#10252C", "#3C5D56", "#338072"},
+            {"#C2D5C8", "#F0F3E0", "#8EC0C4", "#212312", "#435C4C", "#6D743B", "#C8E6E8"},
+            {"#FBEDDE", "#DCDDBA", "#D6B897", "#222312", "#64513D", "#72733F"},
+            {"#DFF1E4", "#DFE1BC", "#9AD3D2", "#222312", "#445C4B", "#37774E", "#CAF0EF"},
+            {"#B3D4C2", "#EDF4E8", "#9FC4B0", "#1D2515", "#415C4E", "#347054"},
+            {"#B8DEDF", "#DFF2FB", "#A6C6E8", "#11242D", "#3A5C5D", "#067477", "#CCE1F9"},
+            {"#F9D1D9", "#F9EBF6", "#D4B2CD", "#2A1C28", "#694C52", "#8E5584"},
+            {"#CFCDE6", "#F8EDFD", "#9BBBCC", "#271D2C", "#54526B", "#5C558A", "#CDE6F4"},
+            {"#E9F2E9", "#BDECE8", "#B2D2B5", "#0E2625", "#465C49", "#057874"},
+            {"#D2D1EB", "#ECF1FC", "#D3ADC4", "#1B2130", "#54526B", "#4A619C", "#EED7E4"},
+            {"#F7E5DC", "#F3CCD2", "#D7B6A5", "#2E1C1F", "#684F42", "#99505F"},
+            {"#BAD6DC", "#EBF3FF", "#9EBDA7", "#182230", "#3A5B62", "#186876", "#D0ECD9"},
+            {"#F5EBF9", "#F7D6E7", "#CCB5D6", "#2C1C25", "#5E4F65", "#764F85"},
+            {"#FEE9E5", "#EED0D7", "#D2BB9A", "#2E1C20", "#6A4D48", "#8D4F60", "#F6E5CC"},
+            {"#DDF4FE", "#D2E1F4", "#ABD0E0", "#182230", "#3D5A66", "#416A9C"},
+            {"#FBEAF6", "#E6D0EF", "#E2B4AA", "#271D2B", "#644D5E", "#8C537E", "#F8E0DB"},
+            {"#FFE8E6", "#EBD5C1", "#E4BDBA", "#2C1E12", "#6A4D4A", "#834945"},
+            {"#F1E7EF", "#F9D1D8", "#C3C3ED", "#2E1C1F", "#634D60", "#794574", "#E2E3FC"},
+            {"#B8DDF0", "#EAEFFD", "#B7C5EA", "#1C2130", "#3E5A67", "#2D7594"},
+            {"#DFE0BD", "#FDEBDB", "#ABD2BA", "#2C1F12", "#57573D", "#676614", "#D2EDDC"},
+            {"#CFD9F6", "#ECEAF4", "#AAB3CD", "#221F2F", "#4D546C", "#7464A4"},
+            {"#E1EDDD", "#BFE4DB", "#D0BD9A", "#102622", "#4B5B45", "#527047", "#ECDEC4"},
+            {"#F2EDF9", "#D2E1FB", "#D1C3E4", "#1A2230", "#5A5067", "#715D89"},
+            {"#E2F3F2", "#BDE4D5", "#A5C2DF", "#12261F", "#3A5D5A", "#08706C", "#D5E9FE"},
+            {"#E5F4E9", "#DAE4C3", "#B2CEB9", "#1F2413", "#445C4B", "#316944"},
+            {"#F4F0DC", "#F1D4BD", "#A8CCAF", "#2C1E13", "#5B563C", "#855C3A", "#D1E9D6"},
+            {"#F1D3C4", "#FBE8EB", "#C7ADA1", "#2E1C1F", "#684F42", "#88553B"},
+            {"#DCCBD9", "#F8EDEE", "#AEAECC", "#2E1C1E", "#634D60", "#8E5989", "#DCDDF0"},
+            {"#C1E4D6", "#E8F1DF", "#99BBAE", "#1D2515", "#3F5D52", "#5D7444"},
+            {"#F4EAD7", "#F3CFBD", "#E5B6AB", "#2E1D15", "#60543C", "#765A1F", "#F9E2DC"},
+            {"#CBCADE", "#F9F0F8", "#B1B0CF", "#291D29", "#53526B", "#7B507C"},
+            {"#F1CEC0", "#F9E9ED", "#BFB48F", "#2E1C21", "#694E43", "#7F4C5B", "#EBE2C5"},
+            {"#F3E3F4", "#EDD1D8", "#D7BED9", "#2E1C21", "#614E62", "#7C4E81"},
+            {"#F0ECFE", "#CDDBEF", "#E2B4C9", "#182230", "#575169", "#6E5F9A", "#FCDCEA"},
+            {"#D7EDFA", "#CED7F0", "#A7C5D7", "#1C2130", "#3F5968", "#186588"},
+            {"#EECBD8", "#F9EDFF", "#C9C1E3", "#271D2C", "#684C57", "#7C5B8D", "#E8E1FE"},
+            {"#C7CFB8", "#F9EFE0", "#B9C4A0", "#2A2011", "#525940", "#5E6E2F"},
+            {"#BAD6E6", "#E2F2F1", "#BDBAD7", "#0E2626", "#3F5968", "#0E6C6B", "#E4E1FE"},
+            {"#DCDAB6", "#EAF7EB", "#A9CDAE", "#17261A", "#59573D", "#44784E"},
+            {"#C6D3B4", "#E2F5EE", "#93BCAB", "#122620", "#4F5A41", "#08735A", "#CCECDE"},
+            {"#DAEFE4", "#BCE3DC", "#A3CAB5", "#0F2623", "#415C4F", "#016B62"},
+            {"#EAE7FB", "#CDD8F6", "#A9C4E5", "#1C2130", "#56516A", "#5267A3", "#D9E9FE"},
+            {"#DED0E2", "#E6EBFB", "#CDB8D4", "#1D2130", "#5F4E64", "#83638C"},
+            {"#E9F3DE", "#C5EBD9", "#99CABF", "#13261E", "#4F5A42", "#546E2E", "#D0F0E8"},
+            {"#E7D2E6", "#FFF1F3", "#DEB2B9", "#2E1C1F", "#624E61", "#955F69"},
+            {"#D9C3D3", "#F0E9F4", "#D8ACA8", "#271D2C", "#644D5E", "#824C75", "#FCDCD9"},
+            {"#DEEAF7", "#C2DFE3", "#AECDED", "#0E2629", "#44576B", "#44698D"},
+            {"#DAD9F1", "#E8F0FE", "#ABCDE0", "#192230", "#54526B", "#676199", "#D2E6F2"},
+            {"#EBEBFE", "#E5D0E6", "#C1C0E6", "#291D2A", "#53526B", "#615E91"},
+            {"#D5DFBE", "#E3F0E2", "#BFB59A", "#192518", "#525940", "#3B6B38", "#EEE4CA"},
+            {"#CBDAC0", "#DFF0E9", "#AFC4A0", "#122620", "#4D5A43", "#4D6D33"},
+            {"#B8E0D9", "#DCF1F5", "#ACB89A", "#0F252A", "#3B5D58", "#327A72", "#DCE3D1"},
+            {"#F2E6ED", "#DED8F5", "#E6BCD7", "#231F2F", "#654D5C", "#8A5D7A"},
+            {"#E1D0F1", "#FAEEF9", "#E1BCC7", "#2A1C29", "#5C4F66", "#765174", "#F7D6DF"},
+            {"#D3D1F4", "#E9F3FF", "#A6C1E0", "#172330", "#54526B", "#426FA2"},
+            {"#D5C4E2", "#EBEEF7", "#B8BFD9", "#1E2030", "#5D4F66", "#79578F", "#DEE4F9"},
+            {"#C1D8E9", "#E1F8F9", "#9BB6C9", "#0E2627", "#405969", "#306586"},
+            {"#F7E9DD", "#DFD9B5", "#DAB6B6", "#252211", "#66513E", "#685D1E", "#FAD8D7"},
+            {"#E7C3D0", "#F6E8E5", "#D6B7C3", "#2F1C19", "#674C57", "#8C4C68"},
+            {"#E5D1C3", "#FCE8E4", "#D6B1B5", "#2F1C18", "#67503F", "#835837", "#F2D8DB"},
+            {"#FEEAE4", "#EFD5DB", "#E6C1B6", "#2E1C21", "#694E46", "#985A48"},
+            {"#DEEBFC", "#BBDEEE", "#A1CCCB", "#11252D", "#46576B", "#4E6D94", "#CEE8E7"},
+            {"#F3F0DC", "#EBDCC9", "#CBC59F", "#2B1F11", "#5A563C", "#77521F"},
+            {"#D6DBFC", "#F3EDFE", "#D0B7CE", "#241E2E", "#50536C", "#5C639F", "#F3DFF2"},
+            {"#CFCBDE", "#F8E7F3", "#C3BCD8", "#2B1C27", "#575169", "#7B4E70"},
+            {"#D3CDB4", "#EBF3E3", "#ADC9B5", "#1D2515", "#5B563C", "#685C24", "#CEE8D6"},
+            {"#C4E5E8", "#ECF7FE", "#A6CBE3", "#13242E", "#3A5C60", "#126A72"},
+            {"#E2C1C1", "#F8E8F1", "#D8B2C9", "#2C1C26", "#6A4C4D", "#975A81", "#F5D8E9"},
+            {"#EDE8D8", "#F1D2BD", "#CDBE96", "#2D1E13", "#5E553C", "#894E1E"},
+            {"#C5DBCD", "#DBF6F4", "#C4C6A3", "#0E2625", "#425C4D", "#366D50", "#E5E6D2"},
+            {"#E2D8F4", "#FFEAF5", "#E0BACF", "#2C1C25", "#595068", "#665582"},
+            {"#F2E8D7", "#ECD2C4", "#C3CBAE", "#2D1D14", "#61533C", "#965D3B", "#E4EBD4"},
+            {"#E2D0E9", "#FCE6EC", "#C3AACC", "#2E1C21", "#5E4F64", "#815A8E"},
+            {"#B7D2D9", "#DFF2F0", "#AEC8B6", "#0F2624", "#3B5B63", "#11798C", "#D5E7DB"},
+            {"#DBF5EF", "#D0E1CF", "#A3C9C2", "#192518", "#3C5D57", "#396C3A"},
+            {"#E5D3DF", "#EEEBF5", "#D0A6AB", "#241E2E", "#644D5E", "#8A507C", "#F6D4D8"},
+            {"#F9ECF0", "#E7DAF0", "#D8B6C2", "#261E2C", "#684C56", "#844861"},
+            {"#EAD6BA", "#F7E8E2", "#B6C29B", "#2E1D15", "#62533C", "#8C5134", "#E3EBD1"},
+            {"#EACFD4", "#F8EBE5", "#D3A8B1", "#2E1D15", "#694C52", "#9A5C3C"},
+            {"#F4E3E8", "#F8CECB", "#CCB3D9", "#2F1C1B", "#684C55", "#905350", "#E9DAF1"},
+            {"#C4DAE3", "#E6EDFA", "#A4C1CD", "#1A2230", "#3C5A66", "#536B97"},
+            {"#ECC8CC", "#FCF0ED", "#C6B5D1", "#2E1C18", "#6A4C50", "#9B5C4D", "#EDE0F5"},
+            {"#DCF5F4", "#BCE7F8", "#9FC8C7", "#10252C", "#3A5C5C", "#2F7C96"},
+            {"#E5EEF8", "#D6DCF7", "#95C7D4", "#1E2030", "#44576B", "#4074A7", "#CCEEF7"}};
 
     /** How many light colour sets stand at the TOP of the list (version 156). */
     static final int FRESH = 120;
+
+    /** Palette sections (version 157), one letter per theme in list order: S = Subtle, C = Colourful, B = Bold, G = See-through.
+     *  Worked out from the colours: Bold = dark, or a strongly coloured background; Subtle = every surface soft (OKLCH chroma under 0.09). */
+    private static final String SECTIONS =
+            "CCCCCCCCCCCCCCSCCCSCCCCCCCCCCCCSCCCCCCCCCCCCCCCCCCCCCCCCCCCSCCCCCCCCCSCCCCCCCCCS" +
+            "CCCCCCCCCCCCCCCSCCCCCCCCCCCCCCCCCCCCCCCCBBBBBBBBBBSSSSSSSSSSSSSSSSSSSCSSSSSSSSSS" +
+            "CSSSSSSSSSSSCSCSSSSSSSSCSSSSCSSCSSSSGGGGGGGGGGGGGGGGGGGGSSSSSSSSSSSSSSSSSSSSGGGG" +
+            "GGGGGGGGGGGGGGGGGGGGGGGGGGCCCCSCCCSCCCCCCCCSCCCCCCCBCCCCCCSCCSCBSCCSCCCCSSCSSCCS" +
+            "SSSCSSCCCSCSSCCCBCCSCSSSCCCCSSSCCCSSSCSCCSCCCCSSSSSSCCSSSCCSCCSCCCCCCSCCSCSCCSCS" +
+            "SSCCCSCCCSCCCCSSSCSCCSCSCCSCSCSCSCCCSCSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS" +
+            "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS";
+    static final int SUBTLE = 0, COLOURFUL = 1, BOLD = 2, GLASS = 3;
+    static final String[] SECTION_NAMES = {"Subtle", "Colourful", "Bold", "See-through"};
+
+    static int section(int theme) {
+        if (theme < 0 || theme >= SECTIONS.length()) return SUBTLE;
+        return "SCBG".indexOf(SECTIONS.charAt(theme));
+    }
+
+    /** Where a theme stands inside its section: the newest sets first (version 157 subtle, then version 156 light), then the rest in list order. */
+    private static int softFirst = -2;
+
+    static int rank(int theme) {
+        if (softFirst == -2) softFirst = indexOf("Soft: Lavender Grey & Lilac Grey");
+        int soft = softFirst;
+        if (soft >= 0 && theme >= soft) return 0;
+        if (theme < FRESH) return 1;
+        return 2;
+    }
 
     /** Themes taken out again, each with the one a saved choice comes back as (none at the moment: version 156 kept every old theme). */
     private static final String[][] GONE = {};

@@ -4555,11 +4555,24 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         ScrollView sv = new ScrollView(this);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        for (int i0 = 0; i0 < Themes.count(); i0 += perRow) {
+        // the palette comes in sections (Subtle, Colourful, Bold, See-through); inside each, the newest sets first (Tara, 22 Dec)
+        for (int sec = 0; sec < Themes.SECTION_NAMES.length; sec++) {
+          java.util.ArrayList<Integer> list = new java.util.ArrayList<>();
+          for (int rk = 0; rk < 3; rk++)
+              for (int i = 0; i < Themes.count(); i++) if (Themes.section(i) == sec && Themes.rank(i) == rk) list.add(i);
+          if (list.isEmpty()) continue;
+          TextView head = new TextView(this);
+          head.setText(Themes.SECTION_NAMES[sec] + "  (" + list.size() + ")");
+          head.setTextColor(cInk);
+          head.setTextSize(15);
+          head.setTypeface(Typeface.DEFAULT_BOLD);
+          head.setPadding(dp(8), dp(sec == 0 ? 4 : 12), dp(8), dp(2));
+          col.addView(head);
+          for (int i0 = 0; i0 < list.size(); i0 += perRow) {
             LinearLayout r = row();
             for (int c = 0; c < perRow; c++) {
-                final int idx = i0 + c;
-                if (idx >= Themes.count()) { r.addView(spacer(1f)); continue; }
+                if (i0 + c >= list.size()) { r.addView(spacer(1f)); continue; }
+                final int idx = list.get(i0 + c);
                 TextView sw = new TextView(this);
                 boolean cur = idx == theme;
                 sw.setText(cur ? "\u2713" : Themes.glass(idx) ? "\u25C7" : "Aa");      // a diamond marks the see-through ones
@@ -4591,6 +4604,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 r.addView(sw);
             }
             col.addView(r);
+          }
         }
         sv.addView(col, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         // no extra button: tap a colour, or tap the palette button again, to go back to the keys
