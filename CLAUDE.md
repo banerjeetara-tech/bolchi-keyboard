@@ -12,7 +12,7 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
 - Signed with the fixed key `app/bolchi.keystore` (password `bolchi123`), so new builds install over old ones.
 - Bump `versionCode`/`versionName` in `app/build.gradle` for each release. GitHub's build number runs ahead of the app version.
 - No Android SDK in Claude's workspace: only GitHub can compile. Pure-Java parts (`Words`, `EmojiHints`, `Calc`, `Spoken`, translit) can be tested locally with `javac`.
-- Latest release: **app version 152 = build-246** (17 Dec 2026). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
+- Latest release: **app version 153 = build-248** (22 Dec 2026). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
 - Cloud sessions work on their own branch (`ccr-...`). To compile-check without a release, run the workflow on that branch (GitHub Actions `workflow_dispatch`
   of `build.yml`, about 1 minute). To release, fast-forward `main` to the branch. A head commit with `[skip ci]` makes NO build, so the last commit pushed to `main` must not carry it.
 
@@ -702,7 +702,7 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   (3) a diary of wrong letters she fixes herself (letter, ONE backspace within 2.5 s, a different NEIGHBOUR letter within 3 s; `slipLetterTyped` / `slipDeleted`, pref `slipStats`):
   the Bolchi app shows "Wrong letters you fixed: N in M letters (x%). The key you wanted was ABOVE / BELOW / LEFT / RIGHT ..., Last: o→i ..." and the sideways line.
   NEXT: ask for that screenshot after a day of typing: it tells which direction the wrong letters go, then fix that direction. Not tested on a phone.
-- Version 153 (Tara, 22 Dec: on the symbols page, after one symbol like ? it jumped back to the letters, so she could not type 3-4 in a row; "check other keypad and use that feature").
+- Version 153 = build-248 (Tara, 22 Dec: on the symbols page, after one symbol like ? it jumped back to the letters, so she could not type 3-4 in a row; "check other keypad and use that feature").
   `typeMark` (? ! , .) switched the page back to ABC. Now the symbol pages stay open until she taps ABC, as on Gboard and Samsung. Other symbols already stayed.
   Not added: Gboard's slide from !#1 onto a symbol for a one-time symbol (needs a touch change across a rebuilt layout; offer only if she asks). Not tested on a phone.
 - Version 116 (Tara, 17 Nov: "check everything, whether each build is properly done; flag any issue and correct it; one go; final version"). AUDIT of versions 71-115:
