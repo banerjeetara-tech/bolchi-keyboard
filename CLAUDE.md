@@ -702,6 +702,9 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   (3) a diary of wrong letters she fixes herself (letter, ONE backspace within 2.5 s, a different NEIGHBOUR letter within 3 s; `slipLetterTyped` / `slipDeleted`, pref `slipStats`):
   the Bolchi app shows "Wrong letters you fixed: N in M letters (x%). The key you wanted was ABOVE / BELOW / LEFT / RIGHT ..., Last: o→i ..." and the sideways line.
   NEXT: ask for that screenshot after a day of typing: it tells which direction the wrong letters go, then fix that direction. Not tested on a phone.
+- Version 153 (Tara, 22 Dec: on the symbols page, after one symbol like ? it jumped back to the letters, so she could not type 3-4 in a row; "check other keypad and use that feature").
+  `typeMark` (? ! , .) switched the page back to ABC. Now the symbol pages stay open until she taps ABC, as on Gboard and Samsung. Other symbols already stayed.
+  Not added: Gboard's slide from !#1 onto a symbol for a one-time symbol (needs a touch change across a rebuilt layout; offer only if she asks). Not tested on a phone.
 - Version 116 (Tara, 17 Nov: "check everything, whether each build is properly done; flag any issue and correct it; one go; final version"). AUDIT of versions 71-115:
   `BolchiIME.java` read end to end, the pure-Java parts tested on a PC. NOTHING here is seen on her phone. Faults found and fixed:
   - The row that points at a doubtful word after speaking (version 104) was wiped the moment it appeared: the dictation's own text update reached `onUpdateSelection` as

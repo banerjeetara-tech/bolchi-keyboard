@@ -3964,7 +3964,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         CharSequence before = ic.getTextBeforeCursor(1, 0);
         if (before != null && before.length() == 1 && before.charAt(0) == ' ') ic.deleteSurroundingText(1, 0);
         ic.commitText(m + " ", 1);
-        if (page != PAGE_ABC) { page = PAGE_ABC; buildKeysSoon(); }
+        // the symbol pages stay open (like Gboard and Samsung) until she taps ABC, so "???" or "!!!" can be typed in a row;
+        // before, ? ! , . jumped back to the letters after one mark (Tara, 22 Dec)
         autoShift();
     }
 
