@@ -659,6 +659,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             @Override public boolean onTouch(View v, MotionEvent e) {
                 int a = e.getActionMasked();
                 if (a == MotionEvent.ACTION_DOWN) {
+                    lastKeyAt = android.os.SystemClock.uptimeMillis();
                     // the key lights up and buzzes FIRST, then the letter goes in (Tara, 4 Dec: "keys pressing seems slow")
                     face(v, pressedOf(fill));
                     tick(v);
@@ -719,10 +720,18 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         theme = at >= 0 ? at : tn != null && Themes.indexOf("Mint") >= 0 ? Themes.indexOf("Mint") : 0;      // a theme that was taken out again: a light one, not black
         loadColors();
 
-        // the keyboard window itself must be see-through, or the app behind never shows (the see-through themes paint their own colour on top)
+        // only a see-through theme needs a see-through keyboard window (else the app behind never shows). Version 95-157 made the window
+        // see-through for EVERY theme, so the phone had to blend the keyboard with the app on every screen update; a solid theme now gets
+        // the window's own solid background back (version 158, Tara: "very slow, every key press")
         try {
-            if (getWindow() != null && getWindow().getWindow() != null)
-                getWindow().getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            if (getWindow() != null && getWindow().getWindow() != null) {
+                android.view.Window w = getWindow().getWindow();
+                if (!winBgSaved) { winBgSaved = true; winBg = w.getDecorView().getBackground(); }
+                if (Themes.glass(theme)) { w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)); winLook = "see-through (see-through colour)"; }
+                else if (winBg != null) { w.setBackgroundDrawable(winBg); winLook = winBg.getOpacity() == android.graphics.PixelFormat.OPAQUE ? "solid" : "phone's own (not solid)"; }
+                else winLook = "unchanged (no window colour to put back)";
+                watchFrames(w);
+            }
         } catch (Exception ignored) { }
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -1287,6 +1296,45 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     private long keyN, lagSum, lagMax, workSum, workMax, rowN, rowSum, rowMax, spaceN, spaceSum, spaceMax;
 
+    // ---------- version 158: what the diary did not see before (Tara, 28 Dec: "very slow, every key press", while key work was 1-3 ms):
+    // drawing the keyboard on screen, the app taking each letter, and the word memory save ----------
+    private boolean winBgSaved;
+    private Drawable winBg;                 // the keyboard window's own background, put back for solid themes
+    private String winLook = "";
+    private android.view.Window framesWin;
+    private long lastKeyAt;                 // uptime of the last key touch: only frames drawn while she types are counted
+    private long frameN, frameSum, frameMax, frameSlow;
+    private long commitAt, appN, appSum, appMax;
+    private long memN, memSum, memMax;
+
+    /** Times every frame the keyboard draws (the phone's own frame report, graphics work included). */
+    private void watchFrames(android.view.Window w) {
+        if (w == null || w == framesWin) return;
+        framesWin = w;
+        w.addOnFrameMetricsAvailableListener(new android.view.Window.OnFrameMetricsAvailableListener() {
+            @Override public void onFrameMetricsAvailable(android.view.Window win, android.view.FrameMetrics m, int dropped) {
+                if (android.os.SystemClock.uptimeMillis() - lastKeyAt > 1000) return;
+                long ms = m.getMetric(android.view.FrameMetrics.TOTAL_DURATION) / 1000000L;
+                frameN++; frameSum += ms; if (ms > frameMax) frameMax = ms;
+                if (ms > 16) frameSlow++;
+                frameSlow += dropped;
+            }
+        }, handler);
+    }
+
+    /** The app reported the new cursor: the time since the letter was handed to it is how long the app took to take it. */
+    private void noteAppTook() {
+        if (commitAt == 0) return;
+        long d = android.os.SystemClock.uptimeMillis() - commitAt;
+        commitAt = 0;
+        if (d < 0 || d > 5000) return;
+        appN++; appSum += d; if (d > appMax) appMax = d;
+    }
+
+    private synchronized void noteMemorySave(long ms) {
+        memN++; memSum += ms; if (ms > memMax) memMax = ms;
+    }
+
     /** Key timings for the Bolchi app's diary: how long a touch waited before the keyboard saw it, and how long the key's work took. */
     private void noteSpeed(long lag, long work) {
         if (lag < 0 || lag > 5000) return;
@@ -1300,9 +1348,20 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         noteEvent("typing in " + curApp + ": " + keyN + " keys; touch reached keyboard after " + (lagSum / keyN) + " ms (worst " + lagMax
                 + "), key work " + (workSum / keyN) + " ms (worst " + workMax + ")"
                 + (rowN > 0 ? ", word row " + (rowSum / rowN) + " ms (worst " + rowMax + ")" : "")
-                + (spaceN > 0 ? ", space " + (spaceSum / spaceN) + " ms (worst " + spaceMax + ")" : ""));
+                + (spaceN > 0 ? ", space " + (spaceSum / spaceN) + " ms (worst " + spaceMax + ")" : "")
+                + (frameN > 0 ? ", drawing " + (frameSum / frameN) + " ms a frame (worst " + frameMax + ", slow " + frameSlow + " of " + frameN + ")" : "")
+                + (appN > 0 ? ", app took the letter after " + (appSum / appN) + " ms (worst " + appMax + ")" : "")
+                + memoryLine()
+                + (winLook.isEmpty() ? "" : ", window " + winLook));
         keyN = lagSum = lagMax = workSum = workMax = rowN = rowSum = rowMax = spaceN = spaceSum = spaceMax = 0;
+        frameN = frameSum = frameMax = frameSlow = appN = appSum = appMax = commitAt = 0;
         slipSave();
+    }
+
+    private synchronized String memoryLine() {
+        String l = memN > 0 ? ", word memory saved in " + (memSum / memN) + " ms (worst " + memMax + ")" : "";
+        memN = memSum = memMax = 0;
+        return l;
     }
 
     private void paintSugs() {
@@ -1970,6 +2029,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     public void onUpdateSelection(int oldSelStart, int oldSelEnd, int newSelStart, int newSelEnd,
                                   int candidatesStart, int candidatesEnd) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd);
+        noteAppTook();
         try { selectionMoved(oldSelStart, oldSelEnd, newSelStart, newSelEnd); } catch (Throwable t) { saveProblem(t); }
     }
 
@@ -2090,6 +2150,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             @Override public boolean onTouch(View v, MotionEvent e) {
                 int a = e.getActionMasked();
                 if (a == MotionEvent.ACTION_DOWN) {
+                    lastKeyAt = android.os.SystemClock.uptimeMillis();
                     held = false;
                     face(v, pressedOf(cKey));
                     tick(v);
@@ -2137,7 +2198,11 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         usageEdits = 0;
         // sorting and writing thousands of words and phrases took the keys away for a moment every 25 words: done off the keys now
         new Thread(new Runnable() { @Override public void run() {
-            try { usagePrefs().edit().putString("usage", Words.exportUsage()).apply(); } catch (Throwable t) { saveProblem(t); }
+            try {
+                long m0 = android.os.SystemClock.uptimeMillis();
+                usagePrefs().edit().putString("usage", Words.exportUsage()).apply();
+                noteMemorySave(android.os.SystemClock.uptimeMillis() - m0);
+            } catch (Throwable t) { saveProblem(t); }
         } }).start();
     }
 
@@ -3865,6 +3930,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private void commit(String s) {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
+        if (commitAt == 0) commitAt = android.os.SystemClock.uptimeMillis();
         lastTypeAt = System.currentTimeMillis();
         if (clearRepair()) paintCands();
         if (pickedSpace) {

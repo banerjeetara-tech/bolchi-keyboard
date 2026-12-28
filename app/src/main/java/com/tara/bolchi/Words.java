@@ -1120,6 +1120,32 @@ public final class Words {
         return out;
     }
 
+    // version 158: the words desiFix compares with, grouped by first letter and made at most once a minute.
+    // Before, every letter of a Banglish word copied the whole Banglish list and went through her whole word memory.
+    private static volatile HashMap<Character, List<String>> desiPoolMap;
+    private static volatile long desiPoolAt;
+
+    private static List<String> desiPool(char first) {
+        HashMap<Character, List<String>> map = desiPoolMap;
+        long now = System.currentTimeMillis();
+        if (map == null || now - desiPoolAt > 60000) {
+            List<String> all = new ArrayList<>(Arrays.asList(desiSorted()));
+            synchronized (USE) { for (java.util.Map.Entry<String, Integer> e : USE.entrySet()) if (e.getValue() >= 3 && !rank.containsKey(e.getKey())) all.add(e.getKey()); }
+            synchronized (KEPT) { all.addAll(KEPT); }
+            map = new HashMap<>();
+            for (String c : all) {
+                if (c.isEmpty()) continue;
+                List<String> l = map.get(c.charAt(0));
+                if (l == null) { l = new ArrayList<>(); map.put(c.charAt(0), l); }
+                l.add(c);
+            }
+            desiPoolMap = map;
+            desiPoolAt = now;
+        }
+        List<String> l = map.get(first);
+        return l == null ? new ArrayList<String>() : l;
+    }
+
     /** A Banglish / Hinglish word one finger slip away from what she typed ("korhci" gives "korchi"), or null. Only ever offered, never swapped in. */
     public static String desiFix(String typed) {
         if (typed == null || typed.length() < 4 || typed.length() > 20) return null;
@@ -1129,9 +1155,7 @@ public final class Words {
         float max = n == 4 ? 0.85f : 1.0f, bestCost = 99f;
         float[][] d = new float[n + 1][n + 4];
         String best = null;
-        List<String> pool = new ArrayList<>(Arrays.asList(desiSorted()));
-        synchronized (USE) { for (java.util.Map.Entry<String, Integer> e : USE.entrySet()) if (e.getValue() >= 3 && !rank.containsKey(e.getKey())) pool.add(e.getKey()); }
-        synchronized (KEPT) { pool.addAll(KEPT); }
+        List<String> pool = desiPool(w.charAt(0));
         for (String c : pool) {
             int m = c.length();
             if (m < 3 || m - n > 2 || n - m > 2 || c.charAt(0) != w.charAt(0) || c.equals(w)) continue;
@@ -1240,7 +1264,7 @@ public final class Words {
         return n;
     }
 
-    private static void forget() { synchronized (FIXED) { cacheKey = null; } }
+    private static void forget() { synchronized (FIXED) { cacheKey = null; } desiPoolMap = null; }
 
     private static String fix0(String typed, boolean autoCap, boolean ignoreKept) {
         String w = typed.toLowerCase(Locale.ROOT);
