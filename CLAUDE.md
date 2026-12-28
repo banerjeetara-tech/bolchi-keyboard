@@ -12,7 +12,7 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
 - Signed with the fixed key `app/bolchi.keystore` (password `bolchi123`), so new builds install over old ones.
 - Bump `versionCode`/`versionName` in `app/build.gradle` for each release. GitHub's build number runs ahead of the app version.
 - No Android SDK in Claude's workspace: only GitHub can compile. Pure-Java parts (`Words`, `EmojiHints`, `Calc`, `Spoken`, translit) can be tested locally with `javac`.
-- Latest release: **app version 158** (28 Dec 2026; build number in the version 158 block). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
+- Latest release: **app version 158 = build-259** (28 Dec 2026). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
 - Cloud sessions work on their own branch (`ccr-...`). To compile-check without a release, run the workflow on that branch (GitHub Actions `workflow_dispatch`
   of `build.yml`, about 1 minute). To release, fast-forward `main` to the branch. A head commit with `[skip ci]` makes NO build, so the last commit pushed to `main` must not carry it.
 
@@ -754,7 +754,7 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   classes for `org.json` and `android.graphics.Color`; Maven and the Android SDK are blocked, so `BolchiIME` itself is only compiled by GitHub.
   Still open (need her phone): the three screenshots (Bolchi app screen; a dictation result; the keyboard after typing "Ma ke niye"); "stoppedAnd" / "removing.fter"
   (lost space / letter at a voice round boundary, seen once on version 90, cause not found).
-- Version 158 (Tara, 28 Dec, on 157: "very slow making difficult to type", "Every key press"; Samsung keyboard NOT slow in the same app; Power saving off).
+- Version 158 = build-259 (Tara, 28 Dec, on 157: "very slow making difficult to type", "Every key press"; Samsung keyboard NOT slow in the same app; Power saving off).
   Her diary on 157 (Claude app): touch reached keyboard 1-2 ms, key work 0-2 ms (worst 17), word row 1-3 ms (worst 22), space 3-6 ms: Bolchi's MEASURED work is fast,
   and the per-key code of 157 is the same as 152 (153-157 changed only the symbols page and the palette). So the slow part is something the diary did not measure.
   Changes: (1) the keyboard WINDOW was see-through for every theme since version 95 (forcing the phone to blend it with the app on every screen update; Samsung's is solid):
