@@ -30,7 +30,7 @@ final class RewriteCheck {
         String wrong;            // never shown to her: why, in plain words ("it left out 5 pm")
         String likely;           // most often wrong, sometimes fine ("not in office" / "out of office"): shown only when the AI, asked to compare both, sees no difference
         String doubt;            // may be shown, with this note beside it
-        boolean stays;           // the doubt is not taken back by a comparison
+        boolean stays;           // a comparison that finds nothing does not silence it: the note stays beside the answer
         boolean ok() { return wrong == null; }
     }
 
@@ -622,6 +622,10 @@ final class RewriteCheck {
         for (String d : new ArrayList<>(d1)) if (!d2.contains(d) && shortFor(b, d)) d1.remove(d);
         String gone = null;
         if (kind == SHORT) for (String d : new String[]{"today", "yesterday"}) if (d1.contains(d) && !d2.contains(d)) { d1.remove(d); gone = d; }        // "I went to the bank today": a detail
+        Set<String> lost = new TreeSet<>(d1), made = new TreeSet<>(d2);
+        lost.removeAll(d2);
+        made.removeAll(d1);
+        if (!kal && !lost.isEmpty() && !made.isEmpty()) { v.wrong = "it wrote \u201C" + made.iterator().next() + "\u201D in place of \u201C" + lost.iterator().next() + "\u201D"; return v; }
         for (String d : d1) if (!d2.contains(d) && !(kal && d.matches("kal|tomorrow|yesterday") && (d2.contains("kal") || d2.contains("tomorrow") || d2.contains("yesterday")))) { v.likely = "it left out \u201C" + d + "\u201D"; return v; }
         for (String d : d2) if (!d1.contains(d) && !(kal && d.matches("kal|tomorrow|yesterday") && (d1.contains("kal") || d1.contains("tomorrow") || d1.contains("yesterday"))) && !(d.equals("today") && kind != GRAMMAR && kind != REWRITE && d1.isEmpty() && out.toLowerCase(Locale.ROOT).contains("today?"))) { v.likely = "it made up a day: " + d; return v; }
         String name = lostName(a, b, manyCaps(a));
@@ -633,8 +637,8 @@ final class RewriteCheck {
         if (speakerTurned(a, b)) { v.wrong = "it changed who is speaking (man or woman)"; return v; }
         int na = nots(src, false), nb = nots(out, false);
         boolean soft = desi(a) >= 0.12f || bengali(src) + nagari(src) > 0;             // in Bengali "na" is often only a soft ending
-        if (na > 0 && nb == 0 && !softNot(b) && (soft || !softNot(a))) { if (soft && (src.indexOf('?') >= 0 || nots(src, true) == 0)) v.doubt = "check: your \u201Cna / not\u201D is gone"; else { v.likely = "it lost your \u201Cnot\u201D"; return v; } }
-        if (na == 0 && nb > 0 && !softNot(a)) { if (soft) v.doubt = "check: a \u201Cna / not\u201D is new"; else { v.likely = "it put in a \u201Cnot\u201D"; return v; } }
+        if (na > 0 && nb == 0 && !softNot(b) && (soft || !softNot(a))) { if (soft && (src.indexOf('?') >= 0 || nots(src, true) == 0)) v.doubt = "check: your \u201Cna / not\u201D is gone"; else { v.likely = "it lost your \u201Cnot\u201D"; v.stays = true; return v; } }
+        if (na == 0 && nb > 0 && !softNot(a)) { if (soft) v.doubt = "check: a \u201Cna / not\u201D is new"; else { v.likely = "it put in a \u201Cnot\u201D"; v.stays = true; return v; } }
         Set<String> s1 = stems(a), s2 = stems(b);
         String why = madeUpReason(src, out, s1);
         if (why != null) { v.likely = "it made up a reason: " + why; return v; }

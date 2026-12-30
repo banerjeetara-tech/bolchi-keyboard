@@ -78,7 +78,7 @@ final class Rewriter {
                 skip = i == 1 ? Converter.lastAsked() : null;          // twice wrong: another service, if there is one
                 continue;
             }
-            if (differs != null) v.doubt = !differs.isEmpty() ? "check: " + differs : v.stays ? v.doubt : null;
+            if (differs != null) v.doubt = !differs.isEmpty() ? "check: " + differs : !v.stays ? null : v.likely != null ? "check: " + v.likely : v.doubt;
             r = new Answer();
             r.same = v.same;
             r.marksOnly = v.marksOnly;
