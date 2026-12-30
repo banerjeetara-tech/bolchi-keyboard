@@ -3,7 +3,7 @@
 # Signs Bolchi with the NEW key and puts the handover note inside, so a phone that has the old key's Bolchi accepts it as an update and afterwards accepts the new key only.
 # From GitHub's locked secrets (never printed, never in the repo): BOLCHIKEY = the locked key text from the key page, BOLCHICODE = the 18 numbers that open it.
 # signing/expected-key: the first 8 signs of the new key's fingerprint, as the key page showed them to Tara. Without it, or with another key in GitHub, nothing is signed.
-# OLDKS = the old, public key file: needed only until signing/handover.lineage is in the repo.
+# signing/handover.lineage = the handover note from the old key (removed from the repo on 31 Dec 2026). OLDKS = an old key file to write such a note with: only trial.sh uses it, with throwaway keys.
 set -euo pipefail
 IN=$1; OUT=$2; HERE=$(cd "$(dirname "$0")" && pwd)
 D=$(mktemp -d); trap 'rm -rf "$D"' EXIT; umask 077
