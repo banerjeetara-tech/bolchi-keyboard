@@ -1066,7 +1066,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             prefs().edit().putLong("offlineTry", System.currentTimeMillis()).apply();
             new Thread(new Runnable() { @Override public void run() { Offline.autoDownload(); } }).start();
         }
-        if (!Words.ready) new Thread(new Runnable() { @Override public void run() {
+        if (!Words.ready || !SpokenEnglish.ready()) new Thread(new Runnable() { @Override public void run() {
+            try { if (!SpokenEnglish.ready()) SpokenEnglish.load(getAssets().open("spoken.txt")); } catch (Throwable t) { saveProblem(t); }     // English words inside Bengali speech
+            if (Words.ready) return;
             try { Words.load(getAssets().open("words.txt")); } catch (Throwable t) { saveProblem(t); }
             try {
                 // once: forget the typos that older versions had saved as "her words" (they blocked auto-correct for good)
@@ -4763,10 +4765,29 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     private String convert(String heard) {
         String out;
-        if (mode == MODE_BN) out = voiceScript[0] ? heard : Translit.toBanglish(heard);
-        else if (mode == MODE_HI) out = voiceScript[1] ? heard : HindiTranslit.toHinglish(heard);
-        else out = heard;
+        if (mode == MODE_BN) out = voiceScript[0] ? SpokenEnglish.mixed(heard) : latin(Translit.toBanglish(heard), "Bangla tab");      // Bengali letters: the English words still come out in English
+        else if (mode == MODE_HI) out = voiceScript[1] ? heard : latin(HindiTranslit.toHinglish(heard), "Hindi tab");
+        else out = latin(heard, "English tab");
         return applyVoiceFix(out);
+    }
+
+    private long latinNotedAt;
+
+    /**
+     * Speak is set to English letters: whatever brings Bengali or Hindi letters all the same (the phone's listener on the English tab or with mixed listening, the AI clean-up)
+     * is written in English letters here. The Bolchi app shows where such letters came from ("Bengali letters came from").
+     */
+    private String latin(String text, String from) {
+        if (text == null || !hasBengali(text) && !hasDevanagari(text.replace("\u0964", "").replace("\u0965", ""))) return text;      // (the danda alone is no letter)
+        String out = HindiTranslit.toHinglish(Translit.toBanglish(text));
+        try {
+            long now = System.currentTimeMillis();
+            if (now - latinNotedAt > 10000) {
+                latinNotedAt = now;
+                prefs().edit().putString("letterWhy", "[" + new java.text.SimpleDateFormat("HH:mm", java.util.Locale.ENGLISH).format(new java.util.Date()) + "] " + from).apply();
+            }
+        } catch (Throwable ignored) { /* a note only */ }
+        return out;
     }
 
     /** The words she speaks go into the same memory as the words she types: used 2+ times they are offered first while typing, and the next word is predicted from them. */
@@ -4996,7 +5017,13 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         final int job = tidyJob;
         new Thread(new Runnable() { @Override public void run() {
             String got;
-            try { got = Converter.tidy(said.replaceFirst("^[\\s.\u0964]+", "").trim(), key, mode == MODE_EN); } catch (Throwable t) { got = null; }
+            try {
+                got = Converter.tidy(said.replaceFirst("^[\\s.\u0964]+", "").trim(), key, mode == MODE_EN);
+                // the AI sometimes answers in Bengali letters although it was given English letters: never written that way
+                boolean letters = mode == MODE_BN && voiceScript[0] || mode == MODE_HI && voiceScript[1];
+                if (got != null && !letters && !hasBengali(said) && !hasDevanagari(said)) got = latin(got, "AI clean-up");
+                else if (got != null && mode == MODE_BN) got = SpokenEnglish.mixed(got);
+            } catch (Throwable t) { got = null; }
             final String out = got;
             handler.post(new Runnable() { @Override public void run() {
                 tidyBusy = false;
