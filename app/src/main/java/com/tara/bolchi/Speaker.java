@@ -14,7 +14,8 @@ final class Speaker {
     interface Say { void now(String note, boolean over); }
 
     private TextToSpeech tts;
-    private boolean speaking;
+    private boolean speaking, ready;
+    private TextToSpeech.OnInitListener wanted;        // what the voice engine does when it has started: the newest ask
     private int job;
 
     boolean speaking() { return speaking; }
@@ -38,9 +39,12 @@ final class Speaker {
             if (status != TextToSpeech.SUCCESS || tts == null) { over(j, say, "\u26A0 This phone has no voice to read with. Install \u201CSpeech Services by Google\u201D"); close(); return; }
             try { speak(j, text, lang, say); } catch (Throwable t) { over(j, say, "\u26A0 It could not be read aloud"); }
         } };
-        if (tts != null) { go.onInit(TextToSpeech.SUCCESS); return; }
+        if (tts != null && ready) { go.onInit(TextToSpeech.SUCCESS); return; }
+        say.now("Getting the voice ready\u2026", false);
+        wanted = go;
+        if (tts != null) return;
         try { tts = new TextToSpeech(c.getApplicationContext(), new TextToSpeech.OnInitListener() { @Override public void onInit(final int s) {
-            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() { go.onInit(s); } });
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() { ready = s == TextToSpeech.SUCCESS && tts != null; if (wanted != null) wanted.onInit(s); wanted = null; } });
         } }); } catch (Throwable t) { over(j, say, "\u26A0 It could not be read aloud"); }
     }
 
@@ -90,5 +94,7 @@ final class Speaker {
         stop();
         try { if (tts != null) tts.shutdown(); } catch (Throwable ignored) { /* already gone */ }
         tts = null;
+        ready = false;
+        wanted = null;
     }
 }

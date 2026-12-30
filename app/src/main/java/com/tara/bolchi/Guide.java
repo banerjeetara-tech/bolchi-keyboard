@@ -4,7 +4,7 @@ package com.tara.bolchi;
 final class Guide {
     private Guide() { }
 
-    static final String FIRST = "Bolchi shows a small offer above the keys, where the word suggestions are. Tap it to use it, or just go on typing and it goes away. Backspace right after a tap brings your old text back.";
+    static final String FIRST = "Bolchi shows a small offer above the keys, where the word suggestions are. Tap it to use it, or just go on typing. Backspace right after a tap brings your old text back.";
 
     static final String TOOLS = "To open \u2728: tap the emoji key, then \u2728 in the bottom line of the emoji page.";
 
@@ -42,11 +42,11 @@ final class Guide {
                     {"Wrong day", "Type Monday 5 Jan when 5 Jan is a Tuesday", "A warning, and Write Tuesday"},
             }),
             new Group("Slips it catches", "", new String[][]{
-                    {"Email", "Type a mail with gmial.com", "Write gmail.com"},
+                    {"Email", "Type an address ending in gmial.com", "Write gmail.com"},
                     {"Mobile number", "Type mobile 983001234", "A warning that a digit is missing"},
                     {"Aadhaar, PAN, GST, IFSC", "Type one with a wrong letter or digit", "A warning, with what looks wrong"},
                     {"Learns from you", "Correct the same word twice yourself", "Your own spelling the next time"},
-                    {"Greetings", "Type good in the morning", "morning as the next word"},
+                    {"Greetings", "In the morning, type good", "morning as the next word"},
             }),
             new Group("When you speak", "", new String[][]{
                     {"Sentences come out right", "Speak, then stop", "Wrong English is put right by itself, with full stop or question mark. Your Bengali words stay. It works best with your AI key"},
@@ -55,12 +55,12 @@ final class Guide {
             }),
             new Group("The new smart tools", TOOLS, new String[][]{
                     {"Long message in two lines", "Copy the message, open \u2728, tap Sum up the message I copied", "What it says, and what is wanted from you. Needs your AI key"},
-                    {"Ask a question", "Type the question in the box, open \u2728, tap Answer my question", "A short answer, which can be wrong. One tap writes it in the box. Needs your AI key"},
-                    {"Read aloud", "Open \u2728, tap Read aloud", "You hear your message before you send it. With an empty box it reads the message you copied"},
+                    {"Ask a question", "Type the question in the box, open \u2728, tap Answer my question", "A short answer, which can be wrong. One tap puts it in place of your question. Needs your AI key"},
+                    {"Read aloud", "Open \u2728, tap Read aloud", "You hear your message before you send it. With an empty box it reads the message you copied. Your phone needs a Bengali voice for Bengali, and Banglish needs the internet"},
                     {"Words from a photo", "Open \u2728, tap Take words from a photo, then a picture", "The words, ready to put in your message. English is read on the phone, Bengali and Hindi need your Google AI key"},
                     {"Voice note to text", "In WhatsApp hold the voice note, tap Share, choose Bolchi", "The words of the voice note, to read or copy. Needs your AI key"},
-                    {"Lost message back", "Open the same box again after an app closed on you", "Bring back, with the start of your message. Kept on your phone only, for 6 hours"},
-                    {"Bengali meaning", "Tap in the middle of an English word you typed or pasted, like postpone", "postpone = \u09AA\u09BF\u099B\u09BF\u09AF\u09BC\u09C7 \u09A6\u09C7\u0993\u09AF\u09BC\u09BE"},
+                    {"Lost message back", "An app closed while you typed? Open the same box again within 5 minutes", "Bring back, with the start of your message. For WhatsApp, mail and web pages, look in the list under \u2728 instead. Kept on your phone only, for 6 hours"},
+                    {"Bengali meaning", "Tap in the middle of an English word you typed or pasted, like postpone", "postpone = \u09AA\u09BF\u099B\u09BF\u09AF\u09BC\u09C7 \u09A6\u09C7\u0993\u09AF\u09BC\u09BE. Office words need no internet, a rare word asks your AI"},
             }),
     };
 

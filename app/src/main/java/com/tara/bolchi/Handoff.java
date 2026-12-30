@@ -15,5 +15,7 @@ final class Handoff {
         return new String[]{label, text};
     }
 
+    static synchronized long since() { return at; }
+
     static synchronized void done() { text = null; }
 }
