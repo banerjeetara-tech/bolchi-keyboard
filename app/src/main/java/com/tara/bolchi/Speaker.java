@@ -55,6 +55,7 @@ final class Speaker {
             return;
         }
         final List<String> parts = parts(text, 1500);
+        if (parts.isEmpty()) { over(j, say, ""); return; }              // only emojis: nothing to say, and it must not wait for a voice that never comes
         final String last = "b" + j + "_" + (parts.size() - 1);
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override public void onStart(String id) { }

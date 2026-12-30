@@ -64,7 +64,7 @@ final class Train {
             int t = took[i][j];
             if (t == -1) { j--; continue; }
             if (t > 0 && mark.get(i - 1)) {
-                String h = join(got, j - t, j, " "), w = want.get(i - 1);
+                String w = want.get(i - 1), h = stem(join(got, j - t, j, " "), w);
                 if (!h.equalsIgnoreCase(w)) {
                     double d = far(w, h.replace(" ", ""));
                     if (d < 0.65) out.add(0, new Fix(h, w, safe(h, w, known)));
@@ -76,8 +76,24 @@ final class Train {
         return out;
     }
 
+    private static final String[] ENDS = {"gulo", "der", "er", "ta", "te", "ke", "r", "e"};
+
+    /** "daktarer" for "doctor er": the ending is no part of the word that was misheard. */
+    private static String stem(String h, String w) {
+        if (h.equalsIgnoreCase(w)) return h;
+        double best = far(w, h.replace(" ", ""));
+        String r = h;
+        for (String e : ENDS) {
+            if (!h.endsWith(e) || h.length() - e.length() < 3) continue;
+            String s = h.substring(0, h.length() - e.length()).trim();
+            double d = far(w, s.replace(" ", ""));
+            if (d < best) { best = d; r = s; }
+        }
+        return r;
+    }
+
     private static boolean safe(String h, String w, Known known) {
-        if (h.length() < 3 || h.matches(".*\\d.*")) return false;
+        if (h.length() < 4 || h.matches(".*\\d.*") || h.startsWith(w.toLowerCase(Locale.ROOT))) return false;
         String[] p = h.split(" ");
         if (p.length == 1) return !known.word(h);
         if (h.replace(" ", "").equalsIgnoreCase(w.replace(" ", ""))) return true;          // "pay roll"
@@ -141,6 +157,12 @@ final class Train {
                     k.append(j > i ? " " : "").append(bare(w));
                 }
                 if (whole) { r = m.get(k.toString()); n = x; }
+                if (whole && r == null) for (String e : ENDS) {                       // "perole", "daktarer": the ending is written on its own
+                    int c = k.length() - e.length();
+                    if (c < 4 || !k.toString().endsWith(e)) continue;
+                    String y = m.get(k.substring(0, c));
+                    if (y != null) { r = y + " " + e; break; }
+                }
             }
             if (i > 0) b.append(' ');
             if (r == null) { b.append(t[i++]); continue; }

@@ -129,4 +129,12 @@ abstract class Sheet extends Activity {
         b.compress(Bitmap.CompressFormat.JPEG, 85, s);
         return s.toByteArray();
     }
+
+    /** The word lists, when the keyboard itself has not been opened yet since the phone started. */
+    static void loadWords(final android.content.Context c) {
+        new Thread(new Runnable() { @Override public void run() {
+            try { if (!SpokenEnglish.ready()) SpokenEnglish.load(c.getAssets().open("spoken.txt")); } catch (Throwable ignored) { /* fewer English words are recognised */ }
+            try { if (!Words.banglishReady()) Words.loadBanglish(c.getAssets().open("banglish.txt")); if (!Words.ready) Words.load(c.getAssets().open("words.txt")); } catch (Throwable ignored) { /* the caller looks at Words.ready */ }
+        } }).start();
+    }
 }

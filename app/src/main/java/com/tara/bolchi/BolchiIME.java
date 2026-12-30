@@ -2982,16 +2982,47 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         return s;
     }
 
+    /** Where an order to write to somebody starts: the last sentence, or one of the two before it ("Rahul ke bolo kal meeting ache. Report ta niye aste": Speak puts full stops in by itself). -1 = none. */
+    private int orderStart(String t) {
+        int from = lastSentence(t);
+        for (int i = 0; i < 3; i++) {
+            String s = t.substring(from).trim();
+            if (WhomTo.find(hasBengali(s) || hasDevanagari(s) ? Train.letters(s) : s, contactBook) != null) return from;
+            if (from == 0) return -1;
+            String b = t.substring(0, from).trim();
+            int n = lastSentence(b);
+            if (n >= from) return -1;
+            from = n;
+        }
+        return -1;
+    }
+
+    /** Her text up to the cursor, when the cursor stands at the end of what she writes and nothing is marked; null otherwise: half a sentence is never taken for the whole. */
+    private String upToHere() {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return null;
+        CharSequence sel = ic.getSelectedText(0);
+        if (sel != null && sel.length() > 0) { flashSpace("Tap beside the marked text first"); return null; }
+        int[] cur = new int[1];
+        String all = boxText(ic, cur);
+        if (all == null) return null;
+        int e = all.indexOf('\n', cur[0]);
+        if (!all.substring(cur[0], e < 0 ? all.length() : e).trim().isEmpty()) { flashSpace("Put the cursor at the end first"); return null; }
+        return all.substring(0, cur[0]);
+    }
+
     private Smart.Offer toldOffer(final String t) {
         if (noFix || privateBox || t.length() < 8) return null;
         boolean whom = contactBook != null && Smart.on(smartOff, Smart.WHOM), keep = Smart.on(smartOff, Smart.KEEP);
         if (!whom && !keep) return null;
-        int from = lastSentence(t);
+        int from = whom ? orderStart(t) : -1;
+        final boolean order = from >= 0;
+        if (!order) from = lastSentence(t);
         String s = t.substring(from).trim();
         if (s.length() < 6 || !toldNo.isEmpty() && s.startsWith(toldNo)) return null;
         if (toldNext != null) { if (s.equals(toldFor)) return toldNext; toldNext = null; }
         String roman = hasBengali(s) || hasDevanagari(s) ? Train.letters(s) : s;
-        if (whom) {
+        if (order) {
             WhomTo.Hit h = WhomTo.find(roman, contactBook);
             if (h != null) return whomOffer(t, s, h);
         }
@@ -3002,7 +3033,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     private Smart.Offer whomOffer(String t, final String s, WhomTo.Hit h) {
         final boolean ai = Converter.hasOwn(prefs().getString("aikey", ""));
-        Smart.Offer o = new Smart.Offer(Smart.WHOM, t).read(ai ? "AI writes it to:" : "Write it to:");
+        Smart.Offer o = new Smart.Offer(Smart.WHOM, t).read((h.near ? "Do you mean? " : "") + (ai ? "AI writes it to:" : "Write it to:"));
         for (final String name : h.names) o.chips.add(Smart.Chip.run(name, new Runnable() { @Override public void run() { whichNumber(name, s, ai); } }));
         if (ai && h.names.size() == 1) o.chips.add(Smart.Chip.run("In my words, no AI", new Runnable() { @Override public void run() { whichNumber(h.names.get(0), s, false); } }));
         o.chips.add(toldCross(s));
@@ -3025,12 +3056,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     /** The order as it stands in the box now: {where it starts, what is to be said}; null when it is not there any more. */
     private Object[] order(String name) {
-        InputConnection ic = getCurrentInputConnection();
-        int[] cur = new int[1];
-        String all = ic == null ? null : boxText(ic, cur);
-        if (all == null || contactBook == null) return null;
-        String b = all.substring(0, cur[0]);
-        int from = lastSentence(b);
+        String b = contactBook == null ? null : upToHere();
+        int from = b == null ? -1 : orderStart(b);
+        if (from < 0) return null;
         String s = b.substring(from).trim();
         WhomTo.Hit h = WhomTo.find(hasBengali(s) || hasDevanagari(s) ? Train.letters(s) : s, contactBook);
         return h == null || !h.names.contains(name) ? null : new Object[]{from, h.say};
@@ -3041,7 +3069,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         toldNext = null;
         if (listening) stopListening(null);
         Object[] o = order(name);
-        if (o == null) { flashSpace("The text has changed"); paintSugs(); return; }
+        if (o == null) { if (spaceText == null) flashSpace("The text has changed"); paintSugs(); return; }
         final String say = (String) o[1];
         if (!ai) { openChat(name, number, Character.toUpperCase(say.charAt(0)) + say.substring(1)); return; }
         final String key = prefs().getString("aikey", ""), how = Smart.on(smartOff, Smart.LIKE) ? LikeActivity.samples(this) : "";
@@ -3100,11 +3128,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             if (Facts.secret(f)) { Smart.Offer o = new Smart.Offer(Smart.KEEP, t).read("Not kept: this is no safe place for passwords or bank numbers"); o.chips.add(toldCross(s)); return o; }
             Smart.Offer o = new Smart.Offer(Smart.KEEP, t);
             o.chips.add(Smart.Chip.run("Remember \u201C" + start(f, 34) + "\u201D", new Runnable() { @Override public void run() {
-                InputConnection ic = getCurrentInputConnection();
-                int[] cur = new int[1];
-                String all = ic == null ? null : boxText(ic, cur);
-                int at = all == null ? -1 : lastSentence(all.substring(0, cur[0]));
-                String now = at < 0 ? null : all.substring(at, cur[0]).trim(), fact = now == null ? null : Facts.asked(hasBengali(now) || hasDevanagari(now) ? Train.letters(now) : now);
+                String b = upToHere();
+                if (b == null) return;
+                int at = lastSentence(b);
+                String now = b.substring(at).trim(), fact = now == null ? null : Facts.asked(hasBengali(now) || hasDevanagari(now) ? Train.letters(now) : now);
                 if (fact == null || Facts.secret(fact)) { flashSpace("The text has changed"); paintSugs(); return; }
                 if (listening) stopListening(null);
                 facts.keep(fact, System.currentTimeMillis());
@@ -3115,12 +3142,13 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             o.chips.add(toldCross(s));
             return o;
         }
-        final String[] a = facts.answer(roman);
-        if (a == null) return null;
+        final List<String[]> all = facts.answers(roman);
+        if (all.isEmpty()) return null;
+        final String[] a = all.get(0);
         Smart.Offer o = new Smart.Offer(Smart.KEEP, t).read("You told me:");
         boolean asked = a[2].equals("?");
-        o.chips.add(Smart.Chip.write(start(a[0], 40), asked ? t.length() - from : 0, (asked ? "" : " ") + a[0] + " "));
-        final java.util.Calendar day = Facts.day(a[0], java.util.Calendar.getInstance());
+        for (String[] x : all) o.chips.add(Smart.Chip.write(start(all.size() > 1 ? x[1] : x[0], 40), asked ? t.length() - from : 0, (asked ? "" : " ") + x[0] + " "));
+        final java.util.Calendar day = all.size() > 1 ? null : Facts.day(a[0], java.util.Calendar.getInstance());
         if (day != null) o.chips.add(Smart.Chip.run("Remind me", new Runnable() { @Override public void run() { day.set(java.util.Calendar.HOUR_OF_DAY, 9); addToCalendar(day, a[1]); } }));
         o.chips.add(toldCross(s));
         return o;
@@ -5513,7 +5541,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         numTyped.setLength(0);
         smartOff = prefs().getString("smartOff", "");
         meaningOffer = null;
-        if (!restarting) { toolsOut = toolsNote = null; toolsJob++; }
+        if (!restarting) { toolsOut = toolsNote = null; toolsJob++; toldNo = ""; toldNext = null; tellJob++; }
         if (!restarting && layout != 0 && Handoff.waiting() != null) flashSpace("Photo words: emoji key, then \u2728");
         if (!restarting) { dropSpokenOffer(); remindKept = null; smartWhat = null; smartShows = 0; smartDone = null; }      // (a restart is the same box: apps do it while she speaks)
         learnOffer = null;
