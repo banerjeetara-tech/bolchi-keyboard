@@ -59,7 +59,13 @@ final class Guide {
                     {"Bolchi is not sure", "Read the answer once more before you use it", "check: and what to look at, beside the answer"},
                     {"The AI gives only wrong answers", "Tap Try again, or leave it", "No good answer came. Your own text stays as it is"},
             }),
-            new Group("The new smart tools", TOOLS, new String[][]{
+            new Group("Bolchi as your assistant", TOOLS, new String[][]{
+                    {"Tell it whom to message", "In any box, say or type Rahul ke bolo kal sokale report ta pathate", "The names from your phone book. Tap one: the message is written, that WhatsApp chat opens with it, and you tap Send. The AI writes it when you have an AI key"},
+                    {"Bolchi remembers", "Type mone rakho Rina didi anniversary 14 Feb and tap Remember", "Weeks later, type Rina didi anniversary kobe: You told me: 14 Feb, and Remind me. It stays on your phone. Not for passwords or bank details"},
+                    {"Reply as me", "Take a screenshot of the chat, tap Share, choose Bolchi. Or open \u2728, then Reply as me", "Three answers in your own way of writing. Tap one, open the chat, and it waits above the keys. A screenshot needs your Google AI key"},
+                    {"Teach Bolchi my voice", "Open \u2728, tap Teach Bolchi my voice, and read 40 short lines aloud", "The words your phone mishears, like perol for payroll. They are put right when you speak. A word that is also a real word, like kal for call, stays as it is"},
+            }),
+            new Group("More smart tools", TOOLS, new String[][]{
                     {"Long message in two lines", "Copy the message, open \u2728, tap Sum up the message I copied", "What it says, and what is wanted from you. Needs your AI key"},
                     {"Ask a question", "Type the question in the box, open \u2728, tap Answer my question", "A short answer, which can be wrong. One tap puts it in place of your question. Needs your AI key"},
                     {"Read aloud", "Open \u2728, tap Read aloud", "You hear your message before you send it. With an empty box it reads the message you copied. Your phone needs a Bengali voice for Bengali, and Banglish needs the internet"},
