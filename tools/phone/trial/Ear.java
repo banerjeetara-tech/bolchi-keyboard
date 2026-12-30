@@ -7,13 +7,13 @@ public class Ear extends RecognitionService {
   @Override protected void onStartListening(Intent i, Callback c) {
     final String s = !SAY.isEmpty() ? SAY.remove(0) : "";
     android.util.Log.i("TRIAL", "ear: lang " + i.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE) + " says " + s);
-    try { c.readyForSpeech(new Bundle()); c.beginningOfSpeech(); } catch (Throwable t) { }
+    try { c.readyForSpeech(new Bundle()); c.beginningOfSpeech(); } catch (Throwable t) { android.util.Log.e("TRIAL", "ear start", t); }
     h.postDelayed(() -> { try {
       if (s.isEmpty()) { c.error(SpeechRecognizer.ERROR_NO_MATCH); return; }
       Bundle p = new Bundle(); p.putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, new ArrayList<>(Collections.singletonList(s.substring(0, Math.max(1, s.length() / 2))))); c.partialResults(p);
-      h.postDelayed(() -> { try { c.endOfSpeech(); Bundle r = new Bundle(); r.putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, new ArrayList<>(Collections.singletonList(s))); r.putFloatArray(SpeechRecognizer.CONFIDENCE_SCORES, new float[]{0.9f}); c.results(r); } catch (Throwable t) { } }, 700);
-    } catch (Throwable t) { } }, 700);
+      h.postDelayed(() -> { try { c.endOfSpeech(); Bundle r = new Bundle(); r.putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, new ArrayList<>(Collections.singletonList(s))); r.putFloatArray(SpeechRecognizer.CONFIDENCE_SCORES, new float[]{0.9f}); c.results(r); } catch (Throwable t) { android.util.Log.e("TRIAL", "ear result", t); } }, 700);
+    } catch (Throwable t) { android.util.Log.e("TRIAL", "ear", t); } }, 700);
   }
-  @Override protected void onCancel(Callback c) { h.removeCallbacksAndMessages(null); }
-  @Override protected void onStopListening(Callback c) { }
+  @Override protected void onCancel(Callback c) { android.util.Log.i("TRIAL", "ear: cancelled"); h.removeCallbacksAndMessages(null); }
+  @Override protected void onStopListening(Callback c) { android.util.Log.i("TRIAL", "ear: asked to stop"); }
 }

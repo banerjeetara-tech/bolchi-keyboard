@@ -1,0 +1,73 @@
+#ear	speak in the chat
+open	chat
+say	আমি আজ অফিসে যাব
+wait	2500
+pic	said
+key	Send
+#ear2	speak English
+open	notes
+say	send this on Sunday no Monday
+wait	2500
+pic	said
+#tools	the tools page
+open	chat
+key	🙂
+wait	800
+pic	emoji page
+key	✨
+wait	800
+pic	tools page
+#tools2	sum up without a key
+open	chat --es copy "Dear all, the quarterly review is moved from Monday to Wednesday 6 January at 4 pm in the Park Street office. Please send your slides to Samar by Tuesday noon and tell him if you cannot come. Lunch will be served after the review."
+wait	1200
+key	🙂
+wait	700
+key	✨
+wait	900
+key	Sum up
+wait	6000
+pic	sum up
+#ask	answer my question
+open	chat
+type	what is the capital of kerala
+key	🙂
+wait	700
+key	✨
+wait	900
+key	Answer my
+wait	6000
+pic	answer
+#read	read aloud
+open	chat
+type	hello how are you
+key	🙂
+wait	700
+key	✨
+wait	900
+key	Read aloud
+wait	3000
+pic	reading
+#photo	photo
+open	chat
+key	🙂
+wait	700
+key	✨
+wait	900
+key	Take words
+wait	3000
+pic	photo page
+#rewrite	rewrite
+open	chat
+type	pls send me the report fast i am waiting from morning
+key	⇄
+wait	900
+pic	converter
+key	Rewrite it better
+wait	14000
+pic	rewritten
+#meaning	meaning
+open	notes
+type	we have to postpone the meeting
+tapword	postpone
+wait	900
+pic	meaning

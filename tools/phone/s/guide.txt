@@ -1,0 +1,556 @@
+#chat	opening
+open	chat
+pic	opened
+#chat-read	1000000
+type	1000000
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-write	10 lakh
+type	10 lakh
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-conv	250 lakh
+type	250 lakh
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-pick	Rs 25
+type	Rs 25
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-words	Rs 4512750
+type	Rs 4512750
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-hike	10% hike on 45000
+type	10% hike on 45000
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-lpa	12 LPA
+type	12 LPA
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-part	17 days salary 45000
+type	17 days salary 45000
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-grat	gratuity 45000 7 years
+type	gratuity 45000 7 years
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-emi	emi 5 lakh 9% 5 years
+type	emi 5 lakh 9% 5 years
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-total	auto 80, lunch 250, tea 40 total
+type	auto 80, lunch 250, tea 40 total
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-split	1840 split 4
+type	1840 split 4
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-remind	kal 11 tay call korbo
+type	kal 11 tay call korbo
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-dates	60 days from 5 Jan
+type	60 days from 5 Jan
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-work	from 5 Jan to 20 Jan
+type	from 5 Jan to 20 Jan
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-since	joined on 12 Jun 2019
+type	joined on 12 Jun 2019
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-hours	10:30 am to 6:15 pm
+type	10:30 am to 6:15 pm
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-abroad	3 pm London time
+type	3 pm London time
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-wrongday	Monday 5 Jan
+type	Monday 5 Jan
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-mail	mail me at tara@gmial.com
+type	mail me at tara@gmial.com
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-mobile	mobile 983001234
+type	mobile 983001234
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-aadhaar	aadhaar 1234 5678 9012
+type	aadhaar 1234 5678 9012
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-pan	PAN ABCDE12345
+type	PAN ABCDE12345
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-good	good
+type	good
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-georgia	3pm georgia
+type	3pm georgia
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#chat-onelakh	1 lakh
+type	1 lakh
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes	opening
+open	notes
+pic	opened
+#notes-read	1000000
+type	1000000
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-write	10 lakh
+type	10 lakh
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-conv	250 lakh
+type	250 lakh
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-pick	Rs 25
+type	Rs 25
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-words	Rs 4512750
+type	Rs 4512750
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-hike	10% hike on 45000
+type	10% hike on 45000
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-lpa	12 LPA
+type	12 LPA
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-part	17 days salary 45000
+type	17 days salary 45000
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-grat	gratuity 45000 7 years
+type	gratuity 45000 7 years
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-emi	emi 5 lakh 9% 5 years
+type	emi 5 lakh 9% 5 years
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-total	auto 80, lunch 250, tea 40 total
+type	auto 80, lunch 250, tea 40 total
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-split	1840 split 4
+type	1840 split 4
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-remind	kal 11 tay call korbo
+type	kal 11 tay call korbo
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-dates	60 days from 5 Jan
+type	60 days from 5 Jan
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-work	from 5 Jan to 20 Jan
+type	from 5 Jan to 20 Jan
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-since	joined on 12 Jun 2019
+type	joined on 12 Jun 2019
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-hours	10:30 am to 6:15 pm
+type	10:30 am to 6:15 pm
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-abroad	3 pm London time
+type	3 pm London time
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-wrongday	Monday 5 Jan
+type	Monday 5 Jan
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-mail	mail me at tara@gmial.com
+type	mail me at tara@gmial.com
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-mobile	mobile 983001234
+type	mobile 983001234
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-aadhaar	aadhaar 1234 5678 9012
+type	aadhaar 1234 5678 9012
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-pan	PAN ABCDE12345
+type	PAN ABCDE12345
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-good	good
+type	good
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-georgia	3pm georgia
+type	3pm georgia
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notes-onelakh	1 lakh
+type	1 lakh
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn	opening
+open	notes
+tab	Bangla
+pic	opened
+#notesbn-read	1000000
+type	1000000
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-write	10 lakh
+type	10 lakh
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-conv	250 lakh
+type	250 lakh
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-pick	Rs 25
+type	Rs 25
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-words	Rs 4512750
+type	Rs 4512750
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-hike	10% hike on 45000
+type	10% hike on 45000
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-lpa	12 LPA
+type	12 LPA
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-part	17 days salary 45000
+type	17 days salary 45000
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-grat	gratuity 45000 7 years
+type	gratuity 45000 7 years
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-emi	emi 5 lakh 9% 5 years
+type	emi 5 lakh 9% 5 years
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-total	auto 80, lunch 250, tea 40 total
+type	auto 80, lunch 250, tea 40 total
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-split	1840 split 4
+type	1840 split 4
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-remind	kal 11 tay call korbo
+type	kal 11 tay call korbo
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-dates	60 days from 5 Jan
+type	60 days from 5 Jan
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-work	from 5 Jan to 20 Jan
+type	from 5 Jan to 20 Jan
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-since	joined on 12 Jun 2019
+type	joined on 12 Jun 2019
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-hours	10:30 am to 6:15 pm
+type	10:30 am to 6:15 pm
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-abroad	3 pm London time
+type	3 pm London time
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-wrongday	Monday 5 Jan
+type	Monday 5 Jan
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-mail	mail me at tara@gmial.com
+type	mail me at tara@gmial.com
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-mobile	mobile 983001234
+type	mobile 983001234
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-aadhaar	aadhaar 1234 5678 9012
+type	aadhaar 1234 5678 9012
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-pan	PAN ABCDE12345
+type	PAN ABCDE12345
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-good	good
+type	good
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-georgia	3pm georgia
+type	3pm georgia
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
+#notesbn-onelakh	1 lakh
+type	1 lakh
+pic	typed
+type	{space}
+pic	space
+key	Send
+wait	500
