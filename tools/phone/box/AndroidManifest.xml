@@ -1,8 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.tara.notesbox">
   <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="36"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <application android:label="Test box" android:theme="@android:style/Theme.Material.Light.NoActionBar">
     <activity android:name="box.BoxActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="stateVisible|adjustResize">
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https" android:host="wa.me"/><data android:scheme="https" android:host="api.whatsapp.com"/><data android:scheme="whatsapp"/></intent-filter>
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
+    <receiver android:name="box.Answer" android:exported="true"/>
   </application>
 </manifest>

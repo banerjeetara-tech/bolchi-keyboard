@@ -7,18 +7,38 @@ permissions:
 jobs:
   try:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [a, b, c, d, e, f]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Is there something to do
+        run: if [ -f tools/phone/jobs/${{ matrix.job }} ]; then echo GO=1 >> $GITHUB_ENV; fi
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3   # v4
+        if: env.GO
         with:
           distribution: temurin
           java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a   # v4
+        if: env.GO
+        with:
+          gradle-version: '8.9'
+      - name: Get Bolchi
+        if: env.GO
+        run: |
+          read W < tools/phone/jobs/${{ matrix.job }}; echo "Bolchi: $W"
+          case $W in
+            http*) curl -sSfLo bolchi.apk $W;;
+            *) git worktree add ../src $W; cd ../src; gradle assembleRelease --no-daemon -q; cp app/build/outputs/apk/release/app-release-unsigned.apk $GITHUB_WORKSPACE/bolchi.apk;;
+          esac
       - name: Start a pretend phone
+        if: env.GO
         run: bash signing/phone.sh start
       - name: Try it
-        run: |
-          curl -sSfLo bolchi.apk $(cat tools/phone/which)
-          bash tools/phone/try.sh $PWD/bolchi.apk $(cat tools/phone/run)
+        if: env.GO
+        run: bash tools/phone/try.sh $PWD/bolchi.apk $(tail -n +2 tools/phone/jobs/${{ matrix.job }})

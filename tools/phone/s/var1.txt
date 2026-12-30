@@ -1,0 +1,808 @@
+speed	45 55
+#v	open
+open	chat
+#1	amount-read :: salary budget 3500000 :: 35,00,000, 5 zeros, 35 lakh or 0.35 crore
+type	salary budget 3500000
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#3	amount-read :: total cost 7500000 hobe :: 75,00,000, 5 zeros, 75 lakh or 0.75 crore
+type	total cost 7500000 hobe
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#5	amount-read :: 1,250,000 :: 12,50,000, 4 zeros, 12.5 lakh or 0.125 crore
+type	1,250,000
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#7	amount-read :: provision 48000000 dhorechi :: 4,80,00,000, 6 zeros, 480 lakh or 4.8 crore
+type	provision 48000000 dhorechi
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#9	amount-write :: 15 lakh :: 15,00,000 or 0.15 crore
+type	15 lakh
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#11	amount-write :: rs 3.5 lakh :: 3,50,000
+type	rs 3.5 lakh
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#13	amount-write :: 25 lacs lagbe :: 25,00,000 or 0.25 crore
+type	25 lacs lagbe
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#15	amount-write :: 12l advance diyechi :: 12,00,000 or 0.12 crore
+type	12l advance diyechi
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#17	amount-write :: 5 lakh 40 thousand :: 5,40,000 or 5.4 lakh
+type	5 lakh 40 thousand
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#19	amount-convert :: 125 lakhs :: 1,25,00,000 or 1.25 crore
+type	125 lakhs
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#21	amount-convert :: 480 lakh mane koto cr :: 4,80,00,000 or 4.8 crore
+type	480 lakh mane koto cr
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#23	amount-convert :: 1500k :: 15,00,000 or 15 lakh
+type	1500k
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#25	amount-convert :: 1 million koto lakh :: 10,00,000 or 10 lakh
+type	1 million koto lakh
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#27	amount-pick :: rs 40 :: 40 thousand, 40 lakh or 40 crore, to pick
+type	rs 40
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#29	amount-pick :: Rs.8 :: 8 thousand, 8 lakh or 8 crore, to pick
+type	Rs.8
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#31	amount-pick :: inr 60 :: 60 thousand, 60 lakh or 60 crore, to pick
+type	inr 60
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#33	amount-pick :: ctc ta rs 18 :: 18 thousand, 18 lakh or 18 crore, to pick
+type	ctc ta rs 18
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#35	amount-pick :: auto te rs 80 nilo :: NOTHING
+type	auto te rs 80 nilo
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#37	amount-words :: rs 125000 in words :: 1,25,000, and One Lakh Twenty-five Thousand
+type	rs 125000 in words
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#39	amount-words :: rs 18,75,250 :: 18,75,250, and Eighteen Lakh Seventy-five Thousand Two Hundred Fifty
+type	rs 18,75,250
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#41	amount-words :: cheque likhbo rs 236480 :: 2,36,480, and Two Lakh Thirty-six Thousand Four Hundred Eighty
+type	cheque likhbo rs 236480
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#43	amount-words :: rs 10250075 only :: 1,02,50,075, and One Crore Two Lakh Fifty Thousand Seventy-five
+type	rs 10250075 only
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#45	hike :: 8% hike on 52000 :: 56,160, and 4,160 more
+type	8% hike on 52000
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#47	hike :: salary 38500 10% increment :: 42,350, and 3,850 more
+type	salary 38500 10% increment
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#49	hike :: hike 15% on 1.2 lakh :: 1,38,000, and 18,000 more
+type	hike 15% on 1.2 lakh
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#51	hike :: 18 lpa 20% hike :: 21.6 LPA, 3.6 LPA more (1,80,000 a month)
+type	18 lpa 20% hike
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#53	hike :: emon perform korle 10% hike pabe na :: NOTHING
+type	emon perform korle 10% hike pabe na
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#55	lpa :: 9.6lpa :: 80,000 a month
+type	9.6lpa
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#57	lpa :: 14.5 LPA mane mashe koto :: 1,20,833 a month
+type	14.5 LPA mane mashe koto
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#59	lpa :: ctc 1.2 cr :: 10,00,000 a month
+type	ctc 1.2 cr
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#61	lpa :: 12-15 lpa :: 1,00,000 to 1,25,000 a month
+type	12-15 lpa
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#63	part-month :: 12 days salary 36000 :: 14,400 for a 30 day month
+type	12 days salary 36000
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#65	part-month :: 45k 21 days er salary :: 31,500 for a 30 day month
+type	45k 21 days er salary
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#67	part-month :: 28500 basic 14 days :: 13,300 for a 30 day month
+type	28500 basic 14 days
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#69	part-month :: 17 days salary 45000 31 day month :: 24,677 for a 31 day month
+type	17 days salary 45000 31 day month
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#71	part-month :: salary 2 days late hobe :: NOTHING
+type	salary 2 days late hobe
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#73	gratuity :: gratuity on 52k 12 yrs :: 3,60,000
+type	gratuity on 52k 12 yrs
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#75	gratuity :: gratuity koto hobe 60000 basic 6 bochor :: 2,07,692
+type	gratuity koto hobe 60000 basic 6 bochor
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#77	gratuity :: gratuity 45000 7 yrs 8 months :: 2,07,692 (counted as 8 years)
+type	gratuity 45000 7 yrs 8 months
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#79	gratuity :: gratuity 35000 3 years :: a note that 5 years is normally needed; 60,577 by the formula
+type	gratuity 35000 3 years
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#81	emi :: emi 10 lakh 8.5% 7 years :: EMI 15,836 a month and interest in all 3,30,265
+type	emi 10 lakh 8.5% 7 years
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#83	emi :: 3 lakh loan 11% 36 months emi koto :: EMI 9,822 a month and interest in all 53,578
+type	3 lakh loan 11% 36 months emi koto
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#85	emi :: emi 50000 14% 12 months :: EMI 4,489 a month and interest in all 3,872
+type	emi 50000 14% 12 months
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#87	emi :: emi 750000 at 10.5 for 4 years :: EMI 19,203 a month and interest in all 1,71,722
+type	emi 750000 at 10.5 for 4 years
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#89	total :: dal 120 chal 340 tel 185 total :: 645
+type	dal 120 chal 340 tel 185 total
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#91	total :: 120+340+75 :: 535
+type	120+340+75
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#93	total :: basic 32000 hra 16000 special 9500 total :: 57,500
+type	basic 32000 hra 16000 special 9500 total
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#95	total :: total sabji 210 mach 480 dim 84 :: 774
+type	total sabji 210 mach 480 dim 84
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#97	total :: total 45 jon ashbe :: NOTHING
+type	total 45 jon ashbe
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#99	split :: split 3275 by 5 :: 655 each
+type	split 3275 by 5
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#101	split :: bill 2350 divide by 5 ppl :: 470 each
+type	bill 2350 divide by 5 ppl
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#103	split :: dinner 5680 amra 8 jon koto kore :: 710 each
+type	dinner 5680 amra 8 jon koto kore
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#105	split :: trip 36k split 5 :: 7,200 each
+type	trip 36k split 5
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#107	reminder :: kal 4 tay meeting ache :: Remind me, tomorrow 4 PM (Friday 1 Jan 2027)
+type	kal 4 tay meeting ache
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#109	reminder :: kal sokal 9 tay doctor :: Remind me, tomorrow 9 AM (Friday 1 Jan 2027)
+type	kal sokal 9 tay doctor
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#111	reminder :: porshu 5 tay phone korbo :: Remind me, Saturday 2 Jan 2027 5 PM
+type	porshu 5 tay phone korbo
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#113	reminder :: kal 11 ta nagad reminder dio provision pathate hobe :: Remind me, tomorrow 11 AM (Friday 1 Jan 2027)
+type	kal 11 ta nagad reminder dio provision pathate hobe
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#115	reminder :: kal 11 tay call korechilam :: NOTHING
+type	kal 11 tay call korechilam
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#117	date-sum :: 90 days from 1 feb 2027 :: Sunday 2 May 2027
+type	90 days from 1 feb 2027
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#119	date-sum :: aaj theke 15 din por :: Friday 15 Jan 2027
+type	aaj theke 15 din por
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#121	date-sum :: notice 60 days from 18/1/27 last day kobe :: Friday 19 Mar 2027
+type	notice 60 days from 18/1/27 last day kobe
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#123	date-sum :: 90 days before 31 mar 2027 :: Thursday 31 Dec 2026
+type	90 days before 31 mar 2027
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#125	working-days :: from 11 jan to 29 jan :: 19 days in all, 17 without Sundays, 15 Monday to Friday
+type	from 11 jan to 29 jan
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#127	working-days :: leave 8 feb - 19 feb :: 12 days in all, 11 without Sundays, 10 Monday to Friday
+type	leave 8 feb - 19 feb
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#129	working-days :: working days in jan 2027 :: 31 days in all, 26 without Sundays, 21 Monday to Friday
+type	working days in jan 2027
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#131	working-days :: from jan 18 till feb 5 :: 19 days in all, 17 without Sundays, 15 Monday to Friday
+type	from jan 18 till feb 5
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#133	years-since :: joined on 3 aug 2017 :: 9 years 4 months
+type	joined on 3 aug 2017
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#135	years-since :: date of joining 1 apr 2015 :: 11 years 8 months
+type	date of joining 1 apr 2015
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#137	years-since :: joined 22.11.2018 :: 8 years 1 month
+type	joined 22.11.2018
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#139	years-since :: dob 14 feb 1988 :: 38 years 10 months
+type	dob 14 feb 1988
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#141	years-since :: joined the call at 12 :: NOTHING
+type	joined the call at 12
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#143	hours :: 10:15am-6:45pm :: 8 hours 30 min
+type	10:15am-6:45pm
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#145	hours :: in 9:42 am out 7:18 pm :: 9 hours 36 min
+type	in 9:42 am out 7:18 pm
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#147	hours :: 2pm to 4.45pm training :: 2 hours 45 min
+type	2pm to 4.45pm training
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#149	hours :: 10 am to 7 pm minus 1 hr lunch :: 8 hours after the lunch hour
+type	10 am to 7 pm minus 1 hr lunch
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#151	time-abroad :: 10 am new york time :: 8:30 PM in India
+type	10 am new york time
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#153	time-abroad :: meeting at 2 pm singapore time :: 11:30 AM in India
+type	meeting at 2 pm singapore time
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#155	time-abroad :: 3pm uk time e call ache :: 8:30 PM in India
+type	3pm uk time e call ache
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#157	time-abroad :: 6 pm IST in london :: 12:30 PM in London
+type	6 pm IST in london
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#159	wrong-day :: monday 6 jan :: Warning: 6 Jan 2027 is a Wednesday, not Monday
+type	monday 6 jan
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#161	wrong-day :: meeting on wed 14 jan :: Warning: 14 Jan 2027 is a Thursday, not Wednesday
+type	meeting on wed 14 jan
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#163	wrong-day :: tues, 20th jan :: Warning: 20 Jan 2027 is a Wednesday, not Tuesday
+type	tues, 20th jan
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#165	wrong-day :: sat 15/1/27 off thakbe :: Warning: 15 Jan 2027 is a Friday, not Saturday
+type	sat 15/1/27 off thakbe
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#167	wrong-day :: friday 8 jan :: NOTHING
+type	friday 8 jan
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#169	email-slip :: mail me at hrdesk22@gamil.com :: Write gmail.com
+type	mail me at hrdesk22@gamil.com
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#171	email-slip :: sudip.k@gmail.co :: Write gmail.com
+type	sudip.k@gmail.co
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#173	email-slip :: cv ta priya.d@hotmial.com e pathao :: Write hotmail.com
+type	cv ta priya.d@hotmial.com e pathao
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#175	email-slip :: mita@gmailcom :: Write gmail.com
+type	mita@gmailcom
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#177	mobile-slip :: mobile 98300123 :: 2 digits are missing (8 typed, 10 needed)
+type	mobile 98300123
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#179	mobile-slip :: ph 98300 1234 :: a digit is missing (9 typed, 10 needed)
+type	ph 98300 1234
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#181	mobile-slip :: +91 98300 1234 :: a digit is missing (9 after +91, 10 needed)
+type	+91 98300 1234
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#183	mobile-slip :: whatsapp korun 900712345 e :: a digit is missing (9 typed, 10 needed)
+type	whatsapp korun 900712345 e
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#185	mobile-slip :: phone 03322101234 :: NOTHING
+type	phone 03322101234
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#187	id-slip :: adhar no 99994105705 :: Warning: Aadhaar needs 12 digits, 11 typed
+type	adhar no 99994105705
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#189	id-slip :: pan no abcpk123l :: Warning: a PAN has 10 characters, 9 typed (a digit is missing)
+type	pan no abcpk123l
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#191	id-slip :: ifsc SBINO001234 :: Warning: the 5th character is zero, not the letter O: SBIN0001234
+type	ifsc SBINO001234
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#193	id-slip :: gst no 27AAPFU0993F1ZV :: Warning: this GST number is not right, check the letters and digits
+type	gst no 27AAPFU0993F1ZV
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#195	greeting :: good :: night as the next word
+type	good
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#197	greeting :: gud :: night as the next word
+type	gud
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#199	greeting :: shubho :: ratri as the next word (nababarsha, for the new year, also fits)
+type	shubho
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#201	greeting :: khub good :: NOTHING
+type	khub good
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#203	nuisance :: ami 5 min e aschi :: NOTHING
+type	ami 5 min e aschi
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#205	nuisance :: room no 304 e esho :: NOTHING
+type	room no 304 e esho
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#207	nuisance :: order no 4051827364 ta ekhono aseni :: NOTHING
+type	order no 4051827364 ta ekhono aseni
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#209	nuisance :: kal office jabo na :: NOTHING
+type	kal office jabo na
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#211	nuisance :: 2 ta coffee ar 1 ta sandwich niye esho :: NOTHING
+type	2 ta coffee ar 1 ta sandwich niye esho
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#213	nuisance :: 100% sure ami :: NOTHING
+type	100% sure ami
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#215	nuisance :: batch of 2015 reunion :: NOTHING
+type	batch of 2015 reunion
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#217	nuisance :: pin code 700091 :: NOTHING
+type	pin code 700091
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#219	nuisance :: july te ekbar giyechilam kerala :: NOTHING
+type	july te ekbar giyechilam kerala
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#221	nuisance :: size 38 ta fit hoyni :: NOTHING
+type	size 38 ta fit hoyni
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#223	nuisance :: last yr diwali was on monday i think :: NOTHING
+type	last yr diwali was on monday i think
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#225	nuisance :: half day nilam aaj :: NOTHING
+type	half day nilam aaj
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#227	nuisance :: section 80c full hoye geche :: NOTHING
+type	section 80c full hoye geche
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300
+#229	nuisance :: 1st round clear, 2nd round baki :: NOTHING
+type	1st round clear, 2nd round baki
+see	typed
+type	{space}
+see	space
+key	Send
+wait	300

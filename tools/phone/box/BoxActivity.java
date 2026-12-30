@@ -12,11 +12,12 @@ public class BoxActivity extends Activity {
     e = new EditText(this); e.setId(0x7f0a0011); e.setHint(chat ? "Message" : "Write here"); e.setTextSize(20);
     int type = i.getIntExtra("type", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
     e.setInputType(type);
+    if (i.getData() != null) { t.setText("Opened chat " + i.getData().getPath() + " " + i.getData().getQueryParameter("phone")); String x = i.getData().getQueryParameter("text"); if (x != null) { e.setText(x); e.setSelection(e.length()); } }
     if (i.hasExtra("text")) { e.setText(i.getStringExtra("text")); e.setSelection(e.length()); }
     l.addView(e, new LinearLayout.LayoutParams(-1, -2));
     Button send = new Button(this); send.setText("Send"); send.setOnClickListener(v -> e.setText("")); l.addView(send, new LinearLayout.LayoutParams(-2, -2));
     setContentView(l); e.requestFocus();
-    if (i.hasExtra("copy")) e.postDelayed(() -> ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("", i.getStringExtra("copy"))), 700);
+    if (i.hasExtra("copy")) e.postDelayed(() -> ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("", i.getStringExtra("copy").replace('\u00a0', ' '))), 700);
     e.postDelayed(() -> getSystemService(android.view.inputmethod.InputMethodManager.class).showSoftInput(e, 0), 400);
   }
 }

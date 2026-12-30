@@ -1,0 +1,58 @@
+#t1	tap the lakh offer
+open	chat
+type	10 lakh{space}
+key	10,00,000
+pic	tapped
+type	 for bonus
+pic	went on typing
+type	{del}{del}{del}{del}{del}{del}{del}{del}{del}{del}
+#t2	backspace brings the old text back
+key	Send
+type	250 lakh{space}
+key	2.5 crore
+see	tapped
+type	{del}
+pic	after backspace
+#t3	Rs pick
+key	Send
+type	Rs 25
+key	25 lakh = 25,00,000
+pic	picked
+#t4	hike
+key	Send
+type	10% hike on 45000{space}
+key	49,500
+pic	tapped
+#t5	wrong day
+key	Send
+type	Monday 5 Jan{space}
+key	Write Tuesday
+pic	tapped
+#t6	mail slip
+key	Send
+type	mail me at tara@gmial.com{space}
+key	Write gmail.com
+pic	tapped
+#t7	reminder opens the calendar
+key	Send
+type	kal 11 tay call korbo{space}
+key	Remind me
+wait	5000
+page	calendar
+#t8	greeting
+open	chat
+type	good{space}
+key	night
+pic	tapped
+#t9	learns after two repairs
+open	notes
+type	samarr{space}{del}{del}{space}
+see	first
+type	samarr{space}{del}{del}{space}
+see	second
+type	samarr{space}
+pic	third time
+#t10	a real sentence with an amount in the middle
+open	chat
+type	amar 5 lakh taka lagbe kal 
+pic	middle

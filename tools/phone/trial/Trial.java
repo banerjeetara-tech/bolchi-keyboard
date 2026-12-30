@@ -30,7 +30,7 @@ public class Trial extends Instrumentation {
   void step(String k, String v) throws Exception {
     if (k.startsWith("#")) { id = k.substring(1); put("CASE", v); return; }
     switch (k) {
-      case "open": { String[] a = v.split(" ", 2); String x = a.length > 1 ? " " + a[1] : ""; sh("input keyevent 3"); SystemClock.sleep(700);
+      case "open": { String[] a = v.split(" ", 2); String x = a.length > 1 ? " " + a[1].replace(' ', '\u00a0').replace("\u00a0--es\u00a0copy\u00a0", " --es copy ").replace("\u00a0--ei\u00a0type\u00a0", " --ei type ") : ""; if (x.startsWith(" --ei\u00a0type\u00a0")) x = x.replace('\u00a0', ' ');  if (x.startsWith(" --es\u00a0copy\u00a0")) x = " --es copy " + x.substring(" --es\u00a0copy\u00a0".length()); // no quoting in a shell command run from here sh("input keyevent 3"); SystemClock.sleep(700);
         String pk = a[0].equals("chat") ? "com.whatsapp" : a[0].equals("notes") ? "com.tara.notesbox" : a[0];
         sh("am force-stop " + pk); sh("am start -n " + pk + "/box.BoxActivity" + x); for (int i = 0; i < 25 && ime() == null; i++) SystemClock.sleep(300); SystemClock.sleep(900); if (ime() == null) { put("PROBLEM", "the keyboard did not come up"); pic("nokeys"); } break; }
       case "shell": put("SHELL", new String(sh(v), "UTF-8").trim()); break;
@@ -44,6 +44,17 @@ public class Trial extends Instrumentation {
       case "say": Ear.SAY.clear(); Ear.SAY.addAll(Arrays.asList(v.split("\\|"))); tapText("Speak"); SystemClock.sleep(2300 * (v.split("\\|").length) + 900); see("while speaking"); if (find("Stop") != null) tapText("Stop"); SystemClock.sleep(1500); break;
       case "see": SystemClock.sleep(450); see(v); break;
       case "pic": SystemClock.sleep(350); see(v); pic(v); break;
+      case "scrollto": { for (int i = 0; i < 14 && find(v) == null; i++) { swipe(w() / 2, h() * 3 / 4, w() / 2, h() / 3); SystemClock.sleep(700); } if (find(v) == null) throw new Exception("not there: " + v); break; }
+      case "scrollime": { for (int i = 0; i < 8; i++) { Rect r = find(v); AccessibilityNodeInfo m = ime(); Rect k = at(m); if (r != null && r.height() > 30 && r.bottom < k.bottom - 380) break; swipe(k.centerX(), k.top + 420, k.centerX(), k.top + 120); SystemClock.sleep(600); } break; }
+      case "page": { List<AccessibilityNodeInfo> l = new ArrayList<>(); ui.clearCache(); walk(app(), l); StringBuilder b = new StringBuilder(); for (AccessibilityNodeInfo n : l) if (n.getText() != null && n.getText().length() > 0) b.append(" | ").append(n.getText()); else if (n.getContentDescription() != null) b.append(" | <").append(n.getContentDescription()).append(">"); put("PAGE " + v, b.toString()); pic(v); break; }
+      case "contact": { String[] a = v.split("\\|"); ArrayList<android.content.ContentProviderOperation> o = new ArrayList<>(); android.net.Uri d = android.provider.ContactsContract.Data.CONTENT_URI;
+        o.add(android.content.ContentProviderOperation.newInsert(android.provider.ContactsContract.RawContacts.CONTENT_URI).withValue("account_type", null).withValue("account_name", null).build());
+        o.add(android.content.ContentProviderOperation.newInsert(d).withValueBackReference("raw_contact_id", 0).withValue("mimetype", "vnd.android.cursor.item/name").withValue("data1", a[0]).build());
+        o.add(android.content.ContentProviderOperation.newInsert(d).withValueBackReference("raw_contact_id", 0).withValue("mimetype", "vnd.android.cursor.item/phone_v2").withValue("data1", a[1]).withValue("data2", 2).build());
+        getContext().getContentResolver().applyBatch("com.android.contacts", o); break; }
+      case "clear": { AccessibilityNodeInfo e = box(); Bundle b = new Bundle(); b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, ""); if (e != null) e.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b); break; }
+      case "ear": Ear.SAY.clear(); Ear.SAY.addAll(Arrays.asList(v.split("\\|"))); break;
+      case "appkey": { List<AccessibilityNodeInfo> l = new ArrayList<>(); ui.clearCache(); walk(app(), l); Rect r = null; for (int p = 0; p < 3 && r == null; p++) for (AccessibilityNodeInfo n : l) if (hit(n, v, p)) { r = at(n); break; } if (r == null) throw new Exception("not in the app: " + v); touch(r.centerX(), r.centerY(), 60); SystemClock.sleep(700); break; }
       case "tree": tree(); break;
       default: throw new Exception("unknown step");
     }
@@ -57,6 +68,9 @@ public class Trial extends Instrumentation {
   boolean hit(AccessibilityNodeInfo n, String s, int pass) { CharSequence t = n.getText(); if (t == null || t.length() == 0) t = n.getContentDescription(); if (t == null) return false; String x = t.toString().trim(); return pass == 0 ? x.equals(s) : pass == 1 ? x.equalsIgnoreCase(s) : s.length() > 2 && x.toLowerCase().contains(s.toLowerCase()); }
   Rect at(AccessibilityNodeInfo n) { Rect r = new Rect(); n.getBoundsInScreen(r); return r; }
   void tapText(String s) throws Exception { Rect r = find(s); if (r == null) throw new Exception("not there: " + s); touch(r.centerX(), r.centerY(), 60); }
+  int w() { Rect r = new Rect(); app().getBoundsInScreen(r); return r.right; }
+  int h() { Rect r = new Rect(); app().getBoundsInScreen(r); return r.bottom; }
+  void swipe(int x, int y, int x2, int y2) { long d = SystemClock.uptimeMillis(); ui.injectInputEvent(ev(d, MotionEvent.ACTION_DOWN, x, y), true); for (int i = 1; i <= 12; i++) { SystemClock.sleep(16); ui.injectInputEvent(ev(d, MotionEvent.ACTION_MOVE, x + (x2 - x) * i / 12, y + (y2 - y) * i / 12), true); } SystemClock.sleep(120); ui.injectInputEvent(ev(d, MotionEvent.ACTION_UP, x2, y2), true); }
   void touch(int x, int y, int ms) { long d = SystemClock.uptimeMillis(); ui.injectInputEvent(ev(d, MotionEvent.ACTION_DOWN, x, y), true); SystemClock.sleep(ms); ui.injectInputEvent(ev(d, MotionEvent.ACTION_UP, x, y), true); }
   MotionEvent ev(long d, int a, int x, int y) { MotionEvent e = MotionEvent.obtain(d, SystemClock.uptimeMillis(), a, x, y, 0); e.setSource(InputDevice.SOURCE_TOUCHSCREEN); return e; }
   // ---- typing

@@ -1,0 +1,71 @@
+#whom	tell it whom to message
+contact	Rahul Sen|+919830012345
+contact	Rahul Das|+919830054321
+contact	Rina Didi|+919831000111
+shell	am force-stop com.tara.bolchi
+open	notes
+wait	3000
+type	rahul ke bolo kal sokale report ta pathate
+pic	typed
+type	{space}
+pic	space
+key	Rahul Sen
+wait	12000
+pic	chat opened
+#whom2	spoken in the chat
+open	chat
+say	রাহুল কে বলো কাল সকালে রিপোর্ট টা পাঠাতে
+wait	3000
+pic	spoken
+#keep	Bolchi remembers
+open	notes
+type	mone rakho Rina didi anniversary 14 Feb
+pic	typed
+key	Remember
+pic	kept
+key	Send
+type	Rina didi anniversary kobe
+pic	asked
+type	{space}
+pic	asked space
+#tools	the tools page of this version
+open	chat
+key	🙂
+wait	700
+key	✨
+wait	900
+pic	tools page
+#like	reply as me
+key	Reply as me
+wait	2500
+page	reply as me
+#train	teach my voice
+open	chat
+key	🙂
+wait	700
+key	✨
+wait	900
+scrollime	Teach Bolchi
+key	Teach Bolchi
+wait	2500
+page	teach
+#hands	hands free
+shell	cmd notification allow_listener com.tara.bolchi/com.tara.bolchi.HandsFreeEar
+open	chat
+key	🙂
+wait	700
+key	✨
+wait	900
+scrollime	Hands free
+key	Hands free
+wait	2500
+page	hands free page
+appkey	Switch on
+wait	6000
+page	switched on
+ear	হ্যাঁ আমি আসছি|হ্যাঁ
+shell	am broadcast -n com.whatsapp/box.Answer --es who Rahul --es text kal office ashbe?
+wait	25000
+page	after a message
+wait	8000
+page	later
