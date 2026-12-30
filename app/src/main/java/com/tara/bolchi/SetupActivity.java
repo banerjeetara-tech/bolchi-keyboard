@@ -381,6 +381,33 @@ public class SetupActivity extends Activity {
         col.addView(touchBtn);
         col.addView(testOut);
 
+        // version 161: the smart offers above the keys, each with its own switch
+        col.addView(text("Smart offers above the keys", 17, INK));
+        col.addView(text("One at a time, in the place of the word suggestions. Nothing changes until you tap it. Tap a line to switch it off or on.", 14, MUTED));
+        final String[][] smart = {{Smart.REMIND, "Reminder from your message (kal 11 tay call korbo)"}, {Smart.EDIT, "Change a word by voice (Monday noy Tuesday)"}, {Smart.LIST, "Spoken list (point one, point two)"},
+                {Smart.SUM, "Salary sums (10% hike on 45000)"}, {Smart.DATE, "Date sums (60 days from 5 Jan, working days, age)"}, {Smart.DAY, "Wrong day or a date that does not exist"}, {Smart.AMOUNT, "Lakh, crore and zeros"},
+                {Smart.ID, "Typing slips in Aadhaar, GST, PAN, IFSC"}, {Smart.LEARN, "Learns from your own corrections"}, {Smart.GREET, "Greetings by time and day"},
+                {Smart.TOTAL, "Adds up a list (auto 80, lunch 250 total)"}, {Smart.SPLIT, "Splits a bill (1840 split 4)"}, {Smart.PAY, "Pay for part of a month, gratuity (17 days salary 45000)"},
+                {Smart.EMI, "Loan EMI (emi 5 lakh 9% 5 years)"}, {Smart.HOURS, "Hours between two times (10:30 am to 6:15 pm)"}, {Smart.ABROAD, "Time abroad in India time (3 pm London time)"},
+                {Smart.CONTACT, "Slips in mobile numbers and email addresses"}};
+        for (final String[] sm : smart) {
+            final TextView sw = text("", 15, INK);
+            sw.setBackground(box(CARD, LINE, 12));
+            sw.setPadding(dp(12), dp(12), dp(12), dp(12));
+            final Runnable paintSw = new Runnable() { @Override public void run() { sw.setText((Smart.on(prefs.getString("smartOff", ""), sm[0]) ? "\u2713  " : "OFF  ") + sm[1]); } };
+            paintSw.run();
+            sw.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    String off = prefs.getString("smartOff", ""), one = "," + sm[0] + ",";
+                    prefs.edit().putString("smartOff", off.contains(one) ? off.replace(one, "") : off + one).apply();
+                    paintSw.run();
+                }
+            });
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            slp.setMargins(0, dp(2), 0, dp(4));
+            col.addView(sw, slp);
+        }
+
         // GIF suggestions (Giphy free key)
         col.addView(text("GIFs (Giphy key)", 17, INK));
         col.addView(text("Get a free key at developers.giphy.com (Create an App, choose API), copy it and paste it here. Then GIFs appear above the keys next to the emoji when you type a word like love or happy.", 14, MUTED));

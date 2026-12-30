@@ -1099,6 +1099,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                     usagePrefs().edit().putString("usage", Words.exportUsage()).apply();
                 }
             } catch (Throwable t) { saveProblem(t); }
+            try { mend.load(usagePrefs().getString("mend", "")); } catch (Throwable t) { saveProblem(t); }
             try { EmojiHints.load(getAssets().open("emoji.txt")); } catch (Throwable t) { saveProblem(t); }
     }
 
@@ -1458,6 +1459,15 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             List<String> nx = cw.isEmpty() ? new ArrayList<String>() : Words.nextAfterCtx(cw, 3);
             int[] order = {1, 0, 2};
             for (int k = 0; k < nx.size() && k < 3; k++) { v[order[k]] = nx.get(k); slotNext[order[k]] = true; }
+            // "good", "shubho", "happy" at the start of a message: the word that fits the clock and the day comes first (version 161)
+            String greet = cw.size() == 1 && Smart.on(smartOff, Smart.GREET) ? KnowsDay.next(cw.get(0), java.util.Calendar.getInstance()) : null;
+            if (greet != null) {
+                nx = new ArrayList<>(nx);
+                nx.remove(greet);
+                nx.add(0, greet);
+                for (int k = 0; k < 3; k++) { v[k] = ""; slotNext[k] = false; }
+                for (int k = 0; k < nx.size() && k < 3; k++) { v[order[k]] = nx.get(k); slotNext[order[k]] = true; }
+            }
             String tail = cw.size() > 3 ? "\u2026 " + join3(cw) : join3(cw);
             noteNextWhy(cw.isEmpty() ? "no word before the cursor is known" : "after \u201C" + tail + "\u201D " + (nx.isEmpty() ? "nothing seen twice yet" : "offered " + nx));
         } else if (w.isEmpty()) {
@@ -1598,6 +1608,14 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         slotMoney = false;
         if (!plainField && !uriBox && token.length() >= 2 && Converter.isMoney(token.toString())) {
             String[] mv = Converter.money(token.toString(), Converter.ratesNow());
+            // "5lakh", "2.5cr": the digits come first in the row, before the other currencies (version 161)
+            Amounts.Help full = Smart.on(smartOff, Smart.AMOUNT) && token.toString().matches("(?i)[\\d.,]+(lakhs?|lacs?|crores?|crs?)") ? Amounts.find(token.toString(), false, false) : null;
+            if (full != null) {
+                String[] more = new String[(mv == null ? 0 : mv.length) + 1];
+                more[0] = full.choices.get(0)[0];
+                if (mv == null) fetchRatesSoon(); else System.arraycopy(mv, 0, more, 1, mv.length);
+                mv = more;
+            }
             if (mv == null) fetchRatesSoon();
             else if (contactScroll != null) {
                 // every currency as a chip in a row that scrolls sideways, in the place of the word row (same height, the keys do not move)
@@ -1627,6 +1645,17 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 sugRow.setVisibility(View.GONE);
             }
         }
+        // version 161: one smart offer (a sum, an amount, a reminder ...) in the word row's own place, only when nothing above it is showing
+        boolean smart = false;
+        if (w.isEmpty() && !plainField && !uriBox && layout == 0 && !fontOn() && !slotFix[1] && !slotUndo[0] && !slotCalc[1] && !slotMoney
+                && !slotNumFill[0] && !slotNumFill[1] && !slotNumFill[2] && contactScroll != null && contactScroll.getVisibility() != View.VISIBLE) {
+            Smart.Offer o = smartFor(textSeen);
+            if (o != null) { showOffer(o); smart = true; }
+        } else if (plainField && fieldClass == EditorInfo.TYPE_CLASS_NUMBER && numTyped.length() >= 5 && !slotNumFill[1] && contactScroll != null && Smart.on(smartOff, Smart.AMOUNT)) {
+            Amounts.Help nh = Amounts.find(numTyped.toString(), amountBox, true);      // a box for digits only: the size of the number, to read
+            if (nh != null) { showOffer(new Smart.Offer(Smart.AMOUNT, "").read(nh.read)); smart = true; }
+        }
+        textSeen = null;
         for (int i = 0; i < 3; i++) {
             sugVal[i] = v[i];
             String show = i == 0 && (sugKeepsTyped || slotFix[0]) && !slotUndo[0] ? "\u201C" + v[i] + "\u201D" : v[i];
@@ -1636,7 +1665,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         // a date, the time or a sum is showing in the word row: GIFs must not cover it
         // (after an auto-correct the GIF row carries the two choices itself: her word and the corrected word come first in it)
         refreshGifChips();
-        boolean otherRow = contactScroll != null && contactScroll.getVisibility() == View.VISIBLE;      // phone book names, money, repair choices use the word row's place: GIFs must not cover them
+        boolean otherRow = smart || contactScroll != null && contactScroll.getVisibility() == View.VISIBLE;      // phone book names, money, repair choices use the word row's place: GIFs must not cover them
         maybeGifs(otherRow || slotMoney || slotDate[2] || slotCalc[1] || uriBox || sugKeepsTyped || slotUndo[0] ? "" : ew);
     }
 
@@ -1740,6 +1769,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             CharSequence b = ic.getTextBeforeCursor(160, 0);
             if (b == null) return out;
             String t = b.toString();
+            textSeen = t;
             int cut = Math.max(Math.max(t.lastIndexOf('.'), t.lastIndexOf('!')), Math.max(t.lastIndexOf('?'), t.lastIndexOf('\n')));
             if (cut >= 0) t = t.substring(cut + 1);
             for (String x : t.split("[^\\p{L}\\p{M}']+")) {
@@ -1972,17 +2002,20 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 finalWord = capFix;
                 capDone = true;
             }
-            String fx = capDone ? null : Words.fix(w, wordAutoCap);
+            String own = capDone || !Smart.on(smartOff, Smart.LEARN) ? null : mend.rightFor(w);      // she has repaired this very word twice by hand: her repair counts more than the dictionary's guess
+            String fx = capDone || own != null ? null : Words.fix(w, wordAutoCap);
             // right after Banglish / Hinglish words a correction is only offered, except a known English slip ("recieve"), which is always put right
             boolean calm = desiRecent == 0 || Words.knownSlip(w) || (fx != null && Words.confidentFix(w, fx));    // "tof" -> "too" is made even between Banglish words
             if (Words.isDesi(w)) desiRecent = 2;
             else if (desiRecent > 0 && (fx != null || Words.inDictionary(w))) desiRecent--;     // a mistyped English word counts as English too
-            String dfx = !capDone && !calm && !Words.known(w) ? Words.desiFix(w) : null;
+            String dfx = !capDone && own == null && !calm && !Words.known(w) ? Words.desiFix(w) : null;
             if (dfx != null) {
                 // close to a Banglish / Hinglish word: left as typed, the likely word is offered in bold
                 fixShownTyped = w;
                 fixShownDone = dfx;
                 fixPrompt = true;
+            } else if (own != null) {
+                // offered below: not learned as a word of hers
             } else if (fx == null) {
                 // a new word of hers: remember it so it is offered next time
                 if (!capDone && w.length() >= 3 && !Words.known(w)) learn(w);
@@ -2008,6 +2041,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 fixShownDone = fx;
                 fixPrompt = true;
             }
+            learnOffer = null;
+            if (own != null && !own.equals(w)) { learnOffer = own; learnWrong = w; fixShownTyped = fixShownDone = null; mend.offered(w); }
+            if (!privateBox && !uriBox && mend.finished(finalWord)) saveMend();
             // count the word she wrote (the corrected one if it was fixed) and which word came before it
             learnFinished(ic, finalWord);          // "thankyou" became two words: both are learned, with the words before them read from the text
             if (++usageEdits >= 25) saveUsage();
@@ -2099,6 +2135,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 if (jc != null && wordIsThere(jc, word.toString())) jumped = false;
             }
         }
+        if (jumped) mend.forgetNow();
         if (jumped && System.currentTimeMillis() - justEndedAt > 400) justEnded = "";
         if (jumped) { token.setLength(0); lastWord = ""; if (numTyped.length() > 0) { numTyped.setLength(0); paintSugs(); } }
         if (word.length() > 0 && jumped) {
@@ -2559,7 +2596,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     /** A strip is shown in number and phone boxes too, when she has saved numbers to offer. */
     private boolean numberStrip() {
         return page == PAGE_SYM1 && !noFix && (fieldClass == EditorInfo.TYPE_CLASS_NUMBER || fieldClass == EditorInfo.TYPE_CLASS_PHONE)
-                && !allMyNumbers().isEmpty();
+                && (!allMyNumbers().isEmpty() || (amountBox && fieldClass == EditorInfo.TYPE_CLASS_NUMBER && Smart.on(smartOff, Smart.AMOUNT)));       // an amount box: its size in lakh / crore is shown there
     }
     private static final java.util.Set<String> NUM_WORDS = new java.util.HashSet<>(java.util.Arrays.asList(
             "phone", "mobile", "number", "whatsapp", "contact", "mob", "cell", "tel", "num", "aadhaar", "aadhar", "adhar", "aadhaar", "adhaar", "aadhr", "uan", "account"));
@@ -2572,6 +2609,206 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         // a long number saved in "My words" (Aadhaar, PAN-like numbers, account numbers) counts too, even with spaces ("1234 5678 9012")
         for (String n : myWords) { String t = n.trim(); String d = t.replaceAll("[^0-9]", ""); if (d.length() >= 8 && t.replaceAll("[0-9 \\-]", "").isEmpty() && seen.add(d)) out.add(t); }
         return out;
+    }
+
+    // ---------- version 161: smart offers in the word row's place ----------
+    // Tara (30 Dec): "smart features as many as you can pull. But not making the keyboard so clumsy" or slower. So: one offer at a time, no new button, no new row, only after a finished word,
+    // a number or a spoken sentence, and nothing changes without her tap. The rules are in Smart.java and the classes it calls (pure Java, tested on a PC).
+    private String smartOff = "";                  // the kinds she switched off in the Bolchi app: ",sum,day,"
+    private String textSeen;                       // the text before the cursor as contextWords() read it for this very paint: no extra question to the app
+    private String smartText;                      // the text the last look was made for, and what it found
+    private Smart.Offer smartLast;
+    private String smartDone;                      // the text as a tap left it: nothing new is offered for it
+    private long smartMinute;
+    private String smartWhat;                      // the reminder or wrong day that is showing, and for how many words it has been
+    private int smartShows;
+    private boolean amountBox;                     // the box says that it wants an amount
+    private final Mend mend = new Mend();
+    private String learnOffer, learnWrong;
+    private Smart.Offer spokenOffer;               // "Monday noy Tuesday": waits for her tap
+    private Smart.Chip remindKept;                 // a reminder she did not tap before sending: stays for a moment in the empty box
+    private String remindText = "";
+    private long remindAt;
+
+    private Smart.Offer smartFor(String t) {
+        if (t == null) return null;
+        try {
+            if (spokenOffer != null) {
+                if (sameEnd(t, spokenOffer.seen) != null) return spokenOffer;
+                dropSpokenOffer(true);
+            }
+            if (learnOffer != null) {
+                String own = learnOffer, wrong = learnWrong;
+                learnOffer = null;
+                if (t.endsWith(wrong)) return new Smart.Offer(Smart.LEARN, t).read("Learned from you:").add(Smart.Chip.write(own, wrong.length(), own + " "));
+            }
+            if (t.trim().isEmpty()) {
+                if (remindKept == null || System.currentTimeMillis() - remindAt > 30000) return null;
+                return new Smart.Offer(Smart.REMIND, t).add(remindKept);
+            }
+            if (t.trim().equals(smartDone)) return null;
+            smartDone = null;
+            long minute = System.currentTimeMillis() / 60000;
+            if (t.equals(smartText) && minute == smartMinute) return smartLast != null && smartLast.warn && smartLast.kind.equals(Smart.CONTACT) && numTyped.length() > 0 ? null : smartLast;
+            smartText = t;
+            smartMinute = minute;
+            smartLast = Smart.find(t, java.util.Calendar.getInstance(), smartOff, amountBox);
+            if (smartLast != null && smartLast.kind.equals(Smart.REMIND)) { remindKept = smartLast.chips.get(0); remindText = t.trim(); remindAt = System.currentTimeMillis(); }
+            else if (remindKept != null && !t.contains(remindText)) remindKept = null;
+            if (smartLast != null && (smartLast.kind.equals(Smart.REMIND) || smartLast.kind.equals(Smart.DAY))) {
+                // these stay true for the rest of the message: shown for four words, then the word suggestions come back (a reminder shows once more after sending)
+                String what = smartLast.kind + (smartLast.kind.equals(Smart.DAY) ? smartLast.read : smartLast.chips.get(0).show);
+                if (!what.equals(smartWhat)) { smartWhat = what; smartShows = 0; }
+                if (++smartShows > 4) smartLast = null;
+            } else if (smartLast == null && smartShows > 0 && t.trim().length() < 4) smartWhat = null;
+            if (smartLast != null && smartLast.warn && smartLast.kind.equals(Smart.CONTACT) && numTyped.length() > 0) return null;       // the number is still being typed
+            return smartLast;
+        } catch (Throwable e) { saveProblem(e); return null; }
+    }
+
+    /** What stands after `seen` in the text now ("" or a space or mark typed since); null when the text is another one. Only the last 60 letters are compared. */
+    private static String sameEnd(String now, String seen) {
+        String s = seen.replaceAll("\\s+$", "");
+        if (s.length() > 60) s = s.substring(s.length() - 60);
+        for (int k = 0; k <= 3 && k <= now.length(); k++) {
+            if (now.substring(0, now.length() - k).endsWith(s)) return now.substring(now.length() - k);
+            if (k < now.length() && Character.isLetterOrDigit(now.charAt(now.length() - 1 - k))) return null;
+        }
+        return null;
+    }
+
+    private void showOffer(final Smart.Offer o) {
+        contactBox.removeAllViews();
+        if (!o.read.isEmpty()) {
+            TextView lab = new TextView(this);
+            lab.setText(o.read);
+            lab.setTextColor(o.warn || o.chips.isEmpty() ? cInk : cMuted);
+            lab.setTextSize(15);
+            lab.setGravity(Gravity.CENTER);
+            lab.setSingleLine(true);
+            lab.setPadding(dp(8), 0, dp(10), 0);
+            contactBox.addView(lab, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)));
+        }
+        for (int i = 0; i < o.chips.size(); i++) {
+            final Smart.Chip c = o.chips.get(i);
+            TextView t = new TextView(this);
+            t.setText(c.show);
+            t.setTextColor(cInk);
+            t.setTextSize(16);
+            if (i == 0) t.setTypeface(Typeface.DEFAULT_BOLD);
+            t.setGravity(Gravity.CENTER);
+            t.setSingleLine(true);
+            t.setPadding(dp(14), 0, dp(14), 0);
+            t.setBackground(box(i == 0 ? cFn : cKey, 12));
+            t.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { tick(v); try { takeOffer(o, c); } catch (Throwable e) { saveProblem(e); } } });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40));
+            lp.setMargins(0, 0, dp(4), 0);
+            contactBox.addView(t, lp);
+        }
+        // an amount: what is only to read comes after what can be tapped, so the commas stand first
+        if (o.kind.equals(Smart.AMOUNT) && !o.chips.isEmpty() && !o.read.isEmpty()) { View lab = contactBox.getChildAt(0); contactBox.removeViewAt(0); contactBox.addView(lab, 1); }
+        contactScroll.scrollTo(0, 0);
+        contactScroll.setVisibility(View.VISIBLE);
+        if (sugRow != null) sugRow.setVisibility(View.GONE);
+    }
+
+    /** She tapped an offer. It is done only while the text it was made for still stands before the cursor; backspace right after it puts the old text back. */
+    private void takeOffer(Smart.Offer o, Smart.Chip c) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return;
+        if (c.at != null) { addToCalendar(c.at, remindText); remindKept = null; smartDone = o.seen.trim(); paintSugs(); return; }
+        if (o == spokenOffer && c.whole == null) { dropSpokenOffer(true); paintSugs(); return; }          // "keep both"
+        if (listening && composing) return;                                                              // she is in the middle of the next sentence
+        CharSequence b = ic.getTextBeforeCursor(200, 0);
+        String extra = b == null ? null : sameEnd(b.toString(), o.seen);
+        if (extra == null) { flashSpace("The text has changed"); smartText = null; spokenOffer = null; paintSugs(); return; }
+        int[] cur = new int[1];
+        String old = boxText(ic, cur);
+        String neu;
+        int at;
+        if (c.whole != null) {
+            if (old == null || cur[0] != old.length()) { flashSpace("Put the cursor at the end first"); return; }
+            neu = c.whole;
+            at = neu.length();
+            ic.beginBatchEdit();
+            ic.setSelection(0, old.length());
+            ic.commitText(neu, 1);
+            ic.endBatchEdit();
+        } else {
+            // `cut` was counted on the text as it was seen; a space or mark typed since then stays behind what is written
+            int seenSpace = o.seen.length() - o.seen.replaceAll("\\s+$", "").length();
+            int cut = Math.max(0, c.cut - seenSpace) + extra.length();
+            boolean mark = !extra.trim().isEmpty();
+            String put = mark ? c.put.replaceAll("\\s+$", "") + extra : c.put.endsWith(" ") ? c.put : c.put + extra;
+            ic.beginBatchEdit();
+            if (cut > 0) ic.deleteSurroundingText(cut, 0);
+            ic.commitText(put, 1);
+            ic.endBatchEdit();
+            neu = old == null || cur[0] < cut ? null : old.substring(0, cur[0] - cut) + put + old.substring(cur[0]);
+            at = cur[0] - cut + put.length();
+        }
+        if (o.kind.equals(Smart.LEARN)) mend.taken(learnWrong);
+        sfOld = neu == null ? null : old;
+        sfNew = neu;
+        sfCursor = cur[0];
+        sfCursorNew = at;
+        sfAt = System.currentTimeMillis();
+        spokenOffer = null;
+        forgetSpoken();                     // what the AI correction still waited to look at is not this text any more
+        stopTail = "";
+        clearRepair();
+        resetWord();
+        token.setLength(0);
+        numTyped.setLength(0);
+        lastWord = "";
+        justEnded = "";
+        pickedSpace = neu != null && at > 0 && at <= neu.length() && neu.charAt(at - 1) == ' ';
+        lastTypeAt = System.currentTimeMillis();
+        smartText = null;
+        smartDone = neu == null ? null : neu.substring(Math.max(0, at - 160), at).trim();
+        paintSugs();
+        autoShift();
+    }
+
+    private final Runnable offerOver = new Runnable() { @Override public void run() { if (spokenOffer != null) { dropSpokenOffer(true); paintSugs(); } } };
+
+    /** The offer about her last spoken sentence is over; ask = the AI correction may look at the sentence now. */
+    private void dropSpokenOffer(boolean ask) {
+        spokenOffer = null;
+        handler.removeCallbacks(offerOver);
+        if (ask && !composing) { tidyApply(); tidyAsk(); }
+    }
+
+    /** A sentence was just spoken and written: could it be meant as a change to the message, or as a list? Her words stay as they are until she taps. */
+    private void offerSpoken(InputConnection ic, String said) {
+        try {
+            if (layout != 0 || plainField || uriBox || noFix || sugRow == null || said.length() > 1500) return;
+            int[] cur = new int[1];
+            String all = boxText(ic, cur);
+            if (all == null || cur[0] != all.length() || !all.endsWith(said)) return;
+            Smart.Offer o = Smart.spoken(all.substring(0, all.length() - said.length()), said, smartOff);
+            if (o == null) return;
+            clearRepair();
+            spokenOffer = o;
+            handler.removeCallbacks(offerOver);
+            handler.postDelayed(offerOver, 15000);
+            showOffer(o);
+        } catch (Throwable e) { saveProblem(e); }
+    }
+
+    /** Opens the phone's calendar with the message as the title. Nothing is saved until she presses Save there. */
+    private void addToCalendar(java.util.Calendar at, String title) {
+        Intent i = new Intent(Intent.ACTION_INSERT, android.provider.CalendarContract.Events.CONTENT_URI);
+        i.putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, at.getTimeInMillis());
+        i.putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, at.getTimeInMillis() + 30 * 60000L);
+        i.putExtra(android.provider.CalendarContract.Events.TITLE, title.length() > 120 ? title.substring(title.length() - 120) : title);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try { startActivity(i); } catch (Exception e) { flashSpace("No calendar app opened"); }
+    }
+
+    private void saveMend() {
+        final String m = mend.save();
+        new Thread(new Runnable() { @Override public void run() { try { usagePrefs().edit().putString("mend", m).apply(); } catch (Throwable t) { saveProblem(t); } } }).start();
     }
 
     // ---------- GIFs beside the emoji suggestions (Giphy) ----------
@@ -4441,6 +4678,11 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         boolean pair = n >= 2 && Character.isSurrogatePair(b.charAt(n - 2), b.charAt(n - 1));
         boolean marked = n >= 2 && (b.charAt(n - 1) == 0x0336 || b.charAt(n - 1) == 0x0332);   // letter + strikethrough/underline mark
         if (n > 0 && wordsOn() && deletedBuf.length() < 2000) deletedBuf.insert(0, b.subSequence(n - (pair || marked ? Math.min(2, n) : 1), n));
+        if (n > 0 && wordsOn() && !privateBox && !plainField && !uriBox && !fontOn() && Character.isLetter(b.charAt(n - 1))) {      // version 161: the word being repaired is remembered as it stood
+            int from = n;
+            while (from > 0 && Character.isLetter(b.charAt(from - 1))) from--;
+            if (from > 0 || n < 26) mend.deleting(b.subSequence(from, n).toString());
+        }
         if (pair || marked) ic.deleteSurroundingText(2, 0);
         else sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL);
         if (wordsOn()) {
@@ -4629,6 +4871,15 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         int cls = info.inputType & EditorInfo.TYPE_MASK_CLASS;
         fieldClass = cls;
         numTyped.setLength(0);
+        smartOff = prefs().getString("smartOff", "");
+        spokenOffer = null;
+        smartWhat = null;
+        smartShows = 0;
+        learnOffer = null;
+        mend.forgetNow();
+        if (!restarting && !curApp.equals(prevApp)) remindKept = null;
+        String boxHint = ((info.hintText == null ? "" : info.hintText.toString()) + " " + (info.label == null ? "" : info.label.toString())).toLowerCase(java.util.Locale.ROOT);
+        amountBox = boxHint.matches("(?s).*(amount|\\brs\\b|\u20B9|rupee|price|salary|budget|taka).*");
         int var = info.inputType & EditorInfo.TYPE_MASK_VARIATION;
         boolean wasNoFix = noFix;
         boolean text = cls == EditorInfo.TYPE_CLASS_TEXT;
@@ -4646,7 +4897,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         // before, shift stayed on as if she had pressed it, so the first word counted as a name and was never auto-corrected
         if (capsLock) { capsLock = false; shift = false; shiftAuto = false; updateShift(); }
         int want = (cls == EditorInfo.TYPE_CLASS_NUMBER || cls == EditorInfo.TYPE_CLASS_PHONE) ? PAGE_SYM1 : PAGE_ABC;
-        if (page != want || wasNoFix != noFix || layoutBack) { page = want; buildKeys(); }
+        if (page != want || wasNoFix != noFix || layoutBack || (want == PAGE_SYM1 && numberStrip() != (sugRow != null))) { page = want; buildKeys(); }
         paintEnter();
         paintSugs();
         autoShift();
@@ -5067,7 +5318,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         lastPartial = "";
         paintMic();
         if (message != null) flashSpace(message); else paintSpace();
-        if (was) { tidyApply(); tidyAsk(); }
+        if (was && spokenOffer == null) { tidyApply(); tidyAsk(); }
     }
 
     /**
@@ -5378,6 +5629,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (!composing) {
             roundLead = newLead();
             composing = true;
+            if (spokenOffer != null) dropSpokenOffer(false);        // she speaks on: the offer was not wanted
             CharSequence tb = ic.getTextBeforeCursor(80, 0);
             roundTail = tb == null ? "" : tb.toString();           // what stood before this sentence began
         }
@@ -5400,6 +5652,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private void results(Bundle results) {
         if (!listening) return;
         hushBeep();
+        String saidNow = null;
         String full = first(results), heard = noMark(full);
         char lastC = full.isEmpty() ? 0 : full.charAt(full.length() - 1);
         if (mode == MODE_EN) heard = Spoken.fix(heard);   // Bangla/Hindi speech is written exactly as heard
@@ -5429,19 +5682,21 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 ic.setComposingText(roundLead + said, 1);
                 spokenAll.append(roundLead).append(said);
                 stopTail = tailOf(roundLead + said);
+                saidNow = roundLead + said;
             } else if (composing) {
                 spokenAll.append(lastPartial);      // the round ended without a final text: what was shown while she spoke stays, and is counted as written
                 stopTail = tailOf(lastPartial);
                 armTail = true;
             }
             ic.finishComposingText();
-            if (!heard.isEmpty() || armTail) armStop(ic);       // also a short question / cheer ("tumi kothay", "wow") gets its mark after the silence
+            spokenOffer = null;
+            if (!heard.isEmpty() && saidNow != null) offerSpoken(ic, saidNow);
+            if ((!heard.isEmpty() || armTail) && spokenOffer == null) armStop(ic);       // also a short question / cheer ("tumi kothay", "wow") gets its mark after the silence
         }
         armTail = false;
         composing = false;
         lastPartial = "";
-        tidyApply();
-        tidyAsk();
+        if (spokenOffer == null) { tidyApply(); tidyAsk(); }      // an offer to change the message is waiting for her tap: the AI does not rewrite the text under it
         failRounds = 0;
         handler.postDelayed(nextRound, 60);
     }
