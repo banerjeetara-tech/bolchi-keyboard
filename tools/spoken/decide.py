@@ -15,6 +15,8 @@ for i,w,h,sfx,lab,tell,cost,p in R:
     elif tell: a=(top and (p>=.2 or cost<=.8)) or (p>=.5 and cost<=1.4) or lab==h
     else: a=(p>=.5 if top else (p>=.75 and cost<=1.0))
     o=OLD.get(w,'').lower()
+    if not a and not top and not tell and len(loose(key(w)))>=5 and p>=.12 and cost<=1.2: a=True       # the rest of the list, read by hand on 30 Dec (the Bengali ones are in NO)
+    if not a and tell and cost<=1.4 and (len(loose(key(w)))>=4 and p>=.1 or len(loose(key(w)))>=6): a=True
     if not a and tell and o==h: a=True                 # two different matchers agree
     if a: ok[w]=(h,i,p)
     elif p>=.15: soft.add(w); no.add(w)

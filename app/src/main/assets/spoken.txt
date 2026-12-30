@@ -460,6 +460,7 @@
 =kliNg cling
 =ko.r.l quarrel
 =ko.ral quarrel
+=ko.rel quarrel
 =ko.rts quartz
 =ko.t quote
 =ko.ted quoted
@@ -1605,6 +1606,7 @@ Advartijmint advertisement
 Advartijmnt advertisement
 Advartisment advertisement
 Advencar adventure
+Advencaras adventurous
 Advencarj adventures
 Advencaros adventurous
 Advencars adventures
@@ -3733,7 +3735,6 @@ Arport airport
 Arprt airport
 Arprts airports
 Arr error
-Ars arse
 Arsenal arsenal
 Arsn arson
 Art art
@@ -4232,6 +4233,7 @@ Attud attitude
 AuAr aware
 AuArnes awareness
 Auail awhile
+Auar aware
 Auard award
 Auards awards
 Auarnes awareness
@@ -4761,6 +4763,7 @@ Ofsars officers
 Ofses offices
 Ofset offset
 Ofsis offices
+Ofsor offshore
 OfspriN offspring
 OfspriNg offspring
 Oftan often
@@ -4936,6 +4939,7 @@ Okur occur
 Okurd awkward
 Okurs occurs
 Ol all
+Olain align
 Olbeit albeit
 Olbit albeit
 Old old
@@ -5109,6 +5113,7 @@ OnriN honoring
 Onrj honors
 Onrs honors
 Ons owns
+Onsambl ensemble
 Onsartin uncertain
 Onsartinti uncertainty
 Onset onset
@@ -5713,6 +5718,7 @@ Orkaiv archive
 Orkaivd archived
 Orkaivs archives
 Orkastra orchestra
+OrkeStra orchestra
 Orked arcade
 Orkeik archaic
 Orkestra orchestra
@@ -6142,6 +6148,7 @@ Qimj themes
 Qims themes
 Qin thin
 Qinar thinner
+Qiolji theology
 QioljikAl theological
 Qioljikal theological
 Qioretikal theoretical
@@ -6309,6 +6316,7 @@ SaipiN shipping
 Saips ships
 Sair shire
 Sal shall
+Sampu shampoo
 Saoar shower
 Saoarj showers
 Saoars showers
@@ -6476,6 +6484,7 @@ SiftiN shifting
 SiftiNg shifting
 Siftid shifted
 Sifts shifts
+Sigar cigar
 Sik chic
 Sild shield
 Sildj shields
@@ -6629,10 +6638,18 @@ Srtr shorter
 Srts shorts
 Ss shows
 St shot
+StAmp stamp
+StAnd stand
 StAndard standard
+StAtas status
+Stadi study
+Stail style
 SteSn station
+Stediam stadium
+Stej stage
 Stgan shotgun
 Stil steel
+Stimar steamer
 Sts shots
 Student student
 Students students
@@ -7101,6 +7118,7 @@ aikn icon
 aiknik iconic
 aiknj icons
 aikns icons
+aikonik iconic
 ail I'll
 ailAnd island
 ailAnds islands
@@ -7474,6 +7492,7 @@ alejes alleges
 alejiN alleging
 alfa alpha
 alfabet alphabet
+algrixm algorithm
 alijns allegiance
 aliviet alleviate
 alkhl alcohol
@@ -8164,7 +8183,6 @@ apeArentli apparently
 apearent apparent
 apearentli apparently
 apearntli apparently
-apel apple
 apelet appellate
 apendiks appendix
 aperent apparent
@@ -8598,6 +8616,7 @@ armrd armored
 arms arms
 arn earn
 arnd earned
+arneSt earnest
 arnest earnest
 arniN earning
 arniNg earning
@@ -8612,7 +8631,6 @@ aroj arose
 aros arose
 arpleis replace
 arples replace
-ars arse
 arsen arson
 arsenal arsenal
 arsenel arsenal
@@ -8635,6 +8653,7 @@ arteklj articles
 artekls articles
 artest artist
 artests artists
+artiSt artist
 artifAkt artifact
 artifAkts artifacts
 artifiSal artificial
@@ -8939,6 +8958,7 @@ autpeSint outpatient
 autpeSnt outpatient
 autpeiSent outpatient
 autpeiSnt outpatient
+autpoSt outpost
 autpost outpost
 autput output
 autputs outputs
@@ -9234,6 +9254,7 @@ bAntar banter
 bAptaijd baptized
 bAptaijm baptism
 bAptest baptist
+bAptiSt baptist
 bAptijem baptism
 bAptijim baptism
 bAptijm baptism
@@ -9513,6 +9534,7 @@ balki bulky
 balun balloon
 balunj balloons
 baluns balloons
+bambu bamboo
 bamp bump
 bampar bumper
 bampiN bumping
@@ -9988,6 +10010,7 @@ beliviNg believing
 belivj believes
 belivs believes
 belj bells
+belkni balcony
 belo below
 beloN belong
 beloNd belonged
@@ -10117,6 +10140,7 @@ besbol baseball
 besej bases
 besek basic
 besekli basically
+besel basal
 beselar bestseller
 besen basin
 beses bases
@@ -10302,6 +10326,7 @@ bijar bizarre
 biji busy
 bijiest busiest
 bijist busiest
+bijnAs business
 bijnas business
 bijnases businesses
 bijnasmAn businessman
@@ -10654,6 +10679,8 @@ blainds blinds
 blais bliss
 blak black
 blakberi blackberry
+blakmeil blackmail
+blakmel blackmail
 bland blonde
 blant blunt
 blaos blouse
@@ -10886,6 +10913,7 @@ bolstar bolster
 bolt bolt
 bolts bolts
 bom bomb
+bomAn bowman
 boman bowman
 bomb bomb
 bomn bowman
@@ -10906,6 +10934,7 @@ bonus bonus
 bonuses bonuses
 bonusis bonuses
 bor bore
+borbn bourbon
 bord board
 bordar border
 bordariN bordering
@@ -11394,6 +11423,8 @@ buSej bushes
 buSes bushes
 buSis bushes
 buSs bushes
+buSt boost
+buStar booster
 buar bureau
 buarSu bourgeois
 buarakrAtik bureaucratic
@@ -11402,6 +11433,7 @@ buarkrasi bureaucracy
 buaro bureau
 buc butch
 bucar butcher
+bufe buffet
 bugi boogie
 buj booze
 buk book
@@ -11666,6 +11698,7 @@ campins champions
 canel channel
 canels channels
 cans chance
+canselr chancellor
 canses chances
 cansis chances
 cao chow
@@ -12280,6 +12313,7 @@ daiksaid dioxide
 dail dial
 dailekt dialect
 dailg dialogue
+dailog dialogue
 dailutd diluted
 dailuted diluted
 dailutid diluted
@@ -13778,6 +13812,7 @@ diSs dishes
 diStribiuSn distribution
 diStrikt district
 diSuaSar dishwasher
+diaiti deity
 diar dear
 diarAkSin direction
 diarAkli directly
@@ -16619,6 +16654,7 @@ edalts adults
 edapt adapt
 edaptar adapter
 edapteSn adaptation
+edbi adobe
 edeSn edition
 eded added
 edendam addendum
@@ -17946,6 +17982,7 @@ ekspojiSn exposition
 ekspojij exposes
 ekspojis exposes
 ekspojr exposure
+eksponenSial exponential
 eksponenSl exponential
 eksponenSli exponentially
 eksport export
@@ -18375,6 +18412,7 @@ elfant elephant
 elfants elephants
 elgans elegance
 elgant elegant
+elgrixm algorithm
 elian alien
 elians aliens
 elias alias
@@ -18870,6 +18908,7 @@ enalg analog
 enalist analyst
 enalitikAl analytical
 enalitiks analytics
+enamel enamel
 enami enemy
 enamis enemies
 enaons announce
@@ -18964,6 +19003,7 @@ endevarj endeavors
 endevars endeavors
 endevr endeavor
 endevrs endeavors
+endi indie
 endiN ending
 endiNg ending
 endiNgs endings
@@ -19127,6 +19167,7 @@ enihuer anywhere
 enimAl animal
 enimal animal
 enimals animals
+enime anime
 enimeSn animation
 enimeted animated
 enimi enemy
@@ -19486,6 +19527,7 @@ entertenment entertainment
 enteti entity
 enti anti
 entibdi antibody
+entik antique
 entiriar interior
 entirir interior
 entiti entity
@@ -19619,6 +19661,7 @@ epArel apparel
 epaik epic
 epaisod episode
 epaisods episodes
+eparcar aperture
 epart apart
 epartaid apartheid
 epartait apartheid
@@ -19930,6 +19973,7 @@ esenSel essential
 esenSeli essentially
 esenSial essential
 esenSiali essentially
+esenSials essentials
 esenSl essential
 esenSli essentially
 esenSlj essentials
@@ -20942,6 +20986,7 @@ faontin fountain
 faontins fountains
 far for
 farAvar forever
+farSt first
 farbid forbid
 fard fired
 farensik forensic
@@ -21022,7 +21067,6 @@ farrbidn forbidden
 fars farce
 farst first
 farstli firstly
-fart fart
 fartail fertile
 fartil fertile
 fartilaijar fertilizer
@@ -21503,6 +21547,7 @@ fevurit favourite
 fexar feather
 fexarj feathers
 fexars feathers
+fexr feather
 fexrs feathers
 fg fog
 fi fee
@@ -22490,6 +22535,7 @@ fraitniN frightening
 fram from
 framj forums
 frams forums
+francaij franchise
 frant front
 frantAnd frontend
 frantal frontal
@@ -22556,6 +22602,7 @@ freSman freshman
 freSmen freshmen
 freSmin freshmen
 freSmn freshman
+freSt forest
 freSutar freshwater
 fred freed
 fredm freedom
@@ -23334,6 +23381,7 @@ geitue gateway
 geituei gateway
 geiv gave
 gej gauge
+gejet gazette
 gel gale
 gela gala
 gelari gallery
@@ -23394,6 +23442,7 @@ geven given
 geviN giving
 gevin given
 gevs gives
+gexar gather
 ggels goggles
 ggils goggles
 gglj goggles
@@ -23439,6 +23488,7 @@ girs gears
 git get
 gitaiN getting
 gitar guitar
+gitariSt guitarist
 gitarist guitarist
 gitarj guitars
 gitars guitars
@@ -23488,10 +23538,12 @@ glAsj glasses
 glAss glasses
 glad glad
 glaid glide
+glamar glamour
 gland gland
 glans glance
 glas glass
 glases glasses
+glasi glossy
 glasis glasses
 glav glove
 glavj gloves
@@ -23849,6 +23901,7 @@ gramr grammar
 grams grams
 granait granite
 grand grand
+grani granny
 grant grant
 granted granted
 grantid granted
@@ -24355,6 +24408,7 @@ hAsel hassle
 hAsil hassle
 hAsl hassle
 hAsnt hasn't
+hAstAg hashtag
 hAt hat
 hAts hats
 hAv have
@@ -24530,6 +24584,7 @@ halusineSnj hallucinations
 halusineSns hallucinations
 halusineiSns hallucinations
 hambal humble
+hambargar hamburger
 hambel humble
 hambil humble
 hambl humble
@@ -24916,6 +24971,7 @@ hejitnt hesitant
 hejl hazel
 hejnt hasn't
 hek heck
+hekar hacker
 heks hex
 hektar hector
 hektarj hectares
@@ -24962,6 +25018,7 @@ helps helps
 helpt helped
 hels hills
 hem him
+hemar hammer
 hemisfer hemisphere
 hemisfiar hemisphere
 hemisfir hemisphere
@@ -25081,6 +25138,7 @@ hexr heather
 hg hog
 hi he
 hiQ heath
+hiStri history
 hiar here
 hiaraiN hearing
 hiarbai hereby
@@ -25361,7 +25419,6 @@ hoexar whether
 hogan hogan
 hoic which
 hoil wheel
-hoj hose
 hoki hockey
 hoks hoax
 hol whole
@@ -25500,7 +25557,6 @@ horsis horses
 horsj horses
 horspauar horsepower
 horss horses
-hos hose
 hospital hospital
 host host
 hosted hosted
@@ -26076,6 +26132,7 @@ iNliS English
 iNlis English
 iQar ether
 iQs ethos
+iStarn eastern
 iSu issue
 iSuans issuance
 iSud issued
@@ -26522,6 +26579,7 @@ ikoal equal
 ikoali equally
 ikoipment equipment
 ikoivalent equivalent
+ikolji ecology
 ikoljikAl ecological
 ikoljikal ecological
 ikonmi economy
@@ -27365,6 +27423,7 @@ imarjn immersion
 imarjns emergence
 imarjnsi emergency
 imarjnsis emergencies
+imarsn immersion
 imarst immersed
 imatiuar immature
 imatiur immature
@@ -27555,6 +27614,7 @@ imperativ imperative
 imperd impaired
 imperial imperial
 imperialijm imperialism
+imperiel imperial
 imperil imperial
 imperment impairment
 impermint impairment
@@ -27861,6 +27921,7 @@ inSiurar insurer
 inSiurars insurers
 inSiurd insured
 inSiuriN ensuring
+inStitiuSn institution
 inStitiut institute
 inSuar ensure
 inSuarans insurance
@@ -28568,6 +28629,7 @@ iniSietiN initiating
 iniSietiNg initiating
 iniSietid initiated
 iniSietiv initiative
+iniSietivs initiatives
 iniSitiv initiative
 iniSitivs initiatives
 iniSl initial
@@ -29007,6 +29069,7 @@ inslin insulin
 insmnia insomnia
 insns innocence
 insnt innocent
+insomnia insomnia
 inspAkSn inspection
 inspAktar inspector
 inspaard inspired
@@ -29879,6 +29942,8 @@ inveSian innovation
 inveSn innovation
 inveSnj innovations
 inveSns innovations
+inveStigeSn investigation
+inveStment investment
 inveariabli invariably
 inved invade
 invedarj invaders
@@ -30470,6 +30535,7 @@ iunvarsiti university
 iunvarsitis universities
 iur your
 iurapian european
+iureka eureka
 iuren urine
 iurepian european
 iurika eureka
@@ -30607,6 +30673,7 @@ ivaluSn evolution
 ivaluSneri evolutionary
 ivalueSn evaluation
 ivanjelikAl evangelical
+ivanjelikal evangelical
 iveSn evasion
 ived evade
 iveiSn evasion
@@ -30787,6 +30854,7 @@ jaNkSan junction
 jaNkSen junction
 jaNkSian junction
 jaNkSn junction
+jaStis justice
 jaant giant
 jaants giants
 jaent giant
@@ -30986,6 +31054,7 @@ jenareits generates
 jenarel general
 jenarelaijd generalized
 jenareli generally
+jenarels generals
 jenares generous
 jenaresn generation
 jenaret generate
@@ -31069,6 +31138,7 @@ jenlman gentleman
 jenlmen gentlemen
 jenlmin gentlemen
 jenlmn gentleman
+jenom genome
 jenosaid genocide
 jenrAl general
 jenrAli generally
@@ -31202,6 +31272,7 @@ jiogrAfikli geographically
 jiografi geography
 jiografik geographic
 jiografikal geographical
+jiolji geology
 jioljikAl geological
 jioljikal geological
 jiometri geometry
@@ -31257,6 +31328,7 @@ joS josh
 job job
 jobs jobs
 jodiAk zodiac
+jodiak zodiac
 joi joy
 joifal joyful
 join join
@@ -31335,6 +31407,7 @@ jubili jubilee
 judiSal judicial
 judiSel judicial
 judiSiAri judiciary
+judiSiari judiciary
 judiSieAri judiciary
 judiSieari judiciary
 judiSieri judiciary
@@ -31761,6 +31834,7 @@ kAnt can't
 kAntin canteen
 kAntn canton
 kAnton canton
+kAnu canoe
 kAnun canon
 kAnvas canvas
 kAnves canvas
@@ -31876,6 +31950,7 @@ kArts carrots
 kArul carol
 kArvAn caravan
 kAsal castle
+kAse cache
 kAsel castle
 kAsels castles
 kAset cassette
@@ -31991,6 +32066,7 @@ kNgresmAn congressman
 kNgresman congressman
 kNgresmen congressman
 kNgresmn congressman
+kNgresnal congressional
 kNgrgeSn congregation
 kNgrgeSns congregations
 kNgrgeiSn congregation
@@ -32071,6 +32147,8 @@ kaQidral cathedral
 kaQidrl cathedral
 kaQlik catholic
 kaS cash
+kaStmar customer
+kaStms customs
 kab cub
 kabArd cupboard
 kabard cupboard
@@ -32142,6 +32220,7 @@ kalAbretiv collaborative
 kalAps collapse
 kalApst collapsed
 kalar colour
+kalara cholera
 kalard colored
 kalarfal colorful
 kalarfl colorful
@@ -32644,6 +32723,7 @@ kapeld coupled
 kapelj couples
 kapels couples
 kapesiti capacity
+kapiN copying
 kapil couple
 kapild coupled
 kapilj couples
@@ -32776,6 +32856,7 @@ karirs careers
 karj cars
 karl curl
 karld curled
+karles careless
 karli curly
 karliN curling
 karliNg curling
@@ -33264,6 +33345,7 @@ kemiSnar commissioner
 kemiSnars commissioners
 kemiSnd commissioned
 kemiSns commissions
+kemiStri chemistry
 kemikAl chemical
 kemikAls chemicals
 kemikal chemical
@@ -33273,6 +33355,7 @@ kemikel chemical
 kemikels chemicals
 kemikl chemical
 kemikls chemicals
+kemio cameo
 kemist chemist
 kemistri chemistry
 kemit commit
@@ -34058,6 +34141,7 @@ klasi classy
 klasifikeSn classification
 klasik classic
 klasikAl classical
+klasikal classical
 klasiks classics
 klasis classes
 klasmet classmate
@@ -34319,6 +34403,7 @@ klons clones
 kloraid chloride
 klorin chlorine
 klos close
+klosal colossal
 klosar closer
 klosast closest
 klosd closed
@@ -34962,6 +35047,7 @@ kmplAks complex
 kmplAksiti complexity
 kmplaans compliance
 kmplaant compliant
+kmplaens compliance
 kmplaent compliant
 kmplai comply
 kmplaians compliance
@@ -35118,6 +35204,7 @@ kmprehensiv comprehensive
 kmpremaijd compromised
 kmpremais compromise
 kmpresar compressor
+kmpresn compression
 kmpresr compressor
 kmprest compressed
 kmprihAnsiv comprehensive
@@ -36000,6 +36087,7 @@ knteinr container
 knteinrs containers
 knteins contains
 kntejs contagious
+knteks contacts
 kntekst context
 knteksts contexts
 kntekt contact
@@ -36311,6 +36399,7 @@ knvarseiSnj conversations
 knvarseiSns conversations
 knvarsesn conversation
 knvarsli conversely
+knvarsn conversion
 knvart convert
 knvartar converter
 knvarted converted
@@ -36542,6 +36631,7 @@ kolarfal colorful
 kolars colours
 kold cold
 koldar colder
+kolej college
 kolekSn collection
 kolekSnj collections
 kolekSns collections
@@ -36570,6 +36660,7 @@ kolijn collision
 kolijns collisions
 kolj calls
 koln colon
+kolni colony
 kolon colon
 kolonial colonial
 kolonialijm colonialism
@@ -36708,6 +36799,7 @@ kompalsari compulsory
 kompalsiv compulsive
 kompalsri compulsory
 kompani company
+kompanij companies
 kompanis companies
 kompartment compartment
 kompaund compound
@@ -37252,6 +37344,7 @@ koordint coordinate
 koordints coordinates
 koot quote
 kop cope
+kopar copper
 kopareSan cooperation
 kopareSen cooperation
 kopareSian cooperation
@@ -37326,6 +37419,7 @@ korekSn correction
 korekt correct
 korekted corrected
 korektli correctly
+korel coral
 koreleSn correlation
 koreleiSn correlation
 koreleited correlated
@@ -37374,6 +37468,7 @@ korneiSn coronation
 korneri coronary
 kornr corner
 kornrs corners
+korona corona
 koronar coroner
 koroneSn coronation
 koroneri coronary
@@ -37774,6 +37869,7 @@ kreviNg craving
 kri cry
 kriStal crystal
 kriar career
+kriarj careers
 kriars careers
 krib crib
 kricar creature
@@ -37965,6 +38061,7 @@ krliNg crawling
 krm chrome
 krn corn
 krnar corner
+krnari coronary
 krnarj corners
 krnars corners
 krnarston cornerstone
@@ -37972,6 +38069,7 @@ krneAri coronary
 krneSn coronation
 krneari coronary
 krneiSn coronation
+krnel kernel
 krneri coronary
 krnik chronic
 krnikel chronicle
@@ -38546,6 +38644,7 @@ kunflikt conflict
 kunflikts conflicts
 kunfrant confront
 kunfranted confronted
+kunfuj confuse
 kunfujd confused
 kungrAcaleSns congratulations
 kunjaNSn conjunction
@@ -38711,6 +38810,7 @@ kureted curated
 kuretid curated
 kuretr curator
 kuri quarry
+kuriar courier
 kurias curious
 kuries curious
 kuril quarrel
@@ -39068,6 +39168,7 @@ laiftaim lifetime
 laij lies
 laijard lizard
 laik like
+laikar liquor
 laikiN liking
 laikiNg liking
 laikli likely
@@ -39543,6 +39644,7 @@ leseniN listening
 lesens lessons
 lesi lazy
 lesn lesson
+lesnar listener
 lesniN listening
 lesnj lessons
 lesns lessons
@@ -39566,6 +39668,7 @@ letars letters
 letas lettuce
 letast latest
 leteN letting
+leteSt latest
 leteks latex
 letensi latency
 leters letters
@@ -39648,6 +39751,7 @@ liQl lethal
 liS leash
 liSar leisure
 liSns lesions
+liSt least
 liaraiks lyrics
 liareks lyrics
 liarik lyric
@@ -39812,6 +39916,7 @@ limt limit
 limted limited
 limts limits
 lin lean
+linar liner
 linc lynch
 lind leaned
 linear linear
@@ -40069,6 +40174,7 @@ lokalaijd localized
 lokali locally
 lokalj locals
 lokals locals
+lokar locker
 lokeSan location
 lokeSans locations
 lokeSen location
@@ -40619,6 +40725,7 @@ mAntil mantle
 mAntl mantle
 mAntr mentor
 mAntra mantra
+mAnu menu
 mAnuAl manual
 mAnual manual
 mAnuali manually
@@ -41062,6 +41169,7 @@ marSal marshal
 marSan martian
 marSel martial
 marSial martial
+marSian martian
 marSl martial
 marSn martian
 maraS mirage
@@ -41185,6 +41293,7 @@ markts markets
 marmed mermaid
 marmeid mermaid
 mars mars
+marsal marshal
 marsi mercy
 mart mart
 martain martin
@@ -41227,6 +41336,7 @@ maskular muscular
 masl muscle
 maslj muscles
 masls muscles
+masrum mushroom
 mast must
 mastAN mustang
 mastANg mustang
@@ -41698,6 +41808,7 @@ mekanijmj mechanisms
 mekanijms mechanisms
 mekanik mechanic
 mekanikAl mechanical
+mekanikal mechanical
 mekaniks mechanics
 mekanism mechanism
 mekanisms mechanisms
@@ -41794,6 +41905,7 @@ membrj members
 membrs members
 memj memes
 memo memo
+memor memoir
 memorabl memorable
 memorendam memorandum
 memori memory
@@ -41817,6 +41929,8 @@ memrij memories
 memril memorial
 memris memories
 mems memes
+memuar memoir
+memuars memoirs
 memur memoir
 memurj memoirs
 memurs memoirs
@@ -41852,6 +41966,7 @@ menej manage
 menejar manager
 menejars managers
 menejd managed
+menejes manages
 menejment management
 menes menace
 meni many
@@ -42082,6 +42197,7 @@ miQikal mythical
 miQikl mythical
 miQlji mythology
 miQloji mythology
+miQolji mythology
 miQs myths
 miSan mission
 miSaneri missionary
@@ -42090,6 +42206,7 @@ miSen mission
 miSeneari missionary
 miSeneri missionary
 miSens missions
+miSiN missing
 miSian mission
 miSianeari missionary
 miSianeri missionary
@@ -42097,6 +42214,7 @@ miSians missions
 miSn mission
 miSnAri missionary
 miSnari missionary
+miSnaris missionaries
 miSneAri missionary
 miSneAris missionaries
 miSneari missionary
@@ -42107,6 +42225,7 @@ miSnerij missionaries
 miSneris missionaries
 miSnj missions
 miSns missions
+miStar mister
 miao meow
 miarakel miracle
 miarakil miracle
@@ -42301,6 +42420,7 @@ mineN meaning
 minemaij minimize
 minemal minimal
 minemam minimum
+mineral mineral
 minestar minister
 minestarj ministers
 minestars ministers
@@ -42322,6 +42442,8 @@ miniNles meaningless
 miniNlis meaningless
 miniNls meaningless
 miniNs meanings
+miniStar minister
+miniStri ministry
 miniacuar miniature
 miniacur miniature
 minicuar miniature
@@ -42514,7 +42636,6 @@ mitarj meters
 mitars meters
 miteN meeting
 miteNs meetings
-miti mighty
 mitiN meeting
 mitiNg meeting
 mitiNgj meetings
@@ -42736,6 +42857,7 @@ mniumints monuments
 mniumnt monument
 mniumnts monuments
 mniuvar maneuver
+mnopli monopoly
 mnpali monopoly
 mnpeli monopoly
 mnpli monopoly
@@ -43183,6 +43305,7 @@ nASnal national
 nASnalaijm nationalism
 nASnalest nationalist
 nASnali nationally
+nASnaliSt nationalist
 nASnalijem nationalism
 nASnalijim nationalism
 nASnalijm nationalism
@@ -43349,6 +43472,7 @@ nambr number
 nambrd numbered
 nambrj numbers
 nambrs numbers
+namini nominee
 namona pneumonia
 namonia pneumonia
 nan none
@@ -43663,6 +43787,7 @@ nesaseri necessary
 nesaserili necessarily
 nesesAri necessary
 nesesArili necessarily
+nesesari necessary
 neseseAri necessary
 neseseArili necessarily
 nesesearaili necessarily
@@ -43897,6 +44022,7 @@ niumrs numerous
 niur newer
 niural neural
 niurns neurons
+niuroljikal neurological
 nius news
 niusans nuisance
 niusns nuisance
@@ -44333,6 +44459,7 @@ oSan ocean
 oSanj oceans
 oSans oceans
 oSen ocean
+oSens oceans
 oSiAnik oceanic
 oSn ocean
 oSns oceans
@@ -46711,6 +46838,7 @@ penfuli painfully
 peni penny
 penign pentagon
 penij pennies
+penik panic
 peninsala peninsula
 peninsla peninsula
 peninsula peninsula
@@ -46961,7 +47089,6 @@ peviNg paving
 pevment pavement
 pevmint pavement
 pevmnt pavement
-pi pee
 piAn piano
 piAna piano
 piAnist pianist
@@ -46970,7 +47097,9 @@ piN ping
 piNg ping
 piNk pink
 piNki pinky
+piStn piston
 pianist pianist
+piano piano
 piar peer
 piaramid pyramid
 piaramidj pyramids
@@ -47102,6 +47231,7 @@ pipal people
 pipar piper
 pipel people
 pipels peoples
+pipiN piping
 pipil people
 pipils peoples
 pipl people
@@ -47363,6 +47493,7 @@ plambiN plumbing
 plamiN plumbing
 plamiNg plumbing
 plan plan
+planar planner
 pland planned
 planet planet
 planiN planning
@@ -47510,6 +47641,7 @@ plerj players
 plers players
 ples place
 plesant pleasant
+plesar pleasure
 plesas places
 plesej places
 pleses places
@@ -47539,6 +47671,7 @@ plets plates
 pli plea
 pliN polling
 pliS polish
+pliSiN policing
 pliSt polished
 plid plead
 plided pleaded
@@ -47631,6 +47764,10 @@ pni pony
 pninsala peninsula
 poSn potion
 poSt post
+poStal postal
+poStar poster
+poStiN posting
+poStkard postcard
 poam poem
 poams poems
 poat poet
@@ -47833,6 +47970,7 @@ potAsiam potassium
 potar potter
 poteito potato
 poteitos potatoes
+potenSial potential
 potenSl potential
 potenSli potentially
 potent potent
@@ -47983,6 +48121,7 @@ prAktesiN practicing
 prAktesis practices
 prAktess practices
 prAktest practiced
+prAktiS practice
 prAktiSanars practitioners
 prAktiSenars practitioners
 prAktiSianars practitioners
@@ -49026,7 +49165,6 @@ prijun prison
 prijunar prisoner
 prijunars prisoners
 prijuns prisons
-prik prick
 prikSn precaution
 prikSnj precautions
 prikSns precautions
@@ -49035,6 +49173,7 @@ prikarsr precursor
 prilimeneari preliminary
 prilimeneri preliminary
 priliminAri preliminary
+priliminari preliminary
 prilimineAri preliminary
 prilimineari preliminary
 prilimineri preliminary
@@ -49620,6 +49759,7 @@ prosejars procedures
 proses process
 proseses processes
 prosesiN processing
+prosesr processor
 prosid proceed
 prosidar procedure
 prosidaral procedural
@@ -50392,6 +50532,7 @@ r.il royal
 r.ilti royalty
 r.yAl royal
 r.yAls royals
+r.yAlti royalty
 r.yal royal
 r.yalj royals
 r.yals royals
@@ -50826,6 +50967,7 @@ rambl rumble
 rams rams
 ran run
 ran.ue runaway
+ranAue runaway
 ranaiN running
 ranar runner
 ranarj runners
@@ -50968,6 +51110,7 @@ reSioj ratios
 reSios ratios
 reSl racial
 reSli racially
+reSnal rational
 realaij realize
 realaijd realized
 realaijiN realizing
@@ -51065,6 +51208,7 @@ rediusj reduces
 rediuss reduces
 rediust reduced
 redj reds
+redn ridden
 redrs raiders
 reds reds
 redskinj redskins
@@ -51623,7 +51767,11 @@ rejestard registered
 rejevur reservoir
 rejiN raising
 rejiNg raising
+rejiStar register
+rejiStard registered
+rejiStrar registrar
 rejiStreSn registration
+rejiStri registry
 rejidAnSl residential
 rejidans residence
 rejidant resident
@@ -51822,6 +51970,7 @@ rekigniSian recognition
 rekigniSn recognition
 rekignisn recognition
 rekij wreckage
+rekit racket
 rekj wreckage
 rekl recall
 reklas reckless
@@ -53340,6 +53489,7 @@ rigars rigorous
 rigd rigged
 rigein regain
 rigeind regained
+rigel regal
 rigen regain
 rigend regained
 rigiN rigging
@@ -53686,6 +53836,7 @@ rikuairs requires
 rikuar require
 rikuard required
 rikuars requires
+rikueSt request
 rikues requests
 rikuest request
 rikuested requested
@@ -53816,6 +53967,7 @@ riletiNg relating
 riletid related
 rilets relates
 rili really
+riliN relying
 riliS release
 rilif relief
 rilij release
@@ -54105,6 +54257,8 @@ riplesmints replacements
 riplesmnt replacement
 riplesmnts replacements
 riplest replaced
+ripli reply
+riplis replies
 ripojitri repository
 riport report
 riportar reporter
@@ -54702,6 +54856,7 @@ rniNs earnings
 ro row
 roN wrong
 rob robe
+robar robber
 robast robust
 robat robot
 robats robots
@@ -55239,6 +55394,7 @@ saNglAses sunglasses
 saNglAsij sunglasses
 saNglAsis sunglasses
 saNk sunk
+saans science
 saar sire
 sab sub
 sabarb suburb
@@ -55521,6 +55677,7 @@ saikaitri psychiatry
 saikal cycle
 saikaljikal psychological
 saikdelik psychedelic
+saike psyche
 saikedelik psychedelic
 saikel cycle
 saikeliN cycling
@@ -55651,6 +55808,7 @@ sais says
 saisd sized
 saises sizes
 saisis sizes
+saismik seismic
 saistar sister
 saistars sisters
 saistem system
@@ -55764,6 +55922,7 @@ salm psalm
 salmj psalms
 salms psalms
 saln salon
+salon salon
 salsa salsa
 saltan sultan
 saltn sultan
@@ -56229,6 +56388,7 @@ sartnli certainly
 sarup syrup
 sarv serve
 sarvaiN serving
+sarvaikal cervical
 sarvais service
 sarvaises services
 sarvaisis services
@@ -56268,6 +56428,7 @@ sarveid surveyed
 sarveij surveys
 sarveilAns surveillance
 sarveilans surveillance
+sarveilens surveillance
 sarveilns surveillance
 sarveir surveyor
 sarveis surveys
@@ -56471,6 +56632,7 @@ secueSn situation
 secueSns situations
 sed said
 sedAn sedan
+sedan sedan
 sedar cedar
 sedi shady
 sediment sediment
@@ -56490,6 +56652,7 @@ sefli safely
 sefr safer
 sefst safest
 sefti safety
+segar cigar
 segmant segment
 segmants segments
 segment segment
@@ -56800,6 +56963,7 @@ selektid selected
 selektiv selective
 selektivli selectively
 selekts selects
+seleri celery
 selescl celestial
 self self
 selfi selfie
@@ -56878,6 +57042,7 @@ semikondaktar semiconductor
 semikondaktr semiconductor
 semilar similar
 seminar seminar
+seminari seminary
 seminarj seminars
 seminars seminars
 semineAri seminary
@@ -57390,6 +57555,8 @@ siNrs singers
 siNs sings
 siSar seizure
 siSars seizures
+siStar sister
+siStem system
 siaram serum
 siarap syrup
 siarial serial
@@ -57407,6 +57574,7 @@ siariusli seriously
 siarj sears
 siaro zero
 siars sears
+sibar cyber
 sibliN sibling
 sibliNg sibling
 sibliNgs siblings
@@ -57654,6 +57822,7 @@ silbas syllabus
 silbl syllable
 sild sealed
 silebas syllabus
+silebl syllable
 silebriti celebrity
 silebritis celebrities
 silekSn selection
@@ -57850,6 +58019,7 @@ sinamn cinnamon
 sinamon cinnamon
 sinar senior
 sinari scenery
+sinario scenario
 sinarj seniors
 sinars seniors
 sind synod
@@ -57928,6 +58098,7 @@ sipiNg sipping
 sips ships
 siram serum
 sirap syrup
+siren siren
 sirial serial
 sirias serious
 siriasli seriously
@@ -58148,6 +58319,7 @@ skain skin
 skaip Skype
 skais skies
 skal skull
+skalar scholar
 skalj skulls
 skalp scalp
 skalpcar sculpture
@@ -58449,6 +58621,7 @@ skuij squeeze
 skuijd squeezed
 skuijiN squeezing
 skuijiNg squeezing
+skuirel squirrel
 skuis squeeze
 skul school
 skuliN schooling
@@ -58888,6 +59061,7 @@ somuer somewhere
 son son
 sonar sonar
 soni sonny
+sonik sonic
 sonj sons
 sons sons
 sop soap
@@ -59037,6 +59211,7 @@ sparkliN sparkling
 sparkliNg sparkling
 sparks sparks
 sparkt sparked
+sparo sparrow
 spars spurs
 spartan spartan
 spartn spartan
@@ -59064,6 +59239,7 @@ speSalaisd specialized
 speSalest specialist
 speSalests specialists
 speSali specially
+speSaliSt specialist
 speSalijeSn specialization
 speSalijeiSn specialization
 speSalist specialist
@@ -59079,6 +59255,7 @@ speSeli specially
 speSelist specialist
 speSelists specialists
 speSelti specialty
+speSial spatial
 speSis species
 speSl special
 speSlaijd specialized
@@ -59314,6 +59491,7 @@ spiricuAl spiritual
 spiricuAliti spirituality
 spiricual spiritual
 spiricuali spiritually
+spiricualiti spirituality
 spiricuel spiritual
 spiricul spiritual
 spiriculi spiritually
@@ -60459,7 +60637,6 @@ strinjent stringent
 strinjint stringent
 strinjnt stringent
 strip strip
-stripar stripper
 stripiN stripping
 stripiNg stripping
 strips strips
@@ -60704,6 +60881,7 @@ suorm swarm
 suorn sworn
 sup soup
 supar super
+suparStar superstar
 suparb superb
 suparentendent superintendent
 suparfiSal superficial
@@ -61283,7 +61461,6 @@ taks tax
 takses taxes
 taksis taxes
 takt tucked
-tal tall
 talar taller
 talent talent
 tali tally
@@ -61326,6 +61503,7 @@ taonj towns
 taons towns
 tarSAri tertiary
 tarSari tertiary
+tarSiari tertiary
 tarSieAri tertiary
 tarSieari tertiary
 tarSieri tertiary
@@ -62112,6 +62290,7 @@ tilt tilt
 tilted tilted
 tiltid tilted
 tim team
+timar timer
 timbar timber
 timbr timber
 timd teamed
@@ -62139,6 +62318,7 @@ tinejarj teenagers
 tinejars teenagers
 tinejr teenager
 tinejrs teenagers
+tini tiny
 tinj teens
 tins teens
 tip tip
@@ -62294,6 +62474,7 @@ tnj tons
 tns tons
 to to
 toN tongue
+toSt toast
 toais twice
 tobAko tobacco
 tobako tobacco
@@ -62703,6 +62884,7 @@ traNks trunks
 traNs trunks
 traS trash
 traSt trust
+traSti trustee
 traal trial
 traalj trials
 traals trials
@@ -63220,6 +63402,7 @@ tuAntieQ twentieth
 tuQ tooth
 tuQbraS toothbrush
 tuQbruS toothbrush
+tuQpeSt toothpaste
 tuQpeist toothpaste
 tuQpest toothpaste
 tuailait twilight
@@ -63275,6 +63458,7 @@ tuentis twenties
 tuetar twitter
 tugexar together
 tuiSn tuition
+tuiSt twist
 tuic twitch
 tuilait twilight
 tuin twin
@@ -63333,6 +63517,7 @@ turest tourist
 turests tourists
 turiN touring
 turiNg touring
+turiSt tourist
 turijem tourism
 turijim tourism
 turijm tourism
@@ -63460,6 +63645,7 @@ uact watched
 uafel waffle
 uafil waffle
 uafl waffle
+uagn wagon
 uai why
 uaiN wing
 uaiNs wings
@@ -63550,6 +63736,8 @@ uajent wasn't
 uajint wasn't
 uajnt wasn't
 uak walk
+uakars walkers
+uaki wacky
 uakiN walking
 ual wall
 uald walled
@@ -63618,7 +63806,9 @@ uardj words
 uardrob wardrobe
 uards words
 uarent weren't
+uarf wharf
 uarfear warfare
+uarhaus warehouse
 uari worry
 uariN worrying
 uariNg worrying
@@ -63658,6 +63848,7 @@ uarkr worker
 uarkrj workers
 uarkrs workers
 uarks works
+uarksp workshop
 uarkt worked
 uarld world
 uarldj worlds
@@ -63676,6 +63867,8 @@ uars worse
 uarst worst
 uarxi worthy
 uas was
+uasiN washing
+uasis washes
 uasnt wasn't
 uasp wasp
 uasps wasps
@@ -63755,6 +63948,7 @@ ueQaut without
 ueQin within
 ueS wish
 ueSis wishes
+ueStarn western
 uear where
 uearAj whereas
 uearAs whereas
@@ -63902,6 +64096,7 @@ uenAvar whenever
 uenar winner
 uenars winners
 uend wind
+uendi windy
 uendo window
 uendos windows
 uenevar whenever
@@ -64083,6 +64278,7 @@ uids weeds
 uig wig
 uijArd wizard
 uijArds wizards
+uijar wiser
 uijard wizard
 uijardj wizards
 uijards wizards
@@ -64869,6 +65065,7 @@ vAniu venue
 vAnj vans
 vAns vans
 vAnt vent
+vAnu venue
 vAnus venues
 vAraeti variety
 vAraetis varieties
@@ -65214,6 +65411,7 @@ vartikel vertical
 vartikl vertical
 vartikli vertically
 vas vase
+vaskular vascular
 vast vast
 vau vow
 vaucar voucher
@@ -65415,6 +65613,7 @@ velvet velvet
 velvit velvet
 velvt velvet
 ven vein
+venam venom
 vencar venture
 vencarj ventures
 vencars ventures
@@ -65685,6 +65884,7 @@ viktm victim
 viktms victims
 viktor victor
 viktori victory
+viktorias victorious
 viktorios victorious
 viktoris victorious
 viktr victor
@@ -65732,6 +65932,7 @@ viniard vineyard
 viniardj vineyards
 viniards vineyards
 vinigar vinegar
+vinil vinyl
 vintej vintage
 vintij vintage
 viola viola
@@ -66055,7 +66256,7 @@ xt that
 অজ্ঞ
 অট ?
 অটাম
-অটার ?
+অটার
 অটোকারেকশন autocorrection
 অটোকারেক্ট autocorrect
 অটোবায়োগ্রাফি autobiography
@@ -66071,7 +66272,6 @@ xt that
 অডার ?
 অডিও audio
 অডিটিং editing
-অডিসি ?
 অড্রে ?
 অণুর
 অণ্ড
@@ -66079,8 +66279,6 @@ xt that
 অথর ?
 অথা
 অথার
-অথেনটিক ?
-অথেনটিসিটি ?
 অদ্রে
 অন on
 অনন
@@ -66090,11 +66288,10 @@ xt that
 অনলি only
 অনস owns
 অনসাইট insight
-অনসাম্বল ?
 অনসূয়ার
 অনা
 অনাদর
-অনার
+অনার honour
 অনারারি
 অনারারী
 অনারেবল
@@ -66125,14 +66322,14 @@ xt that
 অপ্
 অপ্র
 অপ্স ?
-অফসোর ?
+অফিশিয়াল official
+অফিসিয়াল official
 অফের
 অব
 অবঃ
 অবসকিউর
 অবসেসড obsessed
 অবার
-অবার্ন ?
 অবিচুয়ারি
 অবুজ
 অব্
@@ -66144,19 +66341,14 @@ xt that
 অম
 অমির
 অমিয়ার
-অমেগা ?
 অমেরিকান ?
 অর ?
-অরগানিক ?
-অরগ্যান ?
 অরবরই
 অরসন ?
 অরা
 অরাল oral
-অরেঞ্জ
 অর্ ?
 অর্ক
-অর্কেষ্ট্রা ?
 অর্গানাইজেশান ?
 অর্জ ?
 অর্জণ
@@ -66165,11 +66357,9 @@ xt that
 অর্মি ?
 অর্শ
 অল
-অলটার ?
 অলডাস ?
 অলস
-অলসো
-অলাইন ?
+অলসো also
 অলিভ olive
 অল্
 অশুর
@@ -66178,18 +66368,18 @@ xt that
 অসম
 অসাম
 অস্ট্রিচ ostrich
-অ্যাওয়ার ?
+অ্যাংরি angry
 অ্যাওয়ের
 অ্যাক ?
 অ্যাকটা ?
 অ্যাকটিভিশন activation
 অ্যাকডেমি academy
+অ্যাকসেপ্ট accept
 অ্যাকোস্টিক acoustic
 অ্যাক্টা ?
 অ্যাক্টিভিশন activation
 অ্যাক্রিডিটেশন accreditation
 অ্যাক্সিলারেটর accelerator
-অ্যাক্সেল ?
 অ্যাঙ্গোলার angular
 অ্যাজ as
 অ্যাঞ্জেল ?
@@ -66202,15 +66392,11 @@ xt that
 অ্যাডজাস্টমেন্ট adjustment
 অ্যাডজাস্টেড adjusted
 অ্যাডজাস্টেবল adjustable
-অ্যাডভেঞ্চারস ?
-অ্যাডভেঞ্চারাস
 অ্যাডর্ন ?
 অ্যাডোবের ?
 অ্যাড্রেনাল adrenal
 অ্যান
-অ্যানাদার ?
 অ্যানালাইটিক্সের
-অ্যানিওয়ে ?
 অ্যানিমিশন animation
 অ্যান্টিনা antenna
 অ্যান্টিবায়েটিক antibiotic
@@ -66226,6 +66412,7 @@ xt that
 অ্যাপেক্স ?
 অ্যাপোক্যালিপ্স ?
 অ্যাপ্রেইজাল appraisal
+অ্যাপ্লাই apply
 অ্যাপয়েন্টমেন্ট appointment
 অ্যাবল ?
 অ্যাবসেন্ট absent
@@ -66235,12 +66422,10 @@ xt that
 অ্যাভোক্যাডো avocado
 অ্যারিস ?
 অ্যারিয়েল ?
-অ্যারেঞ্জ
-অ্যারেঞ্জড
-অ্যারেঞ্জমেন্ট ?
+অ্যারেঞ্জ arrange
+অ্যারেঞ্জমেন্ট arrangement
 অ্যারেষ্ট ?
 অ্যাল ?
-অ্যালবামঃ ?
 অ্যালবিনো albino
 অ্যালাউন্স allowance
 অ্যালাওয়েন্স allowance
@@ -66252,7 +66437,6 @@ xt that
 অ্যাসপিরিন aspirin
 অ্যাসাইলাম asylum
 অ্যাসেসিয়েশন association
-অ্যাসোশিয়েসন ?
 অ্যাসোসিয়শন association
 অ্যাস্টর ?
 আঁই
@@ -66279,7 +66463,6 @@ xt that
 আইএল
 আইকন icon
 আইকিউ IQ
-আইকোনিক ?
 আইচ
 আইচি ?
 আইজ is
@@ -66288,22 +66471,17 @@ xt that
 আইটি IT
 আইডি ID
 আইডিআর
-আইডিয়াজ
 আইডিয়ালস ideals
-আইডিয়াস ?
 আইদা
 আইদার
 আইন
 আইনটা
-আইনার ?
 আইফোন iPhone
 আইব ?
 আইবি ?
 আইভ ?
-আইভরী ?
 আইভি ivy
-আইভী ?
-আইভোরি ?
+আইভী ivy
 আইম I'm
 আইরন iron
 আইরিশ
@@ -66329,8 +66507,6 @@ xt that
 আঈন
 আউচ ?
 আউটগোয়িং outgoing
-আউটপোষ্ট
-আউটল ?
 আউটা
 আউন ?
 আউন্স ounce
@@ -66343,8 +66519,7 @@ xt that
 আওর
 আওল
 আওয়া
-আওয়ার
-আওয়ারস ?
+আওয়ার our
 আওয়ার্ড ?
 আওয়ে
 আকনের
@@ -66367,7 +66542,6 @@ xt that
 আগো ?
 আঙ্কল uncle
 আঙ্কোর ?
-আঙ্গার ?
 আঙ্গেল ?
 আজ
 আজমা
@@ -66397,21 +66571,18 @@ xt that
 আনএক্সপেক্টেড unexpected
 আনওয়ার
 আনকমন
+আনকমফর্টেবল uncomfortable
 আনডকুমেন্টেড undocumented
 আনডু
 আনন
-আননোন ?
 আনফরচুনেটলি unfortunately
-আনফিট ?
 আনফিনিশড unfinished
 আনলক unlock
 আনস ?
-আনসার
-আনসিন
 আনান
 আনার
 আনারস
-আনার্স ?
+আনার্স
 আনি
 আনিমে
 আনী
@@ -66425,7 +66596,7 @@ xt that
 আন্ডারওয়ার্ল্ড underworld
 আন্ডারওয়্যার underwear
 আন্ড্রে ?
-আন্দার ?
+আন্দার
 আন্দ্রে ?
 আন্দ্রেই ?
 আন্দ্রের ?
@@ -66438,7 +66609,6 @@ xt that
 আপ
 আপঃ
 আপওয়ার্ড upward
-আপকামিং ?
 আপডেটস updates
 আপডেটেড updated
 আপন
@@ -66449,7 +66619,8 @@ xt that
 আপার upper
 আপিল
 আপীল appeal
-আপেল apple
+আপেল
+আপেলের
 আপোস
 আপ্টে
 আপ্নে
@@ -66491,7 +66662,6 @@ xt that
 আমো ?
 আম্বর ?
 আম্বার
-আম্ব্রেলা ?
 আম্ম
 আম্মো
 আয
@@ -66500,10 +66670,8 @@ xt that
 আয্
 আর
 আরক
-আরকাইভস
 আরকিওলজি
 আরগুস
-আরচার ?
 আরজ
 আরটিজিএস RTGS
 আরডেন ?
@@ -66512,12 +66680,10 @@ xt that
 আরবঃ
 আরবস ?
 আরবা
-আরবান
 আরবার
 আরম
 আরমর
 আরমা
-আরমার
 আরমি
 আরয
 আরলি
@@ -66532,7 +66698,7 @@ xt that
 আরিয়াস
 আরে
 আরেনা
-আরেস ?
+আরেস
 আরো
 আরোজ
 আর্ are
@@ -66542,39 +66708,33 @@ xt that
 আর্জ urge
 আর্টওয়ার্ক artwork
 আর্টিকুলেটেড articulated
+আর্টিফিশিয়াল artificial
 আর্টিফিসিয়াল artificial
-আর্টিষ্ট ?
 আর্টিস ?
 আর্টিসান artisan
 আর্ডেন ?
 আর্থ earth
 আর্থকোয়াক
-আর্থকোয়েক ?
 আর্ন earn
-আর্নেষ্ট ?
 আর্বতে
 আর্বান
 আর্ম arm
 আর্মর ?
 আর্মস arms
 আর্মাডা armada
-আর্মার ?
 আর্মি army
-আর্মী ?
+আর্মী army
 আর্ল earl
 আর্লি early
 আর্শ ?
-আর্স arse
+আর্স
 আল
 আলং ?
-আলগরিদম ?
 আলদো
 আলন ?
-আলপাইন ?
 আলমস ?
 আলস ?
 আলাই
-আলাইক ?
 আলাউই
 আলাউর
 আলাস ?
@@ -66608,7 +66768,7 @@ xt that
 আসর
 আসাম
 আসি
-আসিড ?
+আসিড
 আসিন
 আসিস ?
 আসীন
@@ -66637,7 +66797,6 @@ xt that
 ইং
 ইংক ?
 ইংকা ?
-ইংলিস ?
 ইআই
 ইআর
 ইআরপি ERP
@@ -66658,15 +66817,11 @@ xt that
 ইউনিউনের ?
 ইউনিকর্ণ
 ইউনিফায়েড unified
-ইউনিভারসাল ?
-ইউনিয়ান ?
 ইউনিয়েনের
-ইউন্নান ?
+ইউন্নান
 ইউপিআই UPI
-ইউমেন ?
 ইউর your
 ইউরস euros
-ইউরেকা ?
 ইউরেটার ?
 ইউরো euro
 ইউস use
@@ -66678,19 +66833,12 @@ xt that
 ইএসআই ESI
 ইএসআইসি ESIC
 ইও
-ইওর
+ইওর your
 ইওয়ার
 ইকন ?
-ইকনমি ?
-ইকনোমিক ?
-ইকনোমিকস ?
-ইকুইলিব্রিয়াম ?
-ইকুয়াল ?
 ইকোনোমি ?
 ইকোনোমিকস ?
 ইকোল ?
-ইকোলজি ?
-ইকোলজিকাল ?
 ইক্যুইপমেন্ট equipment
 ইক্যুয়ালিটি equality
 ইগ ?
@@ -66709,7 +66857,7 @@ xt that
 ইজি easy
 ইজিন isn't
 ইজির
-ইজিলি ?
+ইজিলি easily
 ইজ্ ?
 ইঞ্চ
 ইঞ্জ
@@ -66725,38 +66873,24 @@ xt that
 ইডিটিং editing
 ইডিয়টস idiots
 ইডুকেশন education
-ইণ্টার ?
-ইণ্টারনেট ?
 ইণ্ডিয়া
-ইণ্ডিয়ান
 ইথার ether
 ইদা
 ইদার
 ইন in
-ইনকার ?
+ইনক্রিজ increase
 ইনক্রিমেন্ট increment
 ইনক্লাইন ?
-ইনজেকশান ?
-ইনজয় ?
 ইনটিলিজেন্স intelligence
 ইনটেনশন intention
-ইনটেলেকচুয়াল ?
 ইনডিউসড induced
 ইনডেক্সড indexed
 ইনফ্লুয়েন্সিয়াল ?
-ইনভিজিবল ?
-ইনভিসিবল ?
-ইনভেষ্টমেন্ট ?
-ইনভেষ্টিগেশন ?
-ইনষ্টিটিউশন ?
 ইনস
-ইনসমনিয়া ?
 ইনসান ?
 ইনসুরেন্স insurance
-ইনসেইন ?
 ইনসেন ?
 ইনসেন্টিভ incentive
-ইনসোমনিয়া ?
 ইনস্টলেশন installation
 ইনস্টা Insta
 ইনস্টিটউট institute
@@ -66764,13 +66898,10 @@ xt that
 ইনা ?
 ইনার inner
 ইনিং inning
-ইনিশিয়াল ?
-ইনিশিয়েটিভস ?
 ইনিসিয়েটিভ ?
 ইন্ in
 ইন্টারএকটিভ interactive
 ইন্টারএক্টিভ interactive
-ইন্টারচেঞ্জ ?
 ইন্টারটেইনমেন্ট entertainment
 ইন্টারপ্রাইজ enterprise
 ইন্টারফেজ interface
@@ -66803,31 +66934,22 @@ xt that
 ইভল evil
 ইভলভ evolve
 ইভাঞ্জেলিকাল
-ইভানজেলিকাল ?
 ইভি ivy
 ইভিন even
+ইভিনিং evening
 ইভিল evil
-ইভেন ?
+ইভেন even
 ইম I'm
 ইমপিরিয়াল
-ইমপেরিয়াল ?
-ইমপেরিয়ালিজম ?
-ইমপ্রুভ ?
 ইমপ্রেসড impressed
 ইমাজ
-ইমাজিন ?
-ইমারজিং ?
-ইমারসন ?
 ইমি ?
-ইমিগ্রেশান ?
 ইমিডিয়েট immediate
 ইমিডিয়েটলি immediately
 ইমুলেট emulate
 ইমেজ image
 ইমেল email
 ইম্পিরিয়াল
-ইম্পেরিয়েল ?
-ইম্প্রুভ ?
 ইয
 ইর ?
 ইরন ?
@@ -66835,20 +66957,18 @@ xt that
 ইরানি ?
 ইরানী ?
 ইরি
+ইরিটেট irritate
+ইরিটেটিং irritating
 ইরিন urine
 ইরিস ?
-ইরেগুলার ?
 ইরেশ ?
 ইল ill
 ইলিগাল
-ইলেকশান ?
 ইলেক্ট্রনিক্যাল electronically
 ইল্ ?
 ইল্যান্ড ?
 ইশু
 ইষ্ট
-ইষ্টার্ণ
-ইষ্টার্ন ?
 ইস
 ইসট্রোজেন estrogen
 ইসান ?
@@ -66866,24 +66986,22 @@ xt that
 ইয়াং young
 ইয়াঙ ?
 ইয়াঙ্গা ?
-ইয়াঙ্গার ?
 ইয়াট ?
 ইয়াপ ?
 ইয়াম ?
 ইয়ামি yummy
-ইয়াম্মি ?
+ইয়াম্মি yummy
 ইয়ার year
-ইয়ারবুক ?
 ইয়ারস ?
 ইয়ারি eerie
 ইয়ারিং ?
 ইয়ারিয়া ?
-ইয়ারী ?
+ইয়ারী
 ইয়ারো ?
 ইয়ার্ণ
 ইয়ার্ন yarn
 ইয়ার্স years
-ইয়াহু
+ইয়াহু yahoo
 ইয়ু ?
 ইয়ুথ youth
 ইয়ুনান
@@ -66921,7 +67039,7 @@ xt that
 উইক week
 উইকস weeks
 উইকা ?
-উইকার ?
+উইকার
 উইকি wiki
 উইগ ?
 উইঙ্ক wink
@@ -66929,14 +67047,11 @@ xt that
 উইচ which
 উইজ ?
 উইজলি
-উইজার ?
 উইট ?
-উইটি ?
 উইড ?
 উইড্র ?
 উইথ with
 উইদ with
-উইদিন ?
 উইন win
 উইনস wins
 উইনস্টেড instead
@@ -66947,7 +67062,7 @@ xt that
 উইলস wheels
 উইলস্ wheels
 উইলা ?
-উইলো ?
+উইলো willow
 উইশ wish
 উইস was
 উইসলি ?
@@ -66963,10 +67078,10 @@ xt that
 উজ ?
 উট
 উটা
-উটার ?
+উটার
 উড
 উডি
-উড্ডীন ?
+উড্ডীন
 উন ?
 উনিভার্সিটি university
 উপজ
@@ -66980,7 +67095,6 @@ xt that
 উমেন
 উম্ম
 উম্মেন
-উম্যান ?
 উর
 উরজ ?
 উরফ
@@ -66993,10 +67107,10 @@ xt that
 উরির
 উরিয়া
 উর্দি
-উর্দী ?
+উর্দী
 উল
 উলটে
-উলভস ?
+উলভস
 উল্টে
 উল্ফ ?
 উস ?
@@ -67026,6 +67140,7 @@ xt that
 এঁর
 এঁরা
 এংকর
+এংরি angry
 এআই AI
 এআর
 এই
@@ -67035,13 +67150,12 @@ xt that
 এইচটিএমএল HTML
 এইচডিএফসি HDFC
 এইজ age
-এইট্টি ?
 এইপ ?
 এইবলে ?
 এইম ?
 এইমস aims
 এইযে
-এইলিন ?
+এইলিন
 এইস ?
 এএম
 এওয়ার্ডস ?
@@ -67063,8 +67177,8 @@ xt that
 একশ্যান
 একস ?
 একসেট
+একসেপ্ট accept
 একা
-একাউণ্ট
 একাডেমিয়া ?
 একার
 একার্ট ?
@@ -67082,27 +67196,26 @@ xt that
 এক্রাইলিক ?
 এক্রিডিটেশন accreditation
 এক্ষণ
-এক্সচেইঞ্জ
-এক্সচেঞ্জেস
 এক্সন ?
 এক্সপায়ার expire
 এক্সপেরিয়েন্সড experienced
-এক্সপোনেনশিয়াল ?
+এক্সপ্লেন explain
 এক্সাইড exceed
+এক্সাম exam
+এক্সামস exams
 এক্সিট exit
 এক্সিলারেটর accelerator
 এক্সিলারেশন acceleration
 এক্সেট্রা etc
+এক্সেপ্ট accept
 এক্সেল Excel
 এক্সেলে Excel
 এগ
-এগরিকালচার ?
 এগস ?
-এগেইন ?
+এগেইন again
 এগেন
 এগো ?
-এগ্রি ?
-এগ্রিকালচারাল ?
+এগ্রি agree
 এঙ্কর
 এঙ্গেলস
 এঙ্গেল্স ?
@@ -67118,18 +67231,13 @@ xt that
 এজিং aging
 এজিএম AGM
 এজিস ?
-এজেড ?
-এজেণ্ট ?
 এজেন্ডায় agenda
 এজেস ages
 এঞ্জিন
 এঞ্জিনিয়ারিং
-এঞ্জেল
-এঞ্জেলস
 এঞ্জেল্স
 এঞ্জয়
 এটম
-এটমিক ?
 এটসেটরা etc
 এটসেট্রা etc
 এটসেট্রো etc
@@ -67145,48 +67253,32 @@ xt that
 এড
 এডঃ
 এডজাস্ট adjust
-এডবি ?
 এডি
 এডিটর editor
 এডিশান edition
 এডিসন
-এডোবি ?
 এণ্টি
-এথনিক ?
 এথলেট ?
-এথিকাল ?
-এথিক্স ?
 এথেকে
 এন
 এনই
 এনইএফটি NEFT
 এনওসি NOC
 এনকর
-এনক্লোজার ?
-এনগেজ ?
 এনজিও NGO
 এনজে
-এনজেল ?
-এনজেলস ?
-এনজয়েবল ?
 এনটি
 এনড ?
-এনডি
 এনডিআই
 এনডোমেন্ট endowment
 এনথ্রোপলজি ?
 এনন
 এনবি
-এনভায়রণমেন্ট ?
 এনভি
-এনভেলপ ?
 এনভয়
 এনা
-এনাদার ?
 এনাবল ?
-এনামেল ?
-এনার ?
-এনার্জী ?
+এনার
 এনালাইটিক analytic
 এনালিসিস ?
 এনি any
@@ -67195,15 +67287,10 @@ xt that
 এনিথিং anything
 এনিমাল
 এনিমি
-এনিমে
 এনিমেট ?
 এনিমেল
-এনেবল ?
 এন্জেল
 এন্ট ?
-এন্টার ?
-এন্টিক
-এন্ডস ?
 এন্ডার্স wonders
 এন্ডি
 এন্ড্রয়েড Android
@@ -67212,7 +67299,6 @@ xt that
 এপল ?
 এপস apps
 এপস্ ?
-এপারচার ?
 এপারেটাস ?
 এপারেল ?
 এপার্টহাইড apartheid
@@ -67222,15 +67308,12 @@ xt that
 এপিকে APK
 এপির
 এপিল
-এপিলেপ্সি ?
-এপিসকোপাল ?
 এপিয়ারেন্স ?
 এপেক
-এপেক্স ?
 এপেল ?
 এপ্রন ?
 এপ্রেইজাল appraisal
-এপ্লাই ?
+এপ্লাই apply
 এপ্স apps
 এপয়েন্টমেন্ট appointment
 এফ ?
@@ -67240,7 +67323,6 @@ xt that
 এফএমসিজি FMCG
 এফিসিয়েন্সি efficiency
 এফের
-এফেয়ার ?
 এবনরমাল
 এবর
 এবল ?
@@ -67249,9 +67331,8 @@ xt that
 এবাভ
 এবার ?
 এবি
-এবিউজ ?
 এবিস ?
-এবেল ?
+এবেল
 এবোভ
 এভ eve
 এভরি every
@@ -67261,12 +67342,11 @@ xt that
 এভরিবডি everybody
 এভা ?
 এভার ever
-এভারি ?
 এভিন
 এভিন্যু ?
 এভিপি AVP
 এভিল evil
-এভেনিউ ?
+এভেন even
 এম
 এমং
 এমআইএস MIS
@@ -67276,15 +67356,12 @@ xt that
 এমজে
 এমডি MD
 এমপাওয়ার
-এমপাওয়ারমেন্ট ?
-এমপায়ার
 এমপেরর
 এমপ্লয়মেন্ট employment
 এমপ্লয়ার employer
 এমপ্লয়ি employee
 এমপ্লয়িজ employees
 এমপ্লয়ী employee
-এমপ্লয়ীজ ?
 এমবার
 এমবিএ MBA
 এমবিসি
@@ -67292,27 +67369,21 @@ xt that
 এমরি
 এমস aims
 এমাজ
-এমারজেন্সি ?
-এমারজেন্সী ?
 এমারাল্ড emerald
-এমারি ?
+এমারি
 এমিন ?
-এমিনো ?
-এমির ?
+এমির
 এমেচার ?
-এমেরি ?
-এমেরিকান ?
+এমেরি
 এমো
-এমোনিয়া ?
 এম্প ?
 এম্পটি
 এম্পেরর
 এম্বার
-এম্বাসি
 এম্বেসির ?
 এর
 এরন ?
-এরর
+এরর error
 এররস ?
 এরল
 এরস ?
@@ -67322,9 +67393,9 @@ xt that
 এরিস areas
 এরিয়া area
 এরিয়াজ
-এরিয়াল ?
-এরিয়াস ?
-এরিয়েল ?
+এরিয়ার arrear
+এরিয়ারস arrears
+এরেঞ্জ arrange
 এরেষ্ট
 এরেস erase
 এরো ?
@@ -67339,39 +67410,30 @@ xt that
 এলএলবি LLB
 এলক
 এলকোহলিক ?
-এলগরিদম ?
 এলগোরিদম ?
 এলজি
 এলটিএ LTA
 এলন ?
-এলবাম
 এলবে
 এলবো
 এলম
 এলস else
 এলসিডি LCD
 এলাই
-এলাইক ?
-এলাইন ?
-এলাইভ ?
 এলাউ
 এলাওয়েন্স allowance
-এলামনাই
 এলামনি
-এলার্জিক ?
 এলি
 এলিকে
 এলিগেন্স ?
-এলিজিবল
+এলিজিবল eligible
 এলিন
 এলিশ ?
 এলিস ?
 এলিয়ান
 এলিয়াস
-এলিয়েন
-এলিয়েন্স ?
 এলী
-এলোন ?
+এলোন alone
 এল্ম ?
 এলয় ?
 এশ
@@ -67388,23 +67450,18 @@ xt that
 এসকেলেট escalate
 এসকেলেশন escalation
 এসন ?
-এসপিওনাজ ?
 এসপিন ?
-এসপ্রেসো ?
 এসবিআই SBI
 এসর ?
-এসাইন ?
-এসাইলাম ?
+এসাইলাম asylum
 এসি AC
 এসিলাম ?
 এসুস
-এসেজ ?
+এসেজ essays
 এসেন
 এসেনশিয়াল
-এসেনশিয়ালস ?
 এসেনসিয়াল
 এসেন্সিয়াল ?
-এসেম্বলী ?
 এসেস essays
 এসোসিয়শন association
 এসোসিয়েশান
@@ -67422,7 +67479,6 @@ xt that
 এ্যাকুয়ারিয়ামের
 এ্যাঙ্গোলার angular
 এ্যাঞ্জেল ?
-এ্যাডভেঞ্চার ?
 এ্যাণ্ড ?
 এ্যান্টিবায়োটিক antibiotic
 এ্যাপের ?
@@ -67431,11 +67487,9 @@ xt that
 এ্রর
 এয়ার air
 এয়ারগান ?
-এয়ারপ্লেন ?
+এয়ারপ্লেন airplane
 এয়ারবর্ন
-এয়ারবোর্ন
 এয়ারস ?
-এয়ারস্পেস ?
 এয়ার্স airs
 এয়্যার
 ঐ
@@ -67466,7 +67520,6 @@ xt that
 ওজনঃ
 ওজোন ?
 ওট ?
-ওটমিল ?
 ওটার
 ওটিপি OTP
 ওড ?
@@ -67486,7 +67539,7 @@ xt that
 ওপরা
 ওপস ?
 ওপিয়াম
-ওপেক ?
+ওপেক opaque
 ওপেন open
 ওব ?
 ওবার ?
@@ -67515,7 +67568,6 @@ xt that
 ওরি worry
 ওরিন ?
 ওরিস ?
-ওরিয়েন্ট ?
 ওরেঞ্জ
 ওরেন ?
 ওরেল ?
@@ -67526,10 +67578,9 @@ xt that
 ওলঁদ
 ওলট
 ওলিভ ?
-ওশান
+ওশান ocean
 ওশিয়ানিক
-ওশেন
-ওশেনস ?
+ওশেন ocean
 ওশ্যান
 ওস ?
 ওসান
@@ -67537,41 +67588,36 @@ xt that
 ওয় ?
 ওয়ং ?
 ওয়া
-ওয়াই
+ওয়াই why
 ওয়াইজ wise
 ওয়াইদ
 ওয়াইন wine
-ওয়াইপ ?
+ওয়াইপ wipe
 ওয়াইফাই WiFi
-ওয়াইভস ?
 ওয়াইর ?
-ওয়াইল ?
-ওয়াইস ?
-ওয়াইয়ার ?
+ওয়াইল while
+ওয়াইস wise
 ওয়াউ
-ওয়াও
-ওয়াক
+ওয়াও wow
+ওয়াক walk
 ওয়াকর্স ?
 ওয়াকস ?
 ওয়াকার
-ওয়াকার্স ?
-ওয়াকি
+ওয়াকি wacky
 ওয়াক্স
-ওয়াগন
+ওয়াগন wagon
 ওয়াগান
 ওয়াচ watch
 ওয়াজ
 ওয়াট watt
 ওয়াটসঅ্যাপ WhatsApp
 ওয়াটস্যাপ WhatsApp
-ওয়াটারস ?
 ওয়াড
 ওয়ান one
 ওয়ানডে
 ওয়ানডের
-ওয়ানস ?
+ওয়ানস once
 ওয়ানা
-ওয়ান্ড ?
 ওয়ান্ডা
 ওয়ান্না
 ওয়ান্স once
@@ -67583,30 +67629,25 @@ xt that
 ওয়ারলর্ড warlord
 ওয়ারশ
 ওয়ারস ?
-ওয়ারহাউস ?
 ওয়ারি ?
-ওয়ারিং ?
 ওয়ারিওর ?
 ওয়ারিওরস ?
 ওয়ারির
-ওয়ারিস ?
+ওয়ারিস
 ওয়ারিয়ার
 ওয়ারী worry
 ওয়ারীর
 ওয়ারেন
 ওয়ার্ক work
 ওয়ার্কআউট workout
-ওয়ার্কসপ ?
-ওয়ার্কারস ?
 ওয়ার্ট ?
 ওয়ার্ড word
 ওয়ার্ডঃ
-ওয়ার্ডরোব
 ওয়ার্থ ?
-ওয়ার্দি ?
+ওয়ার্দি
+ওয়ার্দী
 ওয়ার্ন warn
 ওয়ার্প ?
-ওয়ার্ফ ?
 ওয়ার্ম worm
 ওয়ার্মিং ?
 ওয়ার্মেস্ট warmest
@@ -67620,8 +67661,6 @@ xt that
 ওয়াস ?
 ওয়াসান
 ওয়াসার
-ওয়াসিং ?
-ওয়াসিস ?
 ওয়াস্ট ?
 ওয়াস্প ?
 ওয়ায়িল
@@ -67629,37 +67668,31 @@ xt that
 ওয়ে
 ওয়েং ?
 ওয়েই
-ওয়েইং ?
+ওয়েইং weighing
 ওয়েইজ ways
 ওয়েইল ?
 ওয়েইস ?
 ওয়েক wake
 ওয়েঙ্গার ?
 ওয়েজ ?
-ওয়েজেস ?
 ওয়েডস ?
 ওয়েডার ?
 ওয়েদ
 ওয়েন when
-ওয়েনডি ?
 ওয়েনার
 ওয়েনের
 ওয়েন্ডি
 ওয়েন্স wins
 ওয়েপন
-ওয়েপনস ?
-ওয়েব
+ওয়েব web
 ওয়েবস ?
 ওয়েবার ?
 ওয়েভ wave
-ওয়েভস ?
-ওয়েভার ?
+ওয়েভস waves
 ওয়ের
 ওয়েল well
 ওয়েলকম
-ওয়েলকাম
-ওয়েলথ ?
-ওয়েলনেস ?
+ওয়েলথ wealth
 ওয়েলশ
 ওয়েলস
 ওয়েলস্ ?
@@ -67668,13 +67701,10 @@ xt that
 ওয়েল্স wales
 ওয়েল্স্ ?
 ওয়েষ্ট
-ওয়েষ্টার্ণ
-ওয়েষ্টার্ন
 ওয়েস west
 ওয়েসলে
 ওয়েসিস ?
 ওয়েসেলস ?
-ওয়েস্টার্ণ
 ওয়েয়ার ?
 ওয়ো
 ওয়্যান
@@ -67682,19 +67712,17 @@ xt that
 ঔ
 কংকর
 কংকা ?
-কংগ্রস ?
-কংগ্রেসনাল ?
 কইন coin
 কইল
 কইলে
 কক coke
 ককস caucus
-ককাস ?
+ককাস
 কক্ ?
 কক্ষ
 কঙ্কর
 কঙ্কা ?
-কঙ্কার ?
+কঙ্কার
 কচ
 কজ cause
 কজি ?
@@ -67712,27 +67740,20 @@ xt that
 কনজার্ভেশন conservation
 কনজেশন concession
 কনট ?
-কনটেক্স ?
 কনটেমপোরারি contemporary
 কনটেম্পোরারি contemporary
 কনডেন্সড condensed
 কনডোর ?
 কনফার্মেশন confirmation
 কনফিডেন্সিয়াল ?
-কনভারসন ?
 কনভার্সন conversion
-কনভেনিয়েন্স ?
-কনভেয়র ?
-কনভেয়ার ?
 কনভয় ?
 কনভয়ে
-কনশাসনেস ?
 কনষ্টেবল
 কনস cons
 কনসর্টিয়াম consortium
 কনসল console
 কনসাসনেস ?
-কনসিউমার ?
 কনসোর্টিয়াম consortium
 কনারি ?
 কনু
@@ -67751,8 +67772,6 @@ xt that
 কন্যাকেও
 কন্যাটিকে ?
 কন্সটিটুয়েন্সি constituency
-কন্সাল ?
-কন্সুলার ?
 কপ cop
 কপাটি
 কপার copper
@@ -67774,27 +67793,23 @@ xt that
 কমপেনসেশন compensation
 কমপ্যাক ?
 কমপ্যানিয়ন companion
-কমপ্রিহেনসিভ ?
 কমপ্রেস ?
-কমপ্লায়েন্স ?
+কমপ্লায়েন্স compliance
 কমপ্ল্যান complain
+কমফর্টেবল comfortable
 কমবে ?
 কমসে
 কমা
 কমাও
 কমাণ্ড
-কমাণ্ডো
 কমাতে
 কমাতেও
 কমান
 কমার
-কমিউনিকেশান ?
 কমিউনিট community
 কমিক comic
 কমিটীর ?
 কমিনিকেশন communication
-কমিশান ?
-কমিশানার ?
 কমুনে
 কমুনের
 কমেন্ট্রি commentary
@@ -67804,17 +67819,12 @@ xt that
 কম্পিটিটিভ competitive
 কম্পিটিটিভনেস competitiveness
 কম্পেন্সেশন compensation
-কম্পোজার ?
 কম্পোজিশান ?
 কম্প্যানিয়ন companion
-কম্প্রিহেনসিভ ?
 কম্প্রেস ?
-কম্প্রেসন ?
 কম্ব ?
 কম্বো combo
 কম্ম ?
-কম্যুনিজম ?
-কম্যুনিষ্ট
 কর
 করঃ
 করকে
@@ -67823,10 +67833,8 @@ xt that
 করণিক
 করন
 করনা
-করনারি ?
 করনারী
 করনিক
-করনেল ?
 করপ ?
 করপস crops
 করম
@@ -67837,7 +67845,7 @@ xt that
 করস
 করাই ?
 করাক ?
-করাটি ?
+করাটি
 করাণ
 করান
 করানর ?
@@ -67863,7 +67871,7 @@ xt that
 করুক
 করুণার
 করুনার
-করেজ ?
+করেজ
 করেটা ?
 করেণ
 করেন
@@ -67884,7 +67892,6 @@ xt that
 কর্জ ?
 কর্টিকাল critical
 কর্ণ
-কর্ণার
 কর্ণেল
 কর্ন corn
 কর্নেল colonel
@@ -67915,8 +67922,8 @@ xt that
 কলারকে
 কলিং calling
 কলিক ?
-কলিগ
-কলিঙ্গ ?
+কলিগ colleague
+কলিঙ্গ
 কলিন ?
 কলিম
 কলির
@@ -67929,10 +67936,9 @@ xt that
 কলেজ college
 কলেজঃ ?
 কলেন ?
+কলের
 কলো claw
 কলোন cologne
-কলোনিয়ালিজম ?
-কলোসাল ?
 কলোসাস ?
 কল্ ?
 কল্কে
@@ -67943,9 +67949,7 @@ xt that
 কল্লার
 কষ্ট
 কস cause
-কসটিউম ?
 কসমস ?
-কসমিক
 কসি
 কা ?
 কাঁকর
@@ -67969,14 +67973,8 @@ xt that
 কাইল
 কাইস kiss
 কাউ
-কাউচ ?
-কাউণ্ট
-কাউনটি
-কাউনসিল ?
+কাউচ couch
 কাউন্ট্রি country
-কাউন্সেল ?
-কাউবয়
-কাউবয়েজ ?
 কাউস cows
 কাও
 কাক
@@ -67993,7 +67991,6 @@ xt that
 কাজন ?
 কাজল
 কাজাল
-কাজিনস ?
 কাজুলি
 কাট
 কাটতে
@@ -68009,19 +68006,17 @@ xt that
 কাটেন ?
 কাট্টা ?
 কাড ?
-কাডল ?
+কাডল
 কাণ
 কাণ্ট
 কাণ্ড
 কাণ্ডকে
-কাথলিক ?
 কান
 কানন ?
 কানস cans
-কানসার ?
 কানান
 কানারি ?
-কানাল ?
+কানাল
 কানু
 কানুন
 কানেকশান ?
@@ -68030,24 +68025,21 @@ xt that
 কান্ডকে
 কান্নান
 কান্নুর
-কাপ
-কাপকেক ?
+কাপ cup
 কাপর
 কাপল couple
-কাপস ?
+কাপস cups
 কাপি ?
-কাপিং ?
-কাপিল ?
+কাপিল
 কাফি
-কাফী ?
+কাফী
 কাফে
 কাফের
 কাব
 কাবার
-কাবিন ?
+কাবিন
 কাবিল ?
 কাভা ?
-কাভারিং ?
 কাম
 কামজ
 কামট
@@ -68056,7 +68048,7 @@ xt that
 কামরা
 কামরাজ
 কামলি
-কামস comes
+কামস
 কামান ?
 কামারা
 কামাল
@@ -68064,21 +68056,21 @@ xt that
 কামিং
 কামিল
 কামী
-কামেং ?
+কামেং
 কামেরা
 কামেল ?
 কাম্প camp
 কাম্পাসে
 কায
-কার car
+কার
 কারও
-কারগো ?
 কারজ ?
 কারণ
 কারণঃ
 কারন ?
 কারনা
-কারনাল ?
+কারনাল
+কারনেল
 কারনেশন coronation
 কারফুর
 কারবন
@@ -68086,8 +68078,7 @@ xt that
 কারমা
 কারমেল
 কারল ?
-কারলি ?
-কারস ?
+কারস cars
 কারসন ?
 কারাট ?
 কারাভান ?
@@ -68102,45 +68093,39 @@ xt that
 কারেক্টর ?
 কারেণে
 কারেন
-কারেন্সি ?
-কারেন্সী ?
 কারেল ?
 কার্জ cars
 কার্জন
 কার্টার quarter
 কার্টেস courtesy
-কার্ডঃ ?
-কার্ডি ?
+কার্ডি
 কার্ডিওভাসকুলার cardiovascular
 কার্ডিওভাস্কুলার cardiovascular
 কার্ন ?
+কার্নেল
 কার্নেশন coronation
 কার্ফু
 কার্ব ?
 কার্বণ
-কার্বোন ?
 কার্ভ curve
 কার্ল
 কার্লস ?
-কার্লেস ?
 কার্স cars
 কার্সন ?
 কার্সর
 কাল
 কালঃ
 কালন ?
-কালনি ?
-কালনী ?
+কালনি
+কালনী
 কালর colour
 কালরা ?
 কালা ?
 কালাম ?
-কালারঃ ?
-কালারা ?
-কালাশ ?
-কালিন ?
+কালাশ
+কালিন
 কালির
-কালিয়ার ?
+কালিয়ার
 কালীন
 কালীর
 কালুর
@@ -68156,15 +68141,12 @@ xt that
 কাশীর
 কাশে
 কাষ্টম
-কাষ্টমস
-কাষ্টমার
 কাস ?
 কাসল ?
 কাসিনো
 কাসির
 কাসীর
 কাসে
-কাসেট ?
 কাসেল ?
 কাস্টার coaster
 কায়
@@ -68175,7 +68157,6 @@ xt that
 কি
 কিঁউ
 কিং king
-কিংকি ?
 কিংগ ?
 কিংজ kings
 কিংস kings
@@ -68187,14 +68168,10 @@ xt that
 কিউব cube
 কিউর cure
 কিউরি ?
-কিউরিয়াস ?
 কিউয়ের ?
 কিক kick
 কিকরে ?
-কিকার ?
 কিজ keys
-কিটন ?
-কিটেন
 কিট্টি
 কিন ?
 কিনসে
@@ -68211,10 +68188,10 @@ xt that
 কিল kill
 কিলা ?
 কিল্লা ?
-কিল্লার ?
+কিল্লার
 কিশ ?
 কিস kiss
-কিসাস ?
+কিসাস
 কিসিসে
 কিসে
 কিসের
@@ -68225,7 +68202,6 @@ xt that
 কীটি
 কীন
 কীপ keep
-কীপার ?
 কীবোর্ড keyboard
 কীসে
 কীসের
@@ -68237,39 +68213,35 @@ xt that
 কুইন queen
 কুক cook
 কুকর
-কুকার ?
 কুকি cookie
-কুকী ?
+কুকী cookie
 কুজ
 কুট ?
 কুটা
 কুট্টা
-কুনফুজ
 কুপ
-কুপন
+কুপন coupon
 কুপা
 কুপার ?
 কুব
 কুর
 কুরি
 কুরির
-কুরিল ?
-কুরিয়ার
+কুরিল
 কুরী
 কুর্জ ?
-কুল cool
-কুলড ?
+কুল
 কুলা ?
-কুলার ?
 কুলিনারি ?
 কুলিস ?
+কুলে
+কুলের
 কুল্লা
 কুশান
 কুষাণ
 কুষান
 কুস
 কুয়াড
-কুয়ান্টাম ?
 কুয়ার
 কূট
 কূপ
@@ -68291,7 +68263,7 @@ xt that
 কেইটা ?
 কেইন cane
 কেইপ cape
-কেইভ ?
+কেইভ cave
 কেইম came
 কেইল kale
 কেইস case
@@ -68299,12 +68271,11 @@ xt that
 কেওয়াইসি KYC
 কেক cake
 কেচ ?
-কেচাপ ?
 কেচি
 কেজ cage
 কেট
 কেটা ?
-কেটার ?
+কেটার
 কেটি
 কেন ?
 কেনটন
@@ -68326,29 +68297,25 @@ xt that
 কেপে
 কেবন ?
 কেবল
-কেবেল ?
 কেব্ল cable
 কেভ cave
 কেম ?
 কেমাল ?
 কেমি ?
-কেমিও ?
-কেমিকাল ?
 কেমিল ?
-কেমিষ্ট্রি
 কেমুন ?
 কেম্প camp
 কেম্পের
 কেম্যান ?
 কের
 কেরল ?
-কেরাল ?
+কেরাল
 কেরি
 কেরিকে ?
 কেরির
 কেরিয়া ?
 কেরিয়ার
-কেরী ?
+কেরী
 কেরীর
 কেল kill
 কেলার ?
@@ -68364,11 +68331,10 @@ xt that
 কেয়স case
 কেয়ার care
 কেয়ারিয়া ?
-কেয়ারী ?
+কেয়ারী
 কৈরী
 কৈল
 কোঁচ
-কোঅপারেশান ?
 কোক coke
 কোকি ?
 কোকো cocoa
@@ -68383,20 +68349,17 @@ xt that
 কোনটাকে
 কোন্ ?
 কোপ
-কোপার ?
 কোপি ?
-কোফি ?
+কোফি
 কোব ?
 কোবার ?
 কোভ ?
 কোম ?
-কোমপানি ?
 কোমা ?
 কোমান ?
 কোমেন ?
 কোম্পনি
 কোম্পনী
-কোম্পানিজ ?
 কোম্পানীজের
 কোম্যান ?
 কোর core
@@ -68408,16 +68371,12 @@ xt that
 কোরিন ?
 কোরির
 কোরিয়ার
-কোরিয়োগ্রাফি ?
 কোরেন ?
-কোরেল ?
-কোরোনা ?
 কোর্টইয়ার্ড courtyard
 কোর্স course
 কোর্সঃ course
 কোল ?
 কোলন colon
-কোলনি ?
 কোলম
 কোলস calls
 কোলা
@@ -68425,9 +68384,8 @@ xt that
 কোলাজ ?
 কোলাটেরাল collateral
 কোলার
-কোলিন ?
+কোলিন
 কোলির
-কোলেজ ?
 কোল্ডড্রিংক cold drink
 কোল্লম
 কোল্লাম
@@ -68438,14 +68396,11 @@ xt that
 কোসি ?
 কোস্টা
 কোয়াক
-কোয়াট ?
-কোয়াড ?
-কোয়াণ্টাম
-কোয়ার ?
+কোয়াট
+কোয়ার
 কোয়ারি ?
 কোয়ারী ?
 কোয়ারেন্টিন quarantine
-কোয়ালিফাই ?
 কোয়ালিফায়েড qualified
 কোয়ালিশন coalition
 কোয়াসি
@@ -68458,14 +68413,12 @@ xt that
 ক্যন্টনমেন্ট containment
 ক্যবল ?
 ক্যরিয়ার
-ক্যলসিয়াম ?
 ক্যাঁক ?
 ক্যাক ?
 ক্যাঙারু kangaroo
 ক্যানভা Canva
 ক্যানসেলড cancelled
 ক্যানাইন canyon
-ক্যানু ?
 ক্যানোনিকাল canonical
 ক্যান্ট can't
 ক্যান্টনমেন্ট containment
@@ -68486,18 +68439,17 @@ xt that
 ক্যাম্পোস campus
 ক্যার
 ক্যারল
+ক্যারিয়ার career
 ক্যারেক্টর ?
 ক্যালরি calorie
 ক্যালোরি calorie
 ক্যালোরিজ calories
 ক্যাস ?
 ক্যাসিং ?
-ক্যাসির ?
-ক্যাসে ?
+ক্যাসির
 ক্যাস্টর ?
 ক্যাস্টার coaster
 ক্যু queue
-ক্যুবেক ?
 ক্যুরি ?
 ক্যুরির
 ক্যুরিয়ার ?
@@ -68506,7 +68458,6 @@ xt that
 ক্র
 ক্রক cork
 ক্রজ courage
-ক্রণিক
 ক্রপ crop
 ক্রপস crops
 ক্রম
@@ -68519,11 +68470,9 @@ xt that
 ক্রাই cry
 ক্রাইটেরিয়ন criterion
 ক্রাক crack
-ক্রাঞ্চ ?
 ক্রাব ?
 ক্রাম্প ?
 ক্রাশ crush
-ক্রাশিং ?
 ক্রাস ?
 ক্রায় cry
 ক্রি cry
@@ -68539,17 +68488,14 @@ xt that
 ক্রিসেন্ট crescent
 ক্রিয়া ?
 ক্রিয়ার ?
-ক্রিয়ার্জ ?
-ক্রিয়েশনস ?
 ক্রী ?
-ক্রীক ?
+ক্রীক creek
 ক্রীডা ?
 ক্রীম cream
 ক্রীয়া ?
 ক্রু crew
 ক্রুক crook
 ক্রুজ cruise
-ক্রুজার ?
 ক্রুশ
 ক্রুশে
 ক্রুশের
@@ -68559,15 +68505,12 @@ xt that
 ক্রেজ craze
 ক্রেন crane
 ক্রেভ crave
-ক্রেষ্ট ?
+ক্রেষ্ট
 ক্রেস craze
 ক্রোজ crows
-ক্রোনা ?
-ক্রোনার ?
+ক্রোনা
 ক্রোম chrome
-ক্রোমজোম ?
 ক্রোমোজম ?
-ক্রোমোজোম ?
 ক্রোল crawl
 ক্রোশ ?
 ক্রোস cross
@@ -68589,7 +68532,6 @@ xt that
 ক্লারা
 ক্লাশ class
 ক্লাস class
-ক্লাসিকাল ?
 ক্লাসিকেল ?
 ক্লাসিফায়েড classified
 ক্লিং cling
@@ -68598,9 +68540,8 @@ xt that
 ক্লিপ clip
 ক্লিমেন্ট clement
 ক্লীং cling
-ক্লীক ?
-ক্লীন ?
-ক্লীনার ?
+ক্লীক click
+ক্লীন clean
 ক্লীপ clip
 ক্লু clue
 ক্লুজ clues
@@ -68618,9 +68559,9 @@ xt that
 ক্লোসা ?
 ক্ষণ
 ক্ষনে
-কয়ল ?
+কয়ল
 গং
-গগলস ?
+গগলস goggles
 গঙ্গ
 গচ্চা
 গজ
@@ -68641,7 +68582,6 @@ xt that
 গরন
 গরল
 গরিব
-গরিলা
 গরীব
 গরু
 গরে
@@ -68678,7 +68618,7 @@ xt that
 গাজ
 গাট
 গাটা
-গাটার ?
+গাটার
 গাট্টা
 গাড
 গাণ
@@ -68698,14 +68638,12 @@ xt that
 গামার
 গারনেট garnet
 গারবেজ
-গার্নার ?
+গার্নার
 গার্নেট garnet
-গার্বেজ ?
 গার্ল girl
 গাল ?
 গালা
 গালান
-গাল্ফ ?
 গাল্লা
 গাস
 গায় ?
@@ -68718,25 +68656,21 @@ xt that
 গিজ ?
 গিট
 গিটহাব GitHub
-গিটারিষ্ট
 গিনি
 গিন্নি
 গিন্নী
 গিব
 গিবন
 গিবস
-গিভ
+গিভ give
 গিভস
-গিভিং ?
 গিভেন
 গিমে
 গির
 গিল
 গিলটি
-গিল্টি
-গিয়ার
+গিয়ার gear
 গিয়ারস
-গিয়ার্স ?
 গী
 গীক
 গীর
@@ -68758,20 +68692,17 @@ xt that
 গেইম game
 গেইল
 গেজ ?
-গেজেট ?
-গেদার ?
 গেন ?
 গেপ
 গেব
 গেভ gave
-গেভিন ?
+গেভিন
 গেম game
 গেমস games
 গেমস্ games
 গেমা ?
 গেমে gimme
 গেম্স games
-গেরান্টি ?
 গেরিলা
 গেল ?
 গেলন ?
@@ -68782,12 +68713,12 @@ xt that
 গেসে
 গেয় ?
 গেয়ি
-গো ?
+গো
 গোঁ
 গোঁজ
 গোঁটা
 গোং ?
-গোইং ?
+গোইং going
 গোজ
 গোটা
 গোণা
@@ -68797,14 +68728,11 @@ xt that
 গোরিলা
 গোল
 গোলঃ
-গোলকীপার ?
 গোলস goals
 গোলি
 গোশ
 গোষ্ট
 গোস ?
-গ্যরান্টি ?
-গ্যলারি ?
 গ্যাঁট ?
 গ্যাগ ?
 গ্যাজ ?
@@ -68823,8 +68751,6 @@ xt that
 গ্রাজ grudge
 গ্রাজ্যুয়েট ?
 গ্রাঞ্জ
-গ্রাণ্ড
-গ্রানি ?
 গ্রাব ?
 গ্রাম
 গ্রামঃ ?
@@ -68834,12 +68760,14 @@ xt that
 গ্রিন green
 গ্রিপ grip
 গ্রিফিন
+গ্রিভান্স grievance
+গ্রিভ্যান্স grievance
 গ্রিম grim
 গ্রিল grill
 গ্রিস
 গ্রীণ green
 গ্রীন green
-গ্রীল ?
+গ্রীল grill
 গ্রীস
 গ্রু grew
 গ্রুপ group
@@ -68855,7 +68783,7 @@ xt that
 গ্রেটেড greeted
 গ্রেন grain
 গ্রেনেট ?
-গ্রেপ ?
+গ্রেপ grape
 গ্রেভ grave
 গ্রেভইয়ার্ড graveyard
 গ্রেম gram
@@ -68868,18 +68796,13 @@ xt that
 গ্রোস gross
 গ্র্যাচুইটি gratuity
 গ্র্যাডিয়েন্ট ?
-গ্র্যাণ্ড ?
-গ্র্যাব ?
 গ্ল
 গ্লস gloss
 গ্লাব ?
 গ্লাবস ?
-গ্লাভ ?
-গ্লাভস্ ?
-গ্লামার ?
+গ্লাভ glove
 গ্লামারাস ?
 গ্লাস glass
-গ্লাসি ?
 গ্লু glue
 গ্লেজ glaze
 গ্লেন
@@ -68887,10 +68810,10 @@ xt that
 গ্লো glow
 গ্লোব globe
 গ্লোভ glove
-গ্লোরিয়াস ?
 চক
+চকোলেট chocolate
 চক্
-চপ chop
+চপ
 চপার chopper
 চপ্ chop
 চবি
@@ -68900,18 +68823,17 @@ xt that
 চাংকি
 চাইন
 চাইল
-চাইলি ?
+চাইলি
 চাইলে
 চাইলেই
 চাইলেও
 চাউ
 চাও
 চাক
-চাঙ্ক ?
+চাঙ্ক chunk
 চাঙ্কি
 চাট
 চান্স chance
-চান্সেলর ?
 চাপ
 চাপর
 চাপল ?
@@ -68935,25 +68857,23 @@ xt that
 চিকণ
 চিকন ?
 চিকস chicks
-চিকি ?
+চিকি cheeky
 চিক্কণ
 চিজ cheese
-চিজি ?
+চিজি cheesy
 চিটে
 চিন
 চিপ chip
 চিপস chips
 চিপস্ ?
 চিপা
-চিপার ?
 চিপ্স chips
-চিমনী
 চির
 চিল chill
 চিলতে
 চিলি
 চিলে ?
-চিল্লি ?
+চিল্লি
 চিস cheese
 চিয়ার ?
 চীজ cheese
@@ -68969,15 +68889,14 @@ xt that
 চূ
 চেইঞ্জ
 চেইন chain
-চেইস ?
+চেইস chase
 চেক check
 চেকআপ checkup
 চেক্ ?
-চেঞ্জ
-চেঞ্জড
+চেঞ্জ change
+চেঞ্জড changed
 চেঞ্জার
-চেঞ্জিং
-চেঞ্জেস
+চেঞ্জেস changes
 চেটে
 চেন chain
 চেনে
@@ -68993,14 +68912,11 @@ xt that
 চেষ্ট
 চেস chase
 চেয়ার chair
-চেয়ারমেন ?
-চেয়ারম্যন ?
 চোক
 চোপ ?
 চোপার
 চোস ?
 চোসান
-চ্যন্সেলর ?
 চ্যলেঞ্জ
 চ্যাঞ্জ
 চ্যাটবট chatbot
@@ -69017,8 +68933,6 @@ xt that
 চ্যাম্পিয়নশীপ championship
 চ্যাম্পিয়নস champions
 চ্যাম্পিয়ন্স champions
-চ্যালেঞ্জড
-চ্যালেঞ্জেস ?
 চ্যালেন্স challenge
 জংকে
 জংগল
@@ -69047,11 +68961,12 @@ xt that
 জপান ?
 জব
 জবস jobs
-জম্বি
+জম্বি zombie
 জর্জি
 জলাই
 জলায়
-জলি jolly
+জলি
+জলির
 জশ
 জস ?
 জাঁক
@@ -69065,7 +68980,7 @@ xt that
 জাকী ?
 জাগ
 জাগুয়ার
-জাঙ্ক ?
+জাঙ্ক junk
 জাঙ্গল
 জাঙ্গাল
 জাজ judge
@@ -69073,6 +68988,8 @@ xt that
 জান ?
 জানরে
 জানস ?
+জানুয়ারি January
+জানুয়ারী January
 জান্ডার gender
 জাপান
 জাব
@@ -69083,8 +69000,7 @@ xt that
 জার ?
 জারক
 জারজ
-জারজিস ?
-জারনি ?
+জারজিস
 জার্ক jerk
 জার্ণাল
 জার্নালস ?
@@ -69092,7 +69008,6 @@ xt that
 জালাই
 জালি ?
 জাষ্ট
-জাষ্টিস
 জাস ?
 জাসমিন
 জাস্টিজ justice
@@ -69106,26 +69021,20 @@ xt that
 জিএম GM
 জিএসটি GST
 জিওগ্রাফিক্যাল geographical
-জিওলজি ?
-জিওলজিকাল ?
 জিঙ্ক zinc
 জিজ ?
 জিঞ্জার
 জিন gene
 জিনজা ?
-জিনজার ?
 জিনস jeans
 জিনি
 জিনিশ ?
 জিনিষ
 জিনিস ?
 জিনিসটার sinister
-জিনিয়াস
 জিন্ ?
 জিন্স jeans
 জিপ ?
-জিপসী ?
-জিপার ?
 জিপিএস GPS
 জিপিটি GPT
 জিম gym
@@ -69145,24 +69054,21 @@ xt that
 জু
 জুঁই
 জুওলজিক্যাল geological
-জুডিশিয়ারি
 জুন June
 জুনঃ
 জুনা ?
-জুনার ?
-জুনিওর ?
+জুনার
+জুনিয়র junior
 জুনিয়া
-জুনিয়ার
+জুনিয়ার junior
 জুনোর
 জুবলি
 জুবলী
-জুবিলি
 জুবিলী
-জুভেনাইল ?
 জুভেনিল
 জুম zoom
 জুম্ম
-জুরি
+জুরি jury
 জুরী
 জুল
 জুলস ?
@@ -69177,30 +69083,23 @@ xt that
 জুয়ারী
 জুয়াল
 জুয়েল jewel
-জুয়েলস ?
 জেঁকে
-জেইল ?
+জেইল jail
 জেএসওএন JSON
 জেক ?
-জেক্স ?
+জেক্স
 জেজে
 জেড
 জেন ?
 জেনস ?
-জেনারল ?
-জেনারাল ?
-জেনারেলস ?
-জেনারেশান ?
 জেনালের
 জেনি
 জেনিস
 জেনী ?
 জেনেটিকালি genetically
 জেনেটিক্যালি genetically
-জেনেরাল ?
 জেনেরেল ?
 জেনেসিস
-জেনোম ?
 জেন্টালম্যান ?
 জেন্টেলম্যান ?
 জেন্স genes
@@ -69212,12 +69111,12 @@ xt that
 জেম্স gems
 জের
 জেরকে
-জেরো ?
+জেরো
 জেল jail
 জেলও
 জেলাস
 জেলাসি
-জেলি
+জেলি jelly
 জেলী
 জেলে
 জেলেই
@@ -69226,7 +69125,6 @@ xt that
 জেলের
 জেলেরা
 জেস jays
-জেসচার ?
 জেসপার ?
 জেসমিন
 জেসমীন
@@ -69236,13 +69134,11 @@ xt that
 জোঁক
 জোঁকা
 জোই
-জোক
+জোক joke
 জোকস jokes
 জোকা
-জোকার
 জোক্স jokes
 জোগ
-জোডিয়াক
 জোন zone
 জোনস
 জোনস্ ?
@@ -69259,7 +69155,6 @@ xt that
 জ্ন ?
 জ্ব
 জ্যাক
-জ্যাক্স ?
 জ্যানেল ?
 জ্যুস ?
 জয় ?
@@ -69267,7 +69162,9 @@ xt that
 জয়ন ?
 জয়শ
 জয়ে
-জয়েন
+জয়েন join
+জয়েনিং joining
+জয়েন্ড joined
 জয়েশ
 ঞো
 ঞ্চ
@@ -69297,27 +69194,23 @@ xt that
 টাক
 টাকা
 টাকার
-টাকিলা ?
-টাকো ?
-টাক্স ?
+টাকিলা
+টাকো
 টাগ ?
 টাঙ্গ
 টাচ্ ?
 টাট ?
-টাট্টু ?
+টাট্টু
 টান
 টানলে
 টানার
 টাপ ?
 টাব ?
 টার
-টারবো ?
-টারশিয়ারি ?
-টারশিয়ারী ?
 টারো ?
-টার্ণ ?
 টার্নওভার turnover
 টার্নার
+টাল
 টাস্ট ?
 টায়
 টি
@@ -69333,15 +69226,13 @@ xt that
 টিকে
 টিক্কার ?
 টিজ ?
-টিডি ?
+টিডি
 টিডিএস TDS
 টিনার ?
-টিনি ?
 টিপ
 টিফিন tiffin
 টিভি TV
 টিমওয়ার্ক teamwork
-টিমার
 টির
 টিল ?
 টিশু
@@ -69350,16 +69241,12 @@ xt that
 টীকার
 টুই
 টুইটা ?
-টুইষ্ট ?
 টুক
 টুক্
 টুটা
-টুথপেষ্ট ?
 টুমরো tomorrow
 টুমোরো tomorrow
 টুরিজ্যম tourism
-টুরিষ্ট
-টূর্ণামেন্ট ?
 টূর্নামেন্ট tournament
 টূর্নামেন্টে
 টূল ?
@@ -69376,7 +69263,6 @@ xt that
 টেকনিশিয়ান্স technicians
 টেকশই
 টেকসই
-টেকিলা ?
 টেকে
 টেক্স
 টেক্সাস
@@ -69394,9 +69280,8 @@ xt that
 টেম্পাস ?
 টেম্পুর temper
 টের
-টেররিজম ?
 টেরা
-টেরাস ?
+টেরাস
 টেরি
 টেরিস ?
 টেরিস্ট্রিয়াল terrestrial
@@ -69410,11 +69295,10 @@ xt that
 টোম্যাটো ?
 টোরে
 টোরো ?
-টোলার ?
-টোষ্ট ?
+টোল
+টোলার
 ট্য
 ট্যাংরা
-ট্যাক্সী ?
 ট্যাট ?
 ট্যাপার ?
 ট্যাম
@@ -69431,10 +69315,8 @@ xt that
 ট্রান্সপারেন্ট transparent
 ট্রান্সপারেন্সি transparency
 ট্রান্সপারেন্সী transparency
-ট্রাষ্টি
 ট্রিগা ?
 ট্রিলিয়ন trillion
-ট্রেণ ?
 ট্রেনটি
 ট্রেন্ড trend
 ট্রেন্ডিং trending
@@ -69445,7 +69327,7 @@ xt that
 ডমিনিয়ন dominion
 ডমিস্টিক domestic
 ডরাই
-ডরায় ?
+ডরায়
 ডরি
 ডলা
 ডলি
@@ -69454,24 +69336,22 @@ xt that
 ডা
 ডাঁই
 ডাঁট
+ডাঁটা
 ডাঁটার
 ডাঃ
 ডাইনা ?
 ডাইনে
 ডাইরি
-ডাইরিয়া ?
 ডাইরীতে
 ডাইরেক direct
 ডাইরেকশন direction
 ডাইরেক্ট direct
 ডাইরেক্টরসের ?
-ডাউটফুল ?
-ডাউনহিল ?
+ডাইরেক্টলি directly
 ডাক
-ডাক্স ?
+ডাক্স
 ডাগ ?
 ডাগর
-ডাঙ্ক ?
 ডাজ ?
 ডাজন্ট doesn't
 ডাট ?
@@ -69485,19 +69365,14 @@ xt that
 ডাল
 ডাষ্ট
 ডাসেন ?
-ডাস্টি ?
 ডায়না
-ডায়মণ্ড
-ডায়লোগ ?
 ডায়া ?
 ডায়াগনষ্টিক
-ডায়ারিয়া ?
 ডায়েট diet
 ডায়েটারি ?
 ডায়েটিং dating
 ডি
 ডিঃ
-ডিআইটি
 ডিআর
 ডিউক
 ডিএনএ DNA
@@ -69505,6 +69380,7 @@ xt that
 ডিকশোনারি dictionary
 ডিকে
 ডিকেডস decades
+ডিক্রিজ decrease
 ডিক্লারেশন declaration
 ডিগ্রেডেশন degradation
 ডিজঅর্ডার disorder
@@ -69521,23 +69397,20 @@ xt that
 ডিপোজিশন deposition
 ডিপ্রেসড depressed
 ডিপ্লোমায় diploma
-ডিফারেনশিয়াল ?
 ডিফারেন্সিয়াল ?
 ডিবাই ?
 ডিব্বা ?
-ডিভা ?
 ডিভাইজ device
 ডিভিডি DVD
 ডিভিশানের
 ডিম
-ডিমেনশিয়া ?
 ডিমোলিশন demolition
 ডির
 ডিরাইভড derived
 ডিরেক্ট direct
+ডিরেক্টলি directly
 ডিলে delay
 ডিলেই delay
-ডিলেমা
 ডিসওর্ডার disorder
 ডিসপ্লেসড displaced
 ডিসান ?
@@ -69551,18 +69424,16 @@ xt that
 ডুন
 ডুলি
 ডুশ
-ডুয়ার্ফ
 ডুয়ো
 ডেই
 ডেইল
 ডেকে
 ডেকেই
 ডেকোরেটিভ decorative
-ডেজি ?
-ডেঞ্জার
+ডেঞ্জার danger
 ডেটাবেইজ database
 ডেটাবেজ database
-ডেনি ?
+ডেনি
 ডেনিজ ?
 ডেনিশ
 ডেনিস
@@ -69570,7 +69441,6 @@ xt that
 ডেন্টিস ?
 ডেফিসিয়েন্সি deficiency
 ডেবরা
-ডেবু ?
 ডেভলপমেন্ট development
 ডেভলপার developer
 ডেভলপিং developing
@@ -69589,8 +69459,7 @@ xt that
 ডের
 ডেরেক
 ডেল
-ডেলি
-ডেলে ?
+ডেলে
 ডেসার ?
 ডো
 ডোকরা
@@ -69602,7 +69471,7 @@ xt that
 ডোমিনিয়ন dominion
 ডোমিনো domino
 ডোরম্যান ?
-ডোলি ?
+ডোলি
 ড্যান
 ড্যানিশ
 ড্যানিস ?
@@ -69626,20 +69495,16 @@ xt that
 থাগ
 থাগস thugs
 থাম
-থামব
+থামব thumb
 থামস thumbs
 থাম্ব thumb
 থার
-থারমাল
 থায় thigh
 থি ?
 থিং thing
 থিংক think
-থিংকার ?
 থিংস things
 থিওরেটিক্যাল ?
-থিওলজি ?
-থিওলজিকাল ?
 থিক ?
 থিকা
 থিঙ্ক think
@@ -69648,12 +69513,10 @@ xt that
 থিভস thieves
 থিম theme
 থিমস themes
-থিরাম ?
+থিরাম
 থিরি
 থিস ?
 থিয়েট্রিক্যাল ?
-থিয়োরি ?
-থিয়োরী ?
 থী ?
 থীম ?
 থেক
@@ -69677,7 +69540,7 @@ xt that
 দস ?
 দা
 দাঁ
-দাইন ?
+দাইন
 দাইরেক্ট direct
 দান
 দাম
@@ -69739,8 +69602,6 @@ xt that
 নভেলস ?
 নম ?
 নমঃ
-নমিনাল ?
-নমিনি ?
 নমিনী
 নমিনেশান
 নম্বর number
@@ -69748,7 +69609,7 @@ xt that
 নয
 নর
 নরম ?
-নরমালি ?
+নরমালি normally
 নর্টে
 নর্থ north
 নর্দার্ণ
@@ -69760,10 +69621,7 @@ xt that
 নাঁচ
 নাইক nick
 নাইচ niche
-নাইটক্লাব ?
 নাইন nine
-নাইনটি
-নাইনটিন্থ ?
 নাইব ?
 নাইস nice
 নাইসা ?
@@ -69781,7 +69639,7 @@ xt that
 নাটি
 নাটের
 নান
-নানস ?
+নানস
 নানি
 নানী
 নাপ ?
@@ -69795,48 +69653,38 @@ xt that
 নামজ
 নামব
 নামযের
-নামিনি ?
 নামেনি ?
 নাম্বা ?
-নাম্বারঃ ?
 নাম্স ?
 নার
-নারভাস
 নার্ভ nerve
 নার্স nurse
 নাল
-নাশনাল ?
 নাসিয়া ?
 নায়ক ?
-নায়ন ?
+নায়ন
 নায়িব ?
 নি ?
 নিঃ
 নিঃস ?
 নিউ new
-নিউক ?
-নিউকামার ?
+নিউক nuke
 নিউজ news
 নিউজঃ
 নিউটন
-নিউবর্ন ?
-নিউরোলজিকাল ?
 নিউরোলজিক্যাল neurological
 নিউলি
 নিউস news
-নিউয়ার ?
 নিঊ
 নিওন neon
 নিক
-নিকল ?
+নিকল
 নিক্কেই
 নিচ
 নিজ
 নিঞ্জা
 নিট
-নিডি ?
 নিদা
-নিদার ?
 নিন ?
 নিনঃ ?
 নিপ ?
@@ -69868,8 +69716,6 @@ xt that
 নীলনদের
 নু
 নুক
-নুডল ?
-নুডলস্ ?
 নুন
 নুর
 নুরল
@@ -69879,16 +69725,12 @@ xt that
 নূন
 নূর
 নূরল
-নেইবার ?
-নেইবারস ?
 নেইম name
 নেইল nail
 নেক neck
 নেচ niche
-নেচারাল ?
 নেচে
 নেজ ?
-নেজাল ?
 নেট net
 নেটওয়ার্ক network
 নেটওয়ার্কস networks
@@ -69910,16 +69752,12 @@ xt that
 নেমেই
 নের
 নেরো narrow
-নেরোলি ?
 নেল nail
 নেশনওয়াইড nationwide
-নেশনাল ?
-নেশান ?
 নেস knees
 নেসন ?
 নেসলে ?
 নেসলের
-নেসেসারি ?
 নেস্টর
 নেস্টেড nested
 নেয়ার
@@ -69934,14 +69772,13 @@ xt that
 নোন known
 নোব ?
 নোবডি nobody
-নোবল ?
+নোবল
 নোবেল Nobel
 নোভা
 নোর
 নোস knows
-নোহোয়্যার ?
 নোয়া
-নোয়ার ?
+নোয়ার
 নৌ
 ন্যাচার ?
 ন্যাট
@@ -69950,9 +69787,8 @@ xt that
 ন্যার ?
 ন্যাশনওয়াইড nationwide
 ন্যাশনালস nationals
-ন্যাশনালিষ্ট ?
 ন্যু ?
-ন্যুজ ?
+ন্যুজ news
 ন্যুডলস needles
 ন্স
 পক
@@ -69962,9 +69798,9 @@ xt that
 পজ ?
 পজিসনে
 পঞ্চ
+পট
 পটা
 পটারি
-পটেনশিয়াল
 পণ
 পণ্ড
 পণ্ডা
@@ -69973,7 +69809,6 @@ xt that
 পনি
 পনীর
 পন্ট ?
-পন্ডস ?
 পন্ডা
 পন্নী
 পপ pop
@@ -70032,8 +69867,6 @@ xt that
 পর্ক ?
 পর্টির
 পর্ণ
-পর্ণগ্রাফি
-পর্ণোগ্রাফি ?
 পর্ন
 পর্ব ?
 পর্বঃ
@@ -70057,7 +69890,6 @@ xt that
 পলিপ ?
 পলিমাটি
 পলিশ polish
-পলিশিং ?
 পলিস police
 পলী ?
 পলে
@@ -70071,7 +69903,7 @@ xt that
 পস pause
 পা
 পাঁ
-পাঁইট ?
+পাঁইট
 পাঁক
 পাঁচ
 পাঁচ্চর
@@ -70080,9 +69912,9 @@ xt that
 পাঁটি
 পাঁশ
 পাঁয়ে
-পাংক ?
+পাংক punk
 পাঃ
-পাই
+পাই pie
 পাইং ping
 পাইঃ ?
 পাইক pike
@@ -70092,24 +69924,17 @@ xt that
 পাইন্ড ?
 পাইপ pipe
 পাইর ?
-পাইরেসী ?
 পাইল pile
 পাইলে
 পাইলেই
 পাইস
 পাইয়ার ?
-পাইয়োনিয়ার ?
 পাউচ pouch
-পাউণ্ড
-পাউয়ার ?
 পাওনিয়ার
 পাওা
 পাওার
 পাওয়া
 পাওয়ার
-পাওয়ারড ?
-পাওয়ারস ?
-পাওয়ারহাউস ?
 পাক
 পাকসে
 পাক্কে
@@ -70118,18 +69943,16 @@ xt that
 পাচ ?
 পাচঁ
 পাজ
-পাজল
-পাজামাস ?
-পাজেল ?
-পাঞ্চ
+পাজল puzzle
+পাঞ্চ punch
 পাঞ্চিং
 পাঞ্জ
 পাট
 পাটন ?
 পাটান
-পাটার ?
+পাটার
 পাটি
-পাট্টার ?
+পাট্টার
 পাট্টি
 পাণ
 পাণি
@@ -70157,34 +69980,28 @@ xt that
 পাপস ?
 পাপার ?
 পাপি ?
-পাপিস ?
 পাপী ?
 পাপ্পি
 পাফ ?
-পাব pub
+পাব
 পাবে
 পাবেই
 পাম palm
 পামকিন
 পাম্প pump
-পাম্পকিন ?
 পায
 পার
 পারক
 পারটি
-পারপল ?
 পারপেচুয়াল
-পারপেল ?
 পারল ?
-পারলর ?
 পারলা
 পারশে
 পারস purse
-পারসেল ?
-পারসোনা ?
+পারসোনাল personal
 পারি
 পারিঃ
-পারিশ ?
+পারিশ
 পারিষদের
 পারিস ?
 পারী ?
@@ -70198,9 +70015,9 @@ xt that
 পার্লম্যান ?
 পার্লা ?
 পার্শ ?
-পার্শিয়াল ?
 পার্স purse
 পার্সলে ?
+পার্সোনাল personal
 পাল
 পালট
 পালন ?
@@ -70208,7 +70025,7 @@ xt that
 পালস pulse
 পালসি ?
 পালস্ pulse
-পালাস ?
+পালাস
 পালিন ?
 পালিশ ?
 পাল্টে
@@ -70228,26 +70045,25 @@ xt that
 পায়ি ?
 পায়ুর
 পায়েস
-পায়োনিয়ার ?
-পি pee
+পি
 পিং ping
 পিংক pink
+পিংকি
 পিআর
-পিআরডি ?
+পিআরডি
 পিই
 পিউ pew
-পিউপিল ?
 পিউর pure
 পিএইচডি PhD
 পিএন
 পিএনআর PNR
+পিএফ PF
 পিও
 পিওর pure
 পিক pick
 পিকক peacock
 পিকল pickle
 পিকস picks
-পিকাপ ?
 পিকি picky
 পিকিং
 পিকে
@@ -70255,13 +70071,11 @@ xt that
 পিগস pigs
 পিগি ?
 পিঙ্ক pink
-পিঙ্কি ?
-পিচ
+পিঙ্কি
+পিচ pitch
 পিচাই
-পিচার ?
-পিচিং ?
 পিজ peas
-পিজন ?
+পিজন pigeon
 পিজা pizza
 পিজি PG
 পিজ্জা pizza
@@ -70270,18 +70084,16 @@ xt that
 পিটা ?
 পিটার
 পিটি
-পিট্টি ?
+পিট্টি
 পিডিএফ PDF
-পিণ্ড ?
+পিণ্ড
 পিন pin
-পিনাকল ?
 পিনে
 পিনেরা
 পিন্স pins
 পিপ ?
 পিপল people
 পিপস ?
-পিপিং ?
 পিপিটি PPT
 পিপ্ল people
 পিম্প pimp
@@ -70298,17 +70110,18 @@ xt that
 পিশে
 পিষতে
 পিষে
-পিষ্টন ?
 পিস piece
-পিসি PC
+পিসি
 পিসিং
+পিসিকে
+পিসির
+পিসে
+পিসেমশাই
 পিয়ান ?
-পিয়ানো
 পিয়ার ?
-পিয়ারস ?
 পিয়ারি ?
 পিয়ারী ?
-পী pee
+পী
 পীক ?
 পীচ
 পীপল people
@@ -70327,7 +70140,6 @@ xt that
 পুলি ?
 পুলিশঃ ?
 পুশ push
-পুশিং ?
 পুষতে
 পুষে
 পুষ্ট
@@ -70341,13 +70153,13 @@ xt that
 পৃঃ
 পৃষ্ট
 পে
+পে-রোল payroll
 পে-স্লিপ payslip
 পেঁচ ?
 পেঁচার ?
 পেঁপে
 পেঁপের
 পেং ping
-পেংগুইন ?
 পেই
 পেইং paying
 পেইজ page
@@ -70366,12 +70178,11 @@ xt that
 পেন pen
 পেনস pains
 পেনি ?
-পেনিক ?
 পেন্টা ?
 পেন্টাগন pentagon
 পেন্স
 পেপ ?
-পেপল ?
+পেপল
 পেপা ?
 পেপাল PayPal
 পেপের
@@ -70382,12 +70193,13 @@ xt that
 পের
 পেরণ
 পেরন ?
-পেরস ?
+পেরস
 পেরি
 পেরিন ?
-পেরিস ?
-পেরী ?
+পেরিস
+পেরী
 পেরেস ?
+পেরোল payroll
 পেল
 পেলিং ?
 পেলেস ?
@@ -70403,7 +70215,7 @@ xt that
 পেয়
 পেয়ং paying
 পেয়ার pair
-পেয়ারী ?
+পেয়ারী
 পেয়ি ?
 পেয়িং paying
 পেয়ে
@@ -70417,7 +70229,6 @@ xt that
 পোকা
 পোকার
 পোজ pose
-পোটেনশিয়াল ?
 পোন pawn
 পোনি pony
 পোপ pope
@@ -70425,7 +70236,6 @@ xt that
 পোর ?
 পোরশে
 পোরস porous
-পোরসেলিন ?
 পোর্ক pork
 পোর্চ porch
 পোর্টা ?
@@ -70434,7 +70244,7 @@ xt that
 পোল poll
 পোলস polls
 পোলা
-পোলেন ?
+পোলেন
 পোলো polo
 পোশ ?
 পোষ
@@ -70442,16 +70252,12 @@ xt that
 পোষন
 পোষেন
 পোষ্টঃ
-পোষ্টকার্ড ?
-পোষ্টার
-পোষ্টাল ?
-পোষ্টিং ?
 পোস pose
 পোস্টপন postpone
 পোস্টপোন postpone
 পোস্টা ?
 পোস্টেরিয়র posterior
-পোয়ার ?
+পোয়ার
 পোয়েট্রি poetry
 প্ন ?
 প্যাঁক
@@ -70459,7 +70265,6 @@ xt that
 প্যাগ ?
 প্যাজ ?
 প্যাটন ?
-প্যাটার্ণ ?
 প্যাটেন ?
 প্যাট্রিওটিক patriotic
 প্যাট্রিয়টিক patriotic
@@ -70489,16 +70294,12 @@ xt that
 প্রন ?
 প্রপ prop
 প্রপস propose
-প্রপেলার ?
-প্রপোজাল ?
 প্রব
+প্রভিডেন্ট provident
 প্রভিশন provision
 প্রম ?
 প্রমিস
-প্রমিসিং ?
 প্রমো
-প্রমোটার ?
-প্রমোশনাল ?
 প্রম্পটার ?
 প্রশন্ন ?
 প্রশান
@@ -70507,19 +70308,15 @@ xt that
 প্রস ?
 প্রসন্ন
 প্রসন্না
-প্রসপার ?
 প্রসপারিটি prosperity
 প্রসিকিউসন ?
 প্রসুন
 প্রসূন
 প্রসেন ?
-প্রসেসরঃ ?
-প্রসেসার ?
 প্রস্ ?
 প্রাইমা ?
 প্রাস ?
 প্রায়ঃশই
-প্রায়র ?
 প্রায়শ
 প্রায়শঃ
 প্রায়সই
@@ -70528,7 +70325,7 @@ xt that
 প্রি pre
 প্রিঁ ?
 প্রিং pouring
-প্রিক prick
+প্রিক
 প্রিজ ?
 প্রিজারভেশন preservation
 প্রিজুডিস prejudice
@@ -70538,10 +70335,8 @@ xt that
 প্রিপারেশন preparation
 প্রিপোন prepone
 প্রিম ?
-প্রিমার ?
+প্রিমার
 প্রিম্যাচিউর ?
-প্রিলিমিনারি ?
-প্রিলিমিনারী ?
 প্রিলুড prelude
 প্রিস ?
 প্রিসিডেন্স precedence
@@ -70549,43 +70344,32 @@ xt that
 প্রী ?
 প্রুপ ?
 প্রে ?
-প্রেইস ?
 প্রেগনেন্সির
 প্রেজেন্ট present
-প্রেটি ?
 প্রেপ
 প্রেম
-প্রেমীর ?
+প্রেমীর
 প্রেস press
 প্রেসিডেনশিয়াল ?
-প্রেস্ক্রাইব ?
-প্রেয়ার ?
 প্রো pro
 প্রোজ pros
 প্রোটিন protein
 প্রোডাক্ট product
 প্রোন prone
 প্রোপাইল ?
-প্রোপেলার ?
-প্রোপোজাল ?
 প্রোপ্রাইটরি proprietary
 প্রোফেশনে
 প্রোব probe
 প্রোবেশন probation
 প্রোভিশন provision
-প্রোমো ?
-প্রোসেসর ?
-প্র্যাকটিশ ?
 প্ল
 প্লস ?
 প্লাই ?
 প্লাক plaque
 প্লাগ plug
 প্লান plan
-প্লানার ?
 প্লান্টি plenty
-প্লাম ?
-প্লামার ?
+প্লাম plum
 প্লাষ্টিক ?
 প্লাস plus
 প্লাসমা ?
@@ -70603,11 +70387,8 @@ xt that
 প্লেনটি
 প্লের ?
 প্লেস place
-প্লেসার ?
-প্ল্যানটি ?
-পয়জন ?
-পয়েণ্ট
-পয়েন্টঃ
+প্লেসার pleasure
+প্ল্যানটি
 ফকেস ?
 ফণা
 ফণি
@@ -70626,9 +70407,8 @@ xt that
 ফরা ?
 ফরাজ ?
 ফরাস ?
-ফরিক ?
+ফরিক
 ফরিদের
-ফরেষ্ট ?
 ফর্টিফায়েড fortified
 ফর্মস ?
 ফর্মা ?
@@ -70642,10 +70422,10 @@ xt that
 ফলস false
 ফলা
 ফলার
-ফলায় ?
+ফলায়
 ফলি
 ফলিং falling
-ফলিক ?
+ফলিক
 ফলের
 ফলোঅনে
 ফলোআপ follow-up
@@ -70661,7 +70441,6 @@ xt that
 ফাঁস
 ফাঁসি
 ফাঁসী
-ফাংশান ?
 ফাঃ ?
 ফাইটা ?
 ফাইট্টা ?
@@ -70674,26 +70453,21 @@ xt that
 ফাকঁ ?
 ফাকিং ?
 ফাগ ?
-ফাঙ্কি ?
 ফাজ
 ফাজি
 ফাটল
 ফাটি
 ফাণ্ড
-ফানা ?
+ফানা
 ফান্ডেশন foundation
 ফাম ?
 ফার
-ফারদার
-ফারমার ?
-ফারো ?
+ফারো
 ফার্ণ
-ফার্দার ?
 ফার্ন ?
 ফার্মাসিউটিক্যালস pharmaceuticals
 ফার্মাসিটিউক্যাল pharmaceutical
 ফার্মাসিটিক্যাল pharmaceutical
-ফার্ষ্ট ?
 ফাল
 ফালি
 ফাষ্ট
@@ -70701,6 +70475,7 @@ xt that
 ফাসি
 ফায়ারিং fearing
 ফিউসান ?
+ফিক্সড fixed
 ফিজিশিয়ান physician
 ফিজিশিয়ানস physicians
 ফিজিশিয়ান্স physicians
@@ -70710,10 +70485,9 @@ xt that
 ফিনলের
 ফিনস ?
 ফিন্যান্সিয়াল financial
-ফিবি ?
+ফিবি
 ফির
 ফিলজফি philosophy
-ফিলম ?
 ফিলা ?
 ফিলামেন্ট filament
 ফিলোসোফিয়া philosophy
@@ -70727,7 +70501,6 @@ xt that
 ফুঃ
 ফুটতে
 ফুটলে
-ফুটিল ?
 ফুটে
 ফুটের
 ফুর
@@ -70750,12 +70523,12 @@ xt that
 ফেইলিউর failure
 ফেইলুর failure
 ফেঞ্চ
-ফেটি ?
+ফেটি
 ফেটে
-ফেট্টি ?
+ফেট্টি
 ফেডোরা fedora
 ফেণী
-ফেদর
+ফেদর feather
 ফেদা ?
 ফেন ?
 ফেনা
@@ -70763,11 +70536,12 @@ xt that
 ফেনী
 ফেবার ?
 ফেব্র ?
+ফেব্রুয়ারী February
 ফেমেন ?
 ফের
-ফেরিস ?
-ফেরেল ?
-ফেরো ?
+ফেরিস
+ফেরেল
+ফেরো
 ফেলতে
 ফেলতেও
 ফেলা
@@ -70779,6 +70553,7 @@ xt that
 ফেলেই
 ফেলেও
 ফেলেনি
+ফেলো
 ফেসি ?
 ফেয়ারলেস fearless
 ফো
@@ -70787,8 +70562,7 @@ xt that
 ফোকর
 ফোকাসড focused
 ফোট ?
-ফোটন ?
-ফোটান ?
+ফোটান
 ফোনিক্স phoenix
 ফোরকে
 ফোরস ?
@@ -70803,11 +70577,9 @@ xt that
 ফ্রাঁ ?
 ফ্রাঁস ?
 ফ্রাঙ্ক
-ফ্রাঞ্চাইজ ?
-ফ্রিঞ্জ ?
+ফ্রায়েড fried
 ফ্রেঞ্জ
 ফ্রেড
-ফ্রেণ্ড ?
 ফ্রেমওয়ার্ক framework
 ফ্রেশওয়াটার freshwater
 ফ্র্যাঙ্ক
@@ -70840,7 +70612,7 @@ xt that
 বঙ্কে
 বঙ্গ
 বজ ?
-বজার ?
+বজার
 বট
 বডার ?
 বডিং ?
@@ -70869,7 +70641,6 @@ xt that
 বমা ?
 বম্ব bomb
 বম্বস bombs
-বম্বার ?
 বম্বে
 বর ?
 বরক
@@ -70884,20 +70655,19 @@ xt that
 বরা
 বরাক ?
 বরাট
-বরিক ?
+বরিক
 বরিস
 বরুরা
 বরুয়া
 বরুয়ার
 বরে
-বরেই ?
+বরেই
 বরেন
 বরো ?
 বরোজ ?
 বরোদার
 বর্
 বর্গ
-বর্গার ?
 বর্জ ?
 বর্জন
 বর্ণ
@@ -70911,7 +70681,6 @@ xt that
 বলনে
 বলব
 বলবঃ
-বলরুম ?
 বলরে
 বলস balls
 বলসে
@@ -70931,7 +70700,6 @@ xt that
 বলোঃ
 বল্
 বল্গা ?
-বল্গার ?
 বল্ল
 বল্লব
 বল্লা
@@ -70939,7 +70707,7 @@ xt that
 বল্লার
 বল্লো
 বশ
-বস boss
+বস
 বসার
 বস্ ?
 বাঁই
@@ -70959,13 +70727,11 @@ xt that
 বাংক ?
 বাই ?
 বাইং buying
-বাইও ?
+বাইও
 বাইক bike
-বাইকার ?
 বাইক্কা ?
 বাইজ buys
 বাইন bin
-বাইনারী ?
 বাইবে ?
 বাইর ?
 বাইরে
@@ -70974,20 +70740,19 @@ xt that
 বাইশ
 বাইস buys
 বাইয়া ?
-বাইয়ার ?
 বাঈ
 বাঈকে
 বাউ
 বাউচার ?
 বাউল ?
-বাউয়েল ?
+বাউয়েল
 বাও ?
-বাওয়াল ?
-বাওয়েল ?
+বাওয়াল
+বাওয়েল
 বাক
 বাকর
 বাকল ?
-বাকস ?
+বাকস
 বাকার
 বাকারি ?
 বাকাল
@@ -70995,7 +70760,7 @@ xt that
 বাক্কার ?
 বাক্স
 বাগ
-বাগস ?
+বাগস bugs
 বাগি
 বাগী
 বাগ্
@@ -71003,7 +70768,7 @@ xt that
 বাঙ্ক bank
 বাঙ্কা ?
 বাঙ্গরা
-বাঙ্গাল ?
+বাঙ্গাল
 বাঙ্গালোর ?
 বাচ
 বাচঁতে
@@ -71021,7 +70786,7 @@ xt that
 বাঞ্চ
 বাটলা ?
 বাটা
-বাটান ?
+বাটান
 বাটার butter
 বাটারফ্লাইয়ে butterfly
 বাটাল ?
@@ -71031,40 +70796,37 @@ xt that
 বাণ
 বাণি
 বাণী
-বাণ্ডিল
 বাথ bath
 বাথটব ?
-বাথরূম ?
 বাদর
 বাদার
 বান ?
 বানর ?
 বানানা
-বানার ?
-বানারস ?
+বানার
+বানারস
 বানি bunny
 বানির
 বানী
 বান্ডার bender
 বান্নার
 বান্নি
-বান্নী ?
+বান্নী
 বাপ
 বাফা ?
 বাফে
 বাব
 বাবল bubble
 বাবি
-বাবিল ?
-বাবেল ?
+বাবিল
+বাবেল
 বাব্বর ?
 বাব্ল bubble
 বাম
 বামবার
-বামার ?
+বামার
 বাম্প bump
 বাম্বার ?
-বাম্বু ?
 বায
 বার
 বারক ?
@@ -71075,7 +70837,7 @@ xt that
 বারজন
 বারণ
 বারন ?
-বারনি ?
+বারনি
 বারনেস ?
 বারবার
 বারবে ?
@@ -71083,7 +70845,7 @@ xt that
 বারস burrows
 বারান ?
 বারাল ?
-বারাস ?
+বারাস
 বারিন ?
 বারির
 বারীণ
@@ -71092,10 +70854,9 @@ xt that
 বারুন ?
 বারো ?
 বারোক
-বারোজ ?
+বারোজ
 বার্ক bark
 বার্গ ?
-বার্গেন ?
 বার্চ birch
 বার্জ bars
 বার্টস ?
@@ -71105,14 +70866,11 @@ xt that
 বার্ন burn
 বার্না ?
 বার্নাড burned
-বার্নার ?
 বার্নি
-বার্নিস ?
+বার্নিস
 বার্নেস ?
 বার্ব barb
-বার্বার ?
 বার্বারা ?
-বার্বিকিউ ?
 বার্ল ?
 বার্স bars
 বাল
@@ -71123,7 +70881,6 @@ xt that
 বালিন ?
 বালে ?
 বাল্ক bulk
-বাল্কি ?
 বাল্ব bulb
 বাশ ?
 বাশঁ
@@ -71159,7 +70916,6 @@ xt that
 বায়োস bows
 বি
 বিং being
-বিংগো ?
 বিঃ
 বিআই
 বিআর
@@ -71175,35 +70931,26 @@ xt that
 বিকস because
 বিকানের
 বিকাম
-বিকামিং ?
 বিকার
 বিকাস
 বিকেল ?
-বিক্স ?
-বিগ
+বিগ big
 বিগরে
 বিগস ?
-বিগার ?
 বিগিন
-বিগিনস ?
-বিগিনিংস ?
-বিগিন্স ?
 বিগ্ন
 বিচ beach
 বিজ
 বিজন
-বিজনিস ?
-বিজন্যাস
 বিজা
 বিজার
-বিজি
+বিজি busy
 বিজিএস
 বিজ্
 বিজ্ঞ
 বিঞ্জ
-বিটন ?
+বিটন
 বিটা
-বিট্রে ?
 বিডা ?
 বিডি
 বিডিও ?
@@ -71211,41 +70958,38 @@ xt that
 বিনস beans
 বিন্
 বিন্স beans
-বিপ
+বিপ beep
 বিপিও BPO
 বিপ্র
 বিবার
 বিবিএ BBA
 বিভর
 বিভা
-বিভার ?
 বিম beam
 বিমস beams
 বিয
 বির
 বিরস
 বিল bill
-বিলং ?
+বিলং belong
 বিলঃ
-বিলড ?
 বিলস bills
 বিলা
-বিলান ?
+বিলান
 বিলাস
 বিলি ?
-বিলিওন ?
+বিলিওন
 বিলিওনিয়ার ?
 বিলিন ?
-বিলিয়ান ?
 বিলীন
 বিলীনের
 বিলো ?
 বিল্ডিঙে ?
 বিল্ডিঙের ?
 বিল্লা
-বিল্লি ?
+বিল্লি
 বিল্স bills
-বিশট ?
+বিশট
 বিশন ?
 বিশপ bishop
 বিষণ
@@ -71263,35 +71007,34 @@ xt that
 বিস্ট্রো bistro
 বিহিন
 বিহীন
-বিহেভিয়ার ?
-বিহেভিয়ারাল ?
+বিহেভিয়র behaviour
+বিহেভিয়ার behaviour
 বিহ্যাভিয়ার ?
 বিয়া ?
-বিয়ার
-বিয়ারস ?
+বিয়ার beer
 বিয়ারার
 বী ?
-বীকন ?
+বীকন beacon
 বীচ beach
 বীজ ?
 বীণ
 বীন
 বীনস beans
-বীভার ?
 বীম beam
 বীর
 বীল ?
-বীয়ার ?
+বীয়ার beer
 বু
 বুঁকে
 বুঁজে
 বুই
 বুক
+বুকড booked
 বুকস books
 বুকস্ ?
 বুকে ?
 বুকেই
-বুগি ?
+বুগি
 বুচ butch
 বুজ ?
 বুটি
@@ -71300,11 +71043,9 @@ xt that
 বুন
 বুনতে
 বুনে
-বুফে
 বুম boom
 বুর ?
 বুরো
-বুর্জুয়া ?
 বুল
 বুলক bullock
 বুলস bulls
@@ -71313,8 +71054,6 @@ xt that
 বুল্লে ?
 বুশ bush
 বুশরা
-বুষ্ট
-বুষ্টার
 বুস bush
 বুয়ার ?
 বৃক্ক
@@ -71329,7 +71068,7 @@ xt that
 বেঁয়ে
 বেং bang
 বেই
-বেইক ?
+বেইক bake
 বেইজ beige
 বেইজমেন্ট basement
 বেইন ?
@@ -71337,7 +71076,6 @@ xt that
 বেইবি
 বেইল ?
 বেইস base
-বেইসবল ?
 বেওয়ার
 বেক ?
 বেকন bacon
@@ -71357,8 +71095,7 @@ xt that
 বেজার ?
 বেজি
 বেজী
-বেঞ্চ
-বেঞ্চমার্ক
+বেঞ্চ bench
 বেঞ্চার
 বেঞ্জ
 বেটা
@@ -71369,7 +71106,7 @@ xt that
 বেন ?
 বেনজ binge
 বেনার
-বেনারস ?
+বেনারস
 বেনিন
 বেনিফিট benefit
 বেনিফিটস benefits
@@ -71384,31 +71121,31 @@ xt that
 বেরন ?
 বেরল ?
 বেরা
-বেরান ?
+বেরান
 বেরার
 বেরি
 বেরির
-বেরিল ?
+বেরিল
 বেরিয়া ?
 বেরিয়ার
 বেরী
 বেরীর
-বেরেন ?
+বেরেন
 বেরো ?
-বেরোন ?
-বের্ন ?
-বেল bell
-বেলকনি ?
+বেরোন
+বের্ন
+বেল
 বেলকুনি
 বেলন
 বেলস bells
 বেলস্ ?
 বেলান ?
 বেলি
-বেলিন ?
+বেলিন
 বেলী
 বেলে
 বেলেন
+বেলের
 বেলো
 বেল্লি ?
 বেল্লে ?
@@ -71418,16 +71155,15 @@ xt that
 বেস base
 বেসন ?
 বেসার ?
-বেসাল ?
 বেসি ?
+বেসিকালি basically
+বেসিক্যালি basically
 বেসিল ?
-বেসেল ?
 বেয় ?
 বেয়ার ?
 বেয়ারা ?
-বেয়ারার ?
 বৈ
-বৈলর ?
+বৈলর
 বো
 বোঁ
 বোঁটার ?
@@ -71445,7 +71181,7 @@ xt that
 বোন্ bone
 বোন্স bones
 বোম bomb
-বোমান ?
+বোমান
 বোমার
 বোম্ব bomb
 বোম্বস ?
@@ -71453,11 +71189,9 @@ xt that
 বোম্বিং ?
 বোম্বে
 বোম্বের
-বোম্যান ?
 বোর bore
 বোরড ?
 বোরন
-বোরবন ?
 বোরো
 বোর্ড board
 বোর্ডেন burden
@@ -71483,13 +71217,11 @@ xt that
 ব্যন ?
 ব্যনারে
 ব্যনারের
-ব্যরিষ্টার
 ব্যস ?
 ব্যস্ ?
 ব্যাংকা ?
 ব্যাকআপ backup
 ব্যাকইয়ার্ড backyard
-ব্যাকগ্রাউণ্ড ?
 ব্যাকটেরিয়ায় bacteria
 ব্যাকট্রিয়া bacteria
 ব্যাকলিট booklet
@@ -71498,19 +71230,16 @@ xt that
 ব্যাক্সটার ?
 ব্যাঙ
 ব্যাঙকে ?
-ব্যাজার ?
 ব্যাটা
-ব্যাটারিঃ ?
-ব্যাটেন ?
+ব্যাটেন
+ব্যাডলি
 ব্যানা ?
 ব্যান্ডেজ bondage
 ব্যান্ডেড bonded
-ব্যাপটিষ্ট
-ব্যাপ্টিষ্ট
 ব্যাব ?
 ব্যারণ
 ব্যারি
-ব্যারেন ?
+ব্যারেন
 ব্যারোনেস ?
 ব্যালেন্টাইন ?
 ব্যাস
@@ -71518,7 +71247,6 @@ xt that
 ব্যুরোক্রেসি ?
 ব্র
 ব্রক broke
-ব্রকলি ?
 ব্রগ berg
 ব্রজ ?
 ব্রঞ্জ
@@ -71538,13 +71266,13 @@ xt that
 ব্রিং bring
 ব্রিউ brew
 ব্রিক brick
-ব্রিগ ?
+ব্রিগ
 ব্রিচ breach
 ব্রিজ bridge
 ব্রিটস ?
 ব্রিস breeze
 ব্রিস্টল
-ব্রীক ?
+ব্রীক brick
 ব্রীচ breach
 ব্রীজ bridge
 ব্রু brew
@@ -71555,7 +71283,6 @@ xt that
 ব্রেক break
 ব্রেকআপ breakup
 ব্রেকফাস্ট breakfast
-ব্রেকাপ ?
 ব্রেট
 ব্রেড bread
 ব্রেথ breath
@@ -71567,9 +71294,7 @@ xt that
 ব্রোকা ?
 ব্রোকোলি ?
 ব্রোস burrows
-ব্র্যাঞ্চ ?
 ব্র্যাড
-ব্র্যাণ্ড ?
 ব্ল
 ব্লঁ ?
 ব্লক block
@@ -71583,11 +71308,9 @@ xt that
 ব্লসম blossom
 ব্লা blah
 ব্লাক black
-ব্লাকমেইল ?
-ব্লাকমেল ?
 ব্লাটার
 ব্লাম ?
-ব্লার ?
+ব্লার blur
 ব্লাশ blush
 ব্লাস blush
 ব্লিং bowling
@@ -71620,15 +71343,13 @@ xt that
 ভগ
 ভট ?
 ভট্ট
-ভডকা ?
 ভরবে
 ভলকানো
 ভলেন্টিয়ার volunteer
-ভল্যুম ?
 ভাঁজ
 ভাঁট
 ভাইজান ?
-ভাইন ?
+ভাইন vine
 ভাইব
 ভাইল vile
 ভাইস vice
@@ -71647,20 +71368,15 @@ xt that
 ভাবিলে
 ভারচুয়াল
 ভারজিন
-ভারসন ?
 ভারি
 ভারী
 ভার্চু
-ভার্চুয়ালি
 ভার্জ verge
 ভার্ডিকে
 ভার্ব ?
-ভার্বাল ?
 ভার্ষন
 ভার্স verse
-ভার্সনঃ ?
 ভার্সান ?
-ভার্সাস ?
 ভাল ?
 ভালঃ
 ভালভ valve
@@ -71673,7 +71389,6 @@ xt that
 ভাল্লি
 ভাস
 ভাসকুলার
-ভাস্কুলার ?
 ভায়লা
 ভায়া ?
 ভায়ো
@@ -71688,29 +71403,23 @@ xt that
 ভিকার
 ভিক্টর
 ভিক্টরিয়া victory
-ভিক্টোরিয়াস victories
 ভিজা ?
-ভিজান ?
-ভিজিবল ?
+ভিজান
 ভিজ্যুয়ালাইজেশন visualization
 ভিটে
 ভিট্টল ?
-ভিডি ?
-ভিডিয়ো ?
+ভিডি
 ভিন
 ভিনস ?
 ভিনসেন্ট
-ভিনিগার ?
-ভিনিল ?
 ভিন্ ?
 ভিন্ন ?
 ভিন্স ?
 ভিপি VP
-ভিভা
-ভিভিড ?
+ভিভা viva
 ভিল ?
 ভিলা villa
-ভিলাস ?
+ভিলাস
 ভিলেন villain
 ভিল্লা ?
 ভিশনারি ?
@@ -71739,27 +71448,21 @@ xt that
 ভূজ
 ভূয়া
 ভেইন vein
-ভেইল ?
+ভেইল veil
 ভেগে
 ভেজান
-ভেঞ্চার
 ভেঞ্চারস
-ভেঞ্চার্স ?
 ভেটেরিনারি veterinary
 ভেটেরিনারী veterinary
 ভেন vein
-ভেনচারস ?
 ভেনম venom
-ভেনাম ?
-ভেনিলা ?
 ভেনিস
-ভেনু
+ভেনু venue
 ভেন্টার venture
 ভেরি very
 ভেরিটি
-ভেরিয়াস ?
 ভেরিয়েন্স variance
-ভেরী ?
+ভেরী very
 ভেল
 ভেলা
 ভেলি ?
@@ -71770,20 +71473,16 @@ xt that
 ভেল্লা ?
 ভেশ ?
 ভেস vase
-ভেসাল ?
 ভেসে
-ভেসেল ?
-ভেসেলস ?
 ভেহিকল
-ভেহিকলস ?
 ভেহিকেল ?
 ভেহিকেলস ?
 ভোগ
 ভোটা ?
 ভোয়া ?
-ভোয়ার ?
+ভোয়ার
+ভ্যাকেন্সি vacancy
 ভ্যানটি
-ভ্যানু ?
 ভ্যান্ডারসে ?
 ভ্যামপায়ার vampire
 ভ্যাম্পায়ার vampire
@@ -71796,18 +71495,17 @@ xt that
 ভ্যু ?
 ভ্লগার ?
 ভয়েজ voice
-ভয়েজার ?
 ভয়েস voice
 মংক ?
 মক
 মকিং mocking
 মগ
 মঙ্ক ?
-মডার্ণ ?
+মটর
+মটরের
 মডিউলার modular
 মডিউলেশন modulation
 মডিফায়েড modified
-মডুল ?
 মড্যুলেশন modulation
 মণ
 মণি
@@ -71816,16 +71514,14 @@ xt that
 মদ্র
 মন
 মনঃ
-মনসুন ?
 মনাস্ট্রি monastery
 মনি
 মনিং moaning
 মনিটরি monetary
 মনো
-মনোপলি ?
 মন্ ?
 মন্টারে ?
-মন্ডি ?
+মন্ডি
 মন্থর ?
 মন্থরা
 মপ ?
@@ -71856,11 +71552,11 @@ xt that
 মর্টগেজ mortgage
 মর্ডরে ?
 মর্ডরের
-মর্লি ?
+মর্মি
+মর্লি
 মল
 মলটি
 মলাইশ
-মলিকিউল ?
 মলিস ?
 মল্ল
 মশানে ?
@@ -71885,7 +71581,7 @@ xt that
 মাইনষের
 মাইনা ?
 মাইনাস minus
-মাইনি ?
+মাইনি
 মাইনে
 মাইনের
 মাইল mile
@@ -71903,14 +71599,14 @@ xt that
 মাক ?
 মাকরি ?
 মাকার ?
-মাকারি ?
+মাকারি
 মাক্রোঁ
 মাক্স ?
 মাগ
 মাঙ্গ
 মাঙ্গা ?
 মাচ much
-মাচিস ?
+মাচিস
 মাচ্চর
 মাজ
 মাজলে
@@ -71918,6 +71614,7 @@ xt that
 মাজারঃ
 মাঞ্জার
 মাট
+মাটন mutton
 মাণ
 মাণিক
 মাণ্ডি
@@ -71927,7 +71624,7 @@ xt that
 মান
 মানঃ
 মানজার ?
-মানথ ?
+মানথ
 মানর ?
 মানস
 মানসন ?
@@ -71938,7 +71635,6 @@ xt that
 মানী money
 মানুভাই
 মানেক ?
-মানেজার ?
 মান্ man
 মান্টোর mentor
 মান্থ month
@@ -71947,13 +71643,14 @@ xt that
 মান্স mans
 মাপ
 মাপসই
-মাফিন
 মাব ?
 মাভেরিক ?
 মাম ?
 মামা
-মামাল ?
-মামি mummy
+মামাল
+মামি
+মামিকে
+মামির
 মামী ?
 মাম্ ?
 মাম্মা ?
@@ -71967,21 +71664,19 @@ xt that
 মারকো
 মারজা ?
 মারটিন
-মারবেল ?
-মারশাল ?
 মারস mars
 মারসেল ?
 মারাক ?
 মারি
-মারিং ?
+মারিং
 মারিয়া
 মারী ?
-মারীয়া ?
+মারীয়া
 মারুন ?
 মারো
 মার্ক mark
 মার্কা
-মার্কি ?
+মার্কি
 মার্কো
 মার্গারেটা margarita
 মার্চ March
@@ -71990,14 +71685,9 @@ xt that
 মার্টা ?
 মার্টিন
 মার্টিনি martini
-মার্টেন ?
-মার্বল ?
-মার্শ ?
-মার্শল ?
-মার্শিয়ান ?
-মার্শেল ?
+মার্টেন
+মার্শ marsh
 মার্স mars
-মার্সাল ?
 মার্সিয়াল ?
 মার্সেল
 মাল
@@ -72005,27 +71695,23 @@ xt that
 মালিকুল
 মাল্টিপ্লায়ার multiplayer
 মাশ ?
-মাশরুম
 মাষ
 মাষ্টার
 মাষ্টারস
 মাষ্টার্স ?
 মাস
-মাসকুলার ?
 মাসকে
 মাসকেই
 মাসটা ?
 মাসর ?
-মাসরুম ?
 মাসল muscle
 মাসা ?
-মাসাই ?
+মাসাই
 মাসাজ
 মাসার
 মাসির
 মাসীর
 মাসুর
-মাসেল ?
 মাস্ mas
 মাস্ক mask
 মাস্কাট
@@ -72039,55 +71725,43 @@ xt that
 মিঁয়ার
 মিঃ
 মিউজ muse
-মিউল ?
+মিউল
 মিউস muse
-মিউসিক ?
-মিউসিয়াম ?
 মিক
 মিকস mix
 মিকি
 মিজ ?
-মিজারেবল ?
 মিঞার
 মিট
-মিটা ?
+মিটা
+মিটি
 মিটিঙের ?
 মিটির
 মিটে
-মিটের ?
-মিট্টি ?
+মিটের
+মিট্টি
 মিডডে
 মিথ myth
-মিথলজি ?
 মিথস myths
-মিথোলজি ?
 মিন ?
-মিনট ?
+মিনট
 মিনস ?
 মিনার ?
-মিনারেলস ?
 মিনি mini
-মিনিমাল ?
 মিনিমালিস্ট minimalist
-মিনিষ্টার ?
-মিনিষ্ট্রি ?
 মিনিস্টারিয়াল ministerial
 মিনিস্ট্রিয়াল ministerial
-মিনেরাল ?
 মিনেসোটার minister
 মিন্ ?
 মিন্টোর mentor
 মিন্স means
 মিম meme
-মিরর
-মিররস ?
+মিরর mirror
 মিরা
 মিরাজ
-মিরার ?
 মিরাশ ?
 মিরোর
 মিল
-মিলকী ?
 মিলকে
 মিলতে
 মিলন
@@ -72099,44 +71773,35 @@ xt that
 মিলানের
 মিলার
 মিলিওনিয়ার ?
-মিলিওনেয়ার ?
 মিলিশিয়া ?
-মিলিয়ান ?
 মিলে
-মিলেন ?
-মিলেনিয়াম ?
-মিলেনিয়াল ?
+মিলেন million
 মিলেনের
 মিল্ক milk
-মিল্কি ?
 মিল্লা ?
-মিল্লার ?
+মিল্লার
 মিল্স mills
 মিশ ?
-মিশনারি ?
 মিশনারিজ ?
-মিশনারিস ?
 মিশান
-মিশিং ?
 মিষ্ট
-মিষ্টার
 মিষ্টি
 মিষ্টিকে
 মিস miss
-মিসচিফ ?
+মিসড missed
 মিসন mission
+মিসম্যাচ mismatch
 মিসর
 মিসরি
 মিসরী
 মিসস misses
 মিসা ?
-মিসেল ?
 মিসেস Mrs
 মিস্ ?
 মিস্টি
 মিস্ট্রিয়াস mistress
 মিয়াঁর
-মিয়াও
+মিয়াও meow
 মিয়ার ?
 মিয়ারা ?
 মী ?
@@ -72159,7 +71824,6 @@ xt that
 মুল
 মুস ?
 মুসার
-মুসিক ?
 মুসুর
 মূর
 মূল
@@ -72179,7 +71843,6 @@ xt that
 মেকআপ makeup
 মেকস makes
 মেকা mecca
-মেকানিকাল ?
 মেকানিকেল ?
 মেকি ?
 মেকী mickey
@@ -72189,7 +71852,6 @@ xt that
 মেজ maze
 মেজর major
 মেজা
-মেজার ?
 মেজে
 মেজোর
 মেজ্জা
@@ -72207,41 +71869,29 @@ xt that
 মেন main
 মেনজ ?
 মেনর ?
-মেনশান ?
 মেনস menace
-মেনার ?
-মেনি ?
+মেনার
+মেনি
 মেনিপুলেশন manipulation
 মেনী ?
-মেনু
+মেনু menu
 মেনে
 মেনেই
 মেনেও
-মেনেজ ?
-মেনেজার ?
-মেনেজেস ?
 মেন্ ?
-মেন্যু ?
 মেন্স mains
 মেপল maple
 মেপে
 মেবি maybe
 মেম memo
-মেমবার ?
-মেমরিয়াল ?
-মেমরী ?
 মেমেন্টো memento
 মেমো memo
-মেমোর ?
 মেমোরিজ ?
-মেমোরিয়েল ?
-মেমোয়ার ?
-মেমোয়ার্স ?
 মের
 মেরি
 মেরিন
 মেরী
-মেরো ?
+মেরো
 মেল mail
 মেলকি
 মেলকে
@@ -72250,9 +71900,9 @@ xt that
 মেলান
 মেলানকলি
 মেলার ?
-মেলিস ?
+মেলিস
 মেলে
-মেলেন ?
+মেলেন
 মেলেস ?
 মেলো
 মেলোডিয়াস melodies
@@ -72260,25 +71910,23 @@ xt that
 মেশ
 মেশা ?
 মেশান ?
-মেশার ?
-মেশিনারী ?
+মেশার
 মেশে
 মেষ
 মেস mess
 মেসকে
 মেসন ?
-মেসা ?
-মেসার ?
-মেসার্স ?
+মেসা
+মেসার
+মেসার্স
 মেসি
 মেসিন ?
 মেসির
-মেসিয়ার ?
-মেসেঞ্জার
+মেসিয়ার
 মেহগনি
 মেয় may
 মেয়র mayor
-মেয়হেম ?
+মেয়হেম
 মেয়া ?
 মেয়ার mayor
 মেয়ে
@@ -72302,9 +71950,7 @@ xt that
 মোন ?
 মোনো
 মোব ?
-মোবাইলঃ ?
 মোবাইলটি ?
-মোবিল ?
 মোভমেন্ট movement
 মোম ?
 মোমা
@@ -72314,8 +71960,8 @@ xt that
 মোরন moron
 মোরলে
 মোরান ?
-মোরেল ?
-মোরো ?
+মোরেল
+মোরো
 মোল ?
 মোল্ডিং molding
 মোশান
@@ -72324,20 +71970,16 @@ xt that
 মোষ্ট
 মোস most
 মোসন ?
-মোসার ?
-মোয়ার ?
+মোসার
+মোয়ার
 ম্প
 ম্ব ?
-ম্যক্স ?
-ম্যগাজিন ?
 ম্যচে
-ম্যজিক ?
 ম্যাঅক ?
 ম্যাক
 ম্যাকরে ?
-ম্যাকা ?
-ম্যাক্র ?
-ম্যাক্রো ?
+ম্যাকা
+ম্যাক্র
 ম্যাক্রোঁ
 ম্যাক্স
 ম্যাগ
@@ -72357,14 +71999,11 @@ xt that
 ম্যানিপুলেট manipulate
 ম্যানিপুলেশন manipulation
 ম্যানিয়া ?
-ম্যানু
-ম্যানুয়ালী ?
 ম্যাপল ?
 ম্যাপেল ?
 ম্যারি
 ম্যারিওন marine
 ম্যাল ?
-ম্যাসেঞ্জার
 ম্যুজে
 ম্যুর ?
 ম্রক
@@ -72404,7 +72043,7 @@ xt that
 যোগ
 যোন zone
 যোশর
-যোয়েল ?
+যোয়েল
 যয়
 রং
 রইল
@@ -72428,17 +72067,16 @@ xt that
 রজার
 রজার্স
 রঞ্জ
-রটেন ?
+রট
 রডি ?
 রণ
 রথ
 রন ?
 রপ ?
 রফা
-রফার ?
+রফার
 রব
 রবার ?
-রবারি ?
 রবিউস ?
 রবিন
 রবীন
@@ -72465,15 +72103,14 @@ xt that
 রাইচ rich
 রাইজ rise
 রাইন
-রাইফ ?
-রাইফেলস্
+রাইফ
 রাইম rhyme
 রাইস rice
 রাইসকে
 রাক ?
 রাকার
 রাকি ?
-রাক্কার ?
+রাক্কার
 রাগ
 রাঙ ?
 রাঙ্গ ?
@@ -72487,13 +72124,10 @@ xt that
 রাণা
 রাণার
 রাথ ?
-রাদার ?
 রান run
-রানঅ্যাওয়ে ?
-রানওয়ে
 রানস runs
 রানা
-রান্ডি ?
+রান্ডি
 রান্ন ?
 রান্না ?
 রান্নার ?
@@ -72507,10 +72141,10 @@ xt that
 রাবরি ?
 রাবল rubble
 রাবা ?
-রাবিন ?
+রাবিন
 রাব্ব ?
 রাব্বা ?
-রাব্বিল ?
+রাব্বিল
 রাভ ?
 রাম ?
 রামজ
@@ -72523,11 +72157,9 @@ xt that
 রাশ
 রাশি
 রাশী
-রাশেস ?
 রাষ্ট
 রাস
 রাসবেরি ?
-রাস্টি ?
 রায়কে
 রায়টা ?
 রায়ন rhino
@@ -72548,9 +72180,7 @@ xt that
 রিকল recall
 রিকার্ড record
 রিকি
-রিকুয়েষ্ট
 রিকোগনিশন recognition
-রিকোভারি ?
 রিকোয়ারমেন্ট requirement
 রিকোয়ার্ড required
 রিক্ rick
@@ -72560,41 +72190,32 @@ xt that
 রিক্রুটমেন্ট recruitment
 রিক্রুটার recruiter
 রিগ ?
-রিগেন ?
-রিগেল ?
+রিগেন
 রিঙ ring
 রিঙ্ক rink
 রিচ reach
 রিচা
-রিচার ?
 রিচার্জ recharge
-রিচিং ?
 রিচুয়াল
 রিজ ridge
-রিজন ?
-রিজনেবল ?
-রিজাইন ?
+রিজন reason
+রিজাইন resign
+রিজাইনড resigned
 রিজার্ভেশন reservation
 রিজিউম resume
 রিজিউমে resume
 রিট
 রিডা ?
 রিদম rhythm
-রিদমিক ?
-রিদ্মিক
 রিন
 রিনা ?
 রিনার
-রিনিউ ?
-রিনিউএবল ?
 রিনু
 রিনো ?
 রিপ rip
 রিপন
 রিপল ripple
-রিপলি ?
 রিপা ?
-রিপের ?
 রিপ্রেজেনটেটিভ representative
 রিপ্রেজেনটেটিভস representatives
 রিপ্রেজেন্ট represent
@@ -72603,8 +72224,6 @@ xt that
 রিপ্রেজেন্টেটিভস representatives
 রিপ্রেজেন্টেশন representation
 রিপ্রেসেন্টেটিভ representative
-রিপ্লি ?
-রিপ্লিস ?
 রিপ্লের ?
 রিফর্মেশন reformation
 রিফা ?
@@ -72615,7 +72234,6 @@ xt that
 রিফ্লাক্স reflex
 রিব ?
 রিবন ribbon
-রিবর্ন ?
 রিবস ribs
 রিবার ?
 রিভ ?
@@ -72627,20 +72245,14 @@ xt that
 রিমাইন্ড remind
 রিমাকে
 রিমান্ড remained
-রিমুভ ?
-রিমুভাল ?
-রিমেমবার ?
-রিমেমবারিং ?
 রির
 রিল real
 রিলি really
-রিলিং ?
 রিলিজড ?
 রিলিজিং ?
 রিলে relay
 রিলেটিভিটি relativity
 রিলেটেড related
-রিলেশান ?
 রিশিডিউল reschedule
 রিশেডিউল reschedule
 রিস
@@ -72649,23 +72261,20 @@ xt that
 রিসিপশন reception
 রিসিপ্ট receipt
 রিসেকশন rejection
-রিসেপশান ?
 রিস্ক risk
 রিস্কেডিউল reschedule
 রিস্টার্ট restart
 রিস্টোরেশন restoration
 রিহাব
-রিহ্যাব ?
 রিয়ার
 রিয়ালাইজেশন realization
+রিয়ালি really
 রিয়ালিজম
-রিয়ালিটি
 রিয়ু
 রিয়েলটি
-রিয়েলাইজ ?
 রিয়েলাইজেশন realization
+রিয়েলি really
 রিয়েলিজম
-রিয়েলিটি
 রিয়েলেটি
 রীচ reach
 রীজ ridge
@@ -72685,10 +72294,9 @@ xt that
 রুনস ruins
 রুপ ?
 রুবি ?
-রুবী ?
+রুবী
 রুম room
 রুমা ?
-রুমার ?
 রুল rule
 রুলস rules
 রুলা ?
@@ -72710,13 +72318,11 @@ xt that
 রেইডিং reading
 রেইন rain
 রেইনফরেস্ট rainforest
-রেইনি ?
-রেইল ?
+রেইল rail
 রেইস race
 রেউস reuse
 রেক wreck
 রেকন reckon
-রেকিট ?
 রেকে
 রেক্স
 রেগ ?
@@ -72729,33 +72335,24 @@ xt that
 রেজন region
 রেজর razor
 রেজা ?
+রেজিউমে resume
 রেজিওনাল ?
 রেজিগনেশন resignation
 রেজিগ্নেশন resignation
-রেজিম ?
-রেজিষ্টার ?
-রেজিষ্টার্ড ?
-রেজিষ্ট্রার
-রেজিষ্ট্রি ?
-রেজিষ্ট্রী ?
 রেজিসটেন্সের
 রেজুমে resume
 রেজোনেন্স ?
 রেজ্যুমে ?
 রেঞ্চ
-রেঞ্জ
-রেঞ্জার
+রেঞ্জ range
 রেঞ্জারস
-রেঞ্জার্স ?
 রেঞ্জিং
 রেটিনাল retinal
-রেডন ?
 রেডিমেড redeemed
 রেডিয়ান ?
-রেডিয়ো ?
-রেডী ?
+রেডী ready
 রেড্ডি
-রেড্ডী ?
+রেড্ডী
 রেণু
 রেন rain
 রেনা ?
@@ -72771,9 +72368,7 @@ xt that
 রেফারেন্সড referenced
 রেব ?
 রেবন ?
-রেবেল ?
 রেভ rev
-রেভারেণ্ড ?
 রেম ram
 রেম্প ramp
 রেযা
@@ -72781,27 +72376,20 @@ xt that
 রেল rail
 রেলটি
 রেলি
-রেলিক ?
-রেলিঙ ?
-রেলিজিয়াস ?
 রেলে
 রেশ ?
-রেশনাল ?
 রেশি ?
-রেশিও ?
 রেষ্ট
 রেস race
 রেসপন্সিবল responsible
 রেসপন্সিবিলিটি responsibility
 রেসি ?
 রেসিডেনশিয়াল ?
-রেসেপি ?
-রেস্কিউ ?
 রেস্টলিং wrestling
 রেস্টুরেন্ট restaurant
 রেহাব
 রেয়ন rain
-রেয়ার ?
+রেয়ার rare
 রো row
 রোঁ
 রোঁলা
@@ -72814,20 +72402,15 @@ xt that
 রোজমেরি ?
 রোজমেরী
 রোজার
-রোজেজ ?
-রোজেস ?
+রোজেস
 রোটা ?
-রোটারী ?
 রোডে
 রোপ ?
 রোব ?
-রোবার ?
 রোবেন ?
 রোম
-রোমন ?
-রোমাণ্টিক
+রোমন
 রোমান
-রোমেন ?
 রোযার
 রোর
 রোল role
@@ -72850,13 +72433,9 @@ xt that
 র্যাপ্টর ?
 র্যাভেন ?
 র্স
-রয়ালটি
-রয়েলটি
-রয়্যালটি ?
 লং long
 লইল loyal
 লইয়া
-লইয়ার ?
 লক lock
 লকার locker
 লকি ?
@@ -72877,8 +72456,6 @@ xt that
 লজিং lodging
 লজিক logic
 লঞ্চ launch
-লঞ্চার
-লঞ্চিং ?
 লঞ্জ
 লণ্ড ?
 লন lawn
@@ -72902,7 +72479,6 @@ xt that
 লাই lie
 লাইং lying
 লাইক like
-লাইকার ?
 লাইজ lies
 লাইটা ?
 লাইন line
@@ -72910,30 +72486,26 @@ xt that
 লাইব ?
 লাইভ live
 লাইম lime
-লাইলি ?
-লাইলী ?
+লাইলি
+লাইলী
 লাইস lies
 লাইসিন ?
 লাইসেন্সড licensed
-লাউঞ্জ
 লাক luck
 লাকি lucky
 লাকী lucky
 লাগ ?
 লাগসই
 লাগসে
-লাগুন ?
 লাঙ ?
 লাঙ্গ
-লাঙ্গুয়েজ ?
 লাজ
 লাজার
 লাজি
-লাঞ্চ
-লাঞ্চটাইম ?
+লাঞ্চ lunch
 লাঞ্চার
 লাট
-লাটে ?
+লাটে
 লান
 লান্চ lunch
 লাপ ?
@@ -72944,18 +72516,12 @@ xt that
 লাবা
 লাবার ?
 লাভ
-লাভড ?
-লাভলি ?
 লাভস
 লাভা ?
-লাভারস ?
-লাভার্স ?
-লাভিং ?
 লাম
 লামা
 লাম্বা ?
 লার liar
-লারনার ?
 লারস
 লার্জ large
 লার্ন learn
@@ -72969,7 +72535,7 @@ xt that
 লায়ন lion
 লায়না ?
 লায়ন্স lions
-লায়লী ?
+লায়লী
 লায়স lies
 লায়া ?
 লায়ার liar
@@ -72983,16 +72549,13 @@ xt that
 লিঃ ?
 লিউ ?
 লিউর lure
-লিওয়ার ?
+লিওয়ার
 লিক leak
 লিকলিকে
 লিকস leaks
 লিকা ?
 লিকার
 লিগ league
-লিগাল ?
-লিগালি ?
-লিগেল ?
 লিঙ ?
 লিঙ্ক link
 লিঙ্গ
@@ -73006,7 +72569,6 @@ xt that
 লিঞ্চ
 লিটন
 লিটা ?
-লিটারেচার ?
 লিটেরেচার ?
 লিডা ?
 লিডিয়ার leader
@@ -73014,9 +72576,7 @@ xt that
 লিন
 লিনচ lynch
 লিনডেন linden
-লিনার ?
 লিনিয়া ?
-লিনেন ?
 লিনের ?
 লিন্ডার lender
 লিন্ডেন linden
@@ -73033,19 +72593,18 @@ xt that
 লিভ leave
 লিভস lives
 লিভা ?
-লিভি ?
+লিভি
 লিম limb
-লিমো ?
+লিমো limo
 লিম্প limp
-লিম্ব ?
+লিম্ব
 লিলি ?
 লিশ leash
-লিষ্ট ?
+লিষ্ট list
 লিস lease
 লিসন listen
 লিসান
 লিসার ?
-লিসেনার ?
 লিয়েন্ডার lender
 লী
 লীক
@@ -73064,7 +72623,6 @@ xt that
 লুজ lose
 লুট
 লুনা lunar
-লুনার ?
 লুপ loop
 লুম ?
 লুর ?
@@ -73078,27 +72636,21 @@ xt that
 লেইং laying
 লেইক lake
 লেইন lane
-লেইবার ?
 লেইস lace
-লেইসি ?
 লেক lake
 লেকর ?
 লেকস lakes
 লেগ leg
 লেগস legs
-লেগাসি ?
 লেগে
 লেগেই
-লেগেসি ?
 লেগ্স legs
-লেঙ্গুয়েজ ?
 লেচ latch
 লেজ
 লেজা
 লেজি ?
 লেজিওন ?
 লেটস let's
-লেটেষ্ট
 লেদা ?
 লেন lane
 লেনন ?
@@ -73109,7 +72661,7 @@ xt that
 লেপটে ?
 লেপ্টে ?
 লেব ?
-লেবর ?
+লেবর
 লেবুর ?
 লেভ live
 লেভা ?
@@ -73122,7 +72674,6 @@ xt that
 লেশ ?
 লেস less
 লেসন lesson
-লেসনার ?
 লেসি lazy
 লেয়ন lane
 লেয়া ?
@@ -73131,7 +72682,6 @@ xt that
 লোং long
 লোক ?
 লোকর
-লোকার ?
 লোকোমেটিভ locomotive
 লোগ ?
 লোগো logo
@@ -73141,7 +72691,7 @@ xt that
 লোব ?
 লোবি ?
 লোভ ?
-লোভার ?
+লোভার
 লোর ?
 লোস loss
 লোসন lotion
@@ -73150,13 +72700,13 @@ xt that
 ল্যাজিও ?
 ল্যাটা ?
 ল্যাডি ?
-ল্যাণ্ড
 ল্যাবোরেটরি laboratory
 ল্যাব্সের
 ল্যাসি ?
 ল্যু lieu
 ল্লা
 শক shock
+শকড shocked
 শকিং shocking
 শটকে
 শটে
@@ -73171,13 +72721,10 @@ xt that
 শা ?
 শাঁই
 শাংহাই
-শাই
+শাই shy
 শাইক ?
 শাইন shine
-শাইনি ?
-শাইনী ?
 শাওয়া
-শাওয়ার
 শাক
 শাকি
 শাট
@@ -73186,25 +72733,24 @@ xt that
 শাব
 শাবল ?
 শাম
-শাম্পু ?
 শার ?
 শারক
-শারিয়া ?
+শারিয়া
 শার্ক shark
 শার্জ ?
 শার্প sharp
 শাল ?
 শায় ?
 শায়ক ?
-শায়ন ?
+শায়ন
 শায়র ?
 শি she
 শিং
-শিউর ?
+শিউর sure
+শিওর sure
 শিক
 শিকর
 শিকার
-শিগার ?
 শিঙ
 শিঙার
 শিঙ্গার ?
@@ -73227,7 +72773,7 @@ xt that
 শিয়ে
 শিয়েরার
 শী ?
-শীকার ?
+শীকার
 শীন ?
 শীপ ship
 শীম ?
@@ -73252,8 +72798,8 @@ xt that
 শে
 শেং ?
 শেইক shake
-শেইভ ?
-শেইম ?
+শেইভ shave
+শেইম shame
 শেক shake
 শেকস shakes
 শেটি
@@ -73296,38 +72842,28 @@ xt that
 শ্যুটিং shooting
 শ্যূটিং shooting
 শ্র
-শ্রাগ ?
-শ্রিম্প ?
+শ্রাগ shrug
 শ্রীন ?
 ষা
 ষাট
 ষে
 ষ্ট
-ষ্টাইল
-ষ্টাডি
 ষ্টাডিজ ?
 ষ্টাফ
 ষ্টার
 ষ্টিল
-ষ্টীমার
-ষ্টেজ ?
 ষ্টেট
-ষ্টেডিয়াম
 ষ্টেপ
 ষ্টোক
 ষ্টোন
 ষ্টোর
 ষ্টোরি
-ষ্ট্যাটাস
-ষ্ট্যাণ্ডার্ড
-ষ্ট্যান্ড ?
-ষ্ট্যাম্প ?
 ষ্ট্রীট
 ষ্ণ
 সং song
 সংকর
 সংগ
-সংগস ?
+সংগস
 সংস ?
 সংস্
 সই
@@ -73337,7 +72873,7 @@ xt that
 সকল
 সকা ?
 সকার soccer
-সকারি ?
+সকারি
 সকাল ?
 সকের
 সক্কল ?
@@ -73371,7 +72907,7 @@ xt that
 সপ্রে ?
 সফর
 সফির
-সফিয়ার ?
+সফিয়ার
 সফের
 সব
 সবজ
@@ -73412,8 +72948,8 @@ xt that
 সরষে
 সরষের
 সরস ?
-সরসিজ ?
-সরি
+সরসিজ
+সরি sorry
 সরুপ
 সরূপ
 সরো
@@ -73429,7 +72965,7 @@ xt that
 সলি ?
 সলিং sling
 সলিন saline
-সলিম ?
+সলিম
 সলিস ?
 সলীম solemn
 সলে ?
@@ -73454,25 +72990,21 @@ xt that
 সাঃ
 সাই ?
 সাইক psych
-সাইকে ?
 সাইকোলোজি ?
 সাইজ size
 সাইন sign
 সাইনআপ sign-up
-সাইনি ?
 সাইন্সের
 সাইবা ?
 সাইম sim
 সাইর sire
-সাইলি ?
+সাইলি
 সাইস says
-সাইসমিক ?
 সাইয়া ?
 সাঈ
 সাঈম
-সাউণ্ড ?
 সাউথ south
-সাউর ?
+সাউর
 সাওর
 সাওয়া ?
 সাওয়ার
@@ -73489,10 +73021,8 @@ xt that
 সাজ
 সাট ?
 সাটন ?
-সাটল ?
 সাটারডে ?
 সাদারণ
-সাদার্ন ?
 সান
 সানজ sons
 সানডের ?
@@ -73504,7 +73034,6 @@ xt that
 সান্স sons
 সাপ ?
 সাপা ?
-সাপার ?
 সাফল
 সাফা
 সাফিন
@@ -73512,14 +73041,10 @@ xt that
 সাবকনসাস ?
 সাবজ ?
 সাবমেরিন submarine
-সাবসক্রাইবার ?
-সাবারবান ?
-সাবার্বান ?
 সাবের
 সাবেরা
-সাব্সক্রাইব ?
 সাভ ?
-সাভান ?
+সাভান
 সাভানা ?
 সাভার ?
 সাভি
@@ -73528,20 +73053,19 @@ xt that
 সামজের
 সামটাইম sometime
 সামটাইমস sometimes
-সামন ?
+সামন
 সামবডি somebody
 সামস sums
-সামহোয়্যার
 সামা
 সামাদের
 সামান ?
-সামান্ন ?
-সামারঃ ?
+সামান্ন
+সামারঃ
 সামারা
-সামারাই ?
-সামারায় ?
+সামারাই
+সামারায়
 সামুট ?
-সামোয়ান ?
+সামোয়ান
 সাম্নের
 সাম্মা ?
 সায্ ?
@@ -73549,21 +73073,16 @@ xt that
 সারকাজম
 সারকার
 সারকাস
-সারকুলার ?
 সারকে
 সারজ ?
-সারফ ?
+সারফ
 সারবার ?
 সারবে ?
-সারভাইভ ?
-সারভাইভর ?
-সারভাইভাল ?
-সারভার ?
 সারভে
 সারস
 সারি ?
 সারিয়া
-সারী ?
+সারী
 সারো ?
 সার্ক
 সার্চ search
@@ -73576,16 +73095,14 @@ xt that
 সার্প sharp
 সার্ব
 সার্ভ serve
-সার্ভাইকাল ?
 সার্ভাইবার ?
 সার্ভিল্যান্স surveillance
-সার্ভেইলেন্স ?
 সার্ভের ?
 সার্স ?
 সাল ?
 সালঃ
 সালটি
-সালন ?
+সালন
 সালফা ?
 সালভে ?
 সালম
@@ -73595,29 +73112,23 @@ xt that
 সালিম ?
 সালী ?
 সালীম ?
-সালুন ?
 সালেক
 সালেম
 সালোঁ
-সালোন ?
 সাল্লি ?
 সাস ?
 সায়
 সায়ক psych
 সায়ন
-সায়নী ?
+সায়নী
 সায়বা ?
 সায়র ?
-সায়ান্স ?
 সায়ার sire
 সায়ি ?
 সি
 সিং
 সিংক sink
-সিংগল ?
-সিংগার ?
 সিংগের ?
-সিংগেল ?
 সিঃ
 সিআই
 সিআর
@@ -73628,19 +73139,18 @@ xt that
 সিএসআর CSR
 সিএসএস CSS
 সিওও COO
+সিওর sure
 সিক sick
 সিকল ?
 সিকা ?
 সিকার
 সিকি
 সিকিওরিটি security
-সিকুয়াল ?
-সিকুয়েল ?
 সিকে ?
 সিকেল ?
 সিকো ?
 সিক্কা ?
-সিক্কার ?
+সিক্কার
 সিগেরেট cigarette
 সিঙ seeing
 সিঙ্ক sink
@@ -73648,7 +73158,6 @@ xt that
 সিজ
 সিজন season
 সিজা ?
-সিজান ?
 সিটিএস cities
 সিটিও CTO
 সিটিসি CTC
@@ -73658,36 +73167,26 @@ xt that
 সিডি CD
 সিডিউল schedule
 সিন scene
-সিনট্যাক্স ?
 সিনমুন ?
 সিনর senior
 সিনরা
 সিনস since
 সিনা
-সিনাগগ ?
-সিনামন ?
 সিনামাটি
 সিনার
-সিনারিও ?
-সিনিওর ?
-সিনেক ?
+সিনিয়র senior
+সিনিয়ার senior
+সিনেক
 সিনেগগে ?
-সিনেমাঃ ?
 সিন্স since
 সিপ sip
-সিবার ?
 সিবিল ?
 সিবেল ?
 সিভি CV
-সিভিআর ?
 সিভির
-সিভিলিয়ান ?
-সিভিয়ার ?
 সিম sim
-সিমপ্লি ?
 সিমলার
 সিমস seems
-সিমিলার ?
 সিমেট্রিক geometric
 সিমেন ?
 সিম্যান ?
@@ -73697,28 +73196,19 @@ xt that
 সিরামিক ceramic
 সিরিন ?
 সিরিল ?
-সিরিশ ?
-সিরিয়াল
-সিরিয়াস
-সিরিয়াসলি
+সিরিশ
 সিরীন ?
-সিরেন ?
 সিরো zero
 সিল seal
 সিলকে
 সিলন ?
 সিলভা
 সিলস seals
-সিলি ?
-সিলিকোন ?
-সিলিণ্ডার ?
+সিলি silly
 সিলেকশান
 সিলেকসন ?
-সিলেবল ?
 সিল্ক silk
 সিল্ভা ?
-সিষ্টার
-সিষ্টেম
 সিস
 সিসন season
 সিসমিক ?
@@ -73726,7 +73216,6 @@ xt that
 সিসিটিভি CCTV
 সিয়া ?
 সিয়ার ?
-সিয়ারস ?
 সিয়ারা ?
 সিয়ে
 সিয়েরা
@@ -73734,7 +73223,6 @@ xt that
 সীকার
 সীজ ?
 সীজন
-সীজার
 সীন
 সীনা ?
 সীম
@@ -73750,47 +73238,38 @@ xt that
 সুইজ sewage
 সুইটস sweets
 সুইপ sweep
-সুইম ?
-সুইমার ?
+সুইম swim
 সুওন ?
 সুক ?
 সুজ
 সুন ?
 সুনজর
 সুনা ?
-সুনামি
 সুনামী
 সুনার
 সুন্নতে
 সুন্না ?
-সুন্নার ?
+সুন্নার
 সুপ soup
 সুপরিসর
 সুপা ?
 সুপারফিসিয়াল superficial
-সুপারভাইজর ?
-সুপারভাইজরি ?
-সুপারভাইসর ?
-সুপারষ্টার ?
-সুপারহিরোস ?
-সুবারবান
 সুম ?
 সুর
 সুরজ ?
 সুরি
 সুরী ?
 সুল ?
-সুশি
+সুশি sushi
 সুশী
 সুস ?
 সুসি ?
 সুয়া ?
-সুয়াং ?
+সুয়াং
 সুয়ান ?
 সুয়ার ?
 সুয়ে
 সুয়েজ sewage
-সুয়েটার ?
 সুয়ের
 সূ
 সূএ
@@ -73805,53 +73284,39 @@ xt that
 সেঃমি
 সেঃমিঃ
 সেই
-সেইক ?
+সেইক sake
 সেইজ sage
-সেইড ?
+সেইড
 সেইন
 সেইপ ?
 সেইবার
 সেইভ save
 সেইম same
 সেইল ?
-সেইলর ?
-সেইলার
 সেক sake
-সেকশান
 সেকি
 সেকেণ্ডারি
 সেক্রেটারিয়েট secretariat
 সেক্সিয়েস্ট sexist
-সেগার ?
 সেঙ্গার ?
 সেজ
-সেঞ্চুরি
-সেঞ্চুরী
 সেটআপ setup
-সেটল ?
+সেটল settle
 সেটার
 সেটারডে
 সেটি
-সেটেল ?
+সেটে
 সেটেলম্যান্ট ?
-সেডান ?
-সেণ্ট ?
-সেণ্টার ?
 সেন ?
 সেনর center
 সেনস sense
-সেনসর ?
-সেনসাস ?
 সেনা
 সেনার
 সেন্ট cent
 সেন্টা ?
-সেন্টারঃ ?
 সেন্টি ?
-সেন্টেনিয়াল ?
 সেন্ডার gender
 সেন্স sense
-সেন্সাস ?
 সেন্সের
 সেপ
 সেফা ?
@@ -73862,22 +73327,19 @@ xt that
 সেবির
 সেবীর
 সেভ save
-সেভারেল ?
 সেভিয়া ?
-সেভের ?
+সেভের
 সেম same
 সেমন salmon
 সেমাই
 সেমি semi
 সেমিট্রি ?
-সেমিনারি ?
-সেমিনারী ?
+সেমিনারী
 সেমিস্টার semester
 সের
 সেরামিক ?
 সেরি
 সেরী sherry
-সেরেমনি ?
 সেরো zero
 সের্জ ?
 সেল sale
@@ -73887,21 +73349,18 @@ xt that
 সেলস্ ?
 সেলা ?
 সেলান
-সেলারি ?
 সেলি
 সেলিন ?
 সেলিব্রিটি celebrity
 সেলিব্রেটি celebrity
-সেলেরি ?
 সেলো
 সেল্যুট ?
 সেল্স sales
 সেস
 সেসন ?
 সেয়ার ?
-সেয়ার্স ?
 সেয়ে
-সো ?
+সো so
 সোঁ
 সোং song
 সোই
@@ -73912,10 +73371,8 @@ xt that
 সোনাটা sonata
 সোনার
 সোনি Sony
-সোনিক ?
 সোপ soap
 সোবা
-সোবার ?
 সোম
 সোর
 সোরস ?
@@ -73928,7 +73385,6 @@ xt that
 সোলি ?
 সোলো solo
 সোস shows
-সোসাল ?
 সোসিওলোজি ?
 সোয় ?
 সোয়া
@@ -73939,7 +73395,6 @@ xt that
 সোয়াম ?
 সোয়ার ?
 সোয়ার্ম ?
-সোয়ালো
 সোয়ে
 সোয়ের
 সোয়েল swell
@@ -73955,7 +73410,6 @@ xt that
 স্কাম scum
 স্কার scar
 স্কাল skull
-স্কালার ?
 স্কি ski
 স্কিং skiing
 স্কিন skin
@@ -73966,7 +73420,6 @@ xt that
 স্কী ski
 স্কীন skin
 স্কীম scheme
-স্কুইরেল ?
 স্কুপ scoop
 স্কুল school
 স্কুলঃ ?
@@ -73981,12 +73434,9 @@ xt that
 স্কোর score
 স্ক্র
 স্ক্রল scroll
-স্ক্রাব ?
-স্ক্রিণ ?
 স্ক্রিনশট screenshot
 স্ক্রিনশর্ট screenshot
 স্ক্রিপ ?
-স্ক্রীণ ?
 স্ক্রু screw
 স্ক্রোল scroll
 স্ক্র্যাপিং ?
@@ -74005,13 +73455,14 @@ xt that
 স্টার্টআপস startups
 স্টালিন stolen
 স্টিলার stellar
-স্টিয়ার ?
 স্টুডিওয় studio
 স্টেটম্যান ?
 স্টেডিয়া steady
 স্টেলা ?
 স্টোকস
 স্টোলেন stolen
+স্ট্যাচুটরি statutory
+স্ট্যাটুটরি statutory
 স্ট্যাডিজ studies
 স্ট্যাণ্ডে
 স্ট্যাবিলাইজেশন stabilization
@@ -74019,11 +73470,9 @@ xt that
 স্ট্যারি ?
 স্ট্যালিন stolen
 স্ট্র
-স্ট্রেঞ্জার
 স্ট্রেসড stressed
 স্ট্রোকে
 স্নাপ ?
-স্নিকারস ?
 স্নেক snake
 স্নেপ ?
 স্নেল snail
@@ -74033,42 +73482,33 @@ xt that
 স্প
 স্পঞ্জ sponge
 স্পন ?
-স্পন্সরশীপ ?
-স্পন্সার ?
 স্পা spa
 স্পাই spy
 স্পান spun
 স্পাম ?
 স্পার spur
-স্পারো ?
 স্পি ?
 স্পিং ?
 স্পিক speak
 স্পিচ speech
 স্পিন spin
-স্পিরিচুয়াল ?
-স্পিরিচুয়ালিটি ?
 স্পিল spill
 স্পিসিজ ?
 স্পীচ speech
 স্পুন spoon
-স্পেক ?
+স্পেক spec
 স্পেন
 স্পেনকে
 স্পেনের
 স্পেল spell
 স্পেশ ?
-স্পেশালিষ্ট ?
-স্পেশিয়াল ?
 স্পেস space
-স্পেসাল ?
 স্পোক spoke
 স্প্রস spurs
 স্প্রি spree
 স্প্রে spray
 স্প্রের ?
 স্প্লেন্ডর splendor
-স্ফিয়ার ?
 স্ব ?
 স্বঃ
 স্বর ?
@@ -74076,16 +73516,14 @@ xt that
 স্ম
 স্মরি ?
 স্মল small
-স্মাগ ?
+স্মাগ smug
 স্মারকে
 স্মিথ
-স্মিয়ার ?
 স্মীথ smith
 স্মুদ ?
 স্মেক smack
 স্মেল smell
 স্মোক smoke
-স্মোকার ?
 স্যর ?
 স্যরি sorry
 স্যাঁক ?
@@ -74147,12 +73585,12 @@ xt that
 হনি ?
 হপ ?
 হপস hops
-হপার ?
+হপার
 হপিং hoping
 হব
 হবস
 হবস্ ?
-হবি hobby
+হবি
 হব্স ?
 হম
 হমস homes
@@ -74163,7 +73601,7 @@ xt that
 হরন
 হরব
 হরমন
-হরর
+হরর horror
 হরষ
 হরা
 হরাস ?
@@ -74171,13 +73609,11 @@ xt that
 হরিজন ?
 হরিবল
 হরী
-হর্ণ
+হর্ণ horn
 হর্ন horn
 হর্নস horns
-হর্মোন ?
 হর্ষ
 হর্স horse
-হর্সপাওয়ার ?
 হল
 হলঃ
 হলকে
@@ -74197,6 +73633,7 @@ xt that
 হাঁটার
 হাঁপ
 হাঁপর
+হাঁফ
 হাঁস
 হাঁসটি
 হাঁয়
@@ -74204,26 +73641,23 @@ xt that
 হাংগার
 হাঃ
 হাই
-হাইওয়ে
-হাইক ?
+হাইক hike
 হাইজ his
-হাইটস্ ?
 হাইড্রুলিক hydraulic
 হাইপ ?
 হাইপোথিসিস ?
-হাইভ ?
+হাইভ hive
 হাইম
 হাইরে
 হাইল
-হাইলি ?
 হাইস his
 হাইয়া ?
-হাইয়ার ?
+হাইয়ার higher
 হাউ how
 হাউজহোল্ড household
 হাউড্রোজেন hydrogen
 হাউস house
-হাও
+হাও how
 হাক
 হাকার
 হাকি
@@ -74244,11 +73678,10 @@ xt that
 হাটঁতে
 হাটস ?
 হাটার
-হাণ্টার
 হাথ ?
 হানস ?
 হানি ?
-হানী ?
+হানী
 হান্স
 হাপ
 হাপর
@@ -74256,13 +73689,12 @@ xt that
 হাপির
 হাপিস ?
 হাফডে half day
-হাব
+হাব hub
 হাবি
 হাবিস
 হাভ
 হাভেন
 হাম ?
-হামবার্গার
 হামার
 হাম্প hump
 হাম্পটি
@@ -74275,18 +73707,14 @@ xt that
 হারমনি
 হারমনিক
 হারস hers
-হারাস ?
+হারাস
 হারি ?
 হার্জ
-হার্ডল ?
 হার্ডিং wording
-হার্ডিন ?
 হার্ডেনিং hardening
 হার্প harp
 হার্ব herb
 হার্বস ?
-হার্বার
-হার্বাল ?
 হার্ম harm
 হার্শ ?
 হার্স hers
@@ -74301,13 +73729,12 @@ xt that
 হাসল ?
 হাসাল
 হাসিল ?
-হাসেল ?
-হাস্কি ?
+হাসেল
 হায়
 হায়রে ?
 হায়া ?
 হায়ার hire
-হায়ারার্কি ?
+হায়ারিং hiring
 হি he
 হিঃ
 হিউজ huge
@@ -74323,30 +73750,26 @@ xt that
 হিথ heath
 হিপ hip
 হিপস hips
-হিপি ?
-হিপ্পি ?
+হিপি hippie
+হিপ্পি hippie
 হিম
-হিমস ?
+হিমস hymns
 হির
-হিরেন ?
+হিরেন
 হিরো hero
-হিরোজ ?
 হিল hill
 হিলস hills
 হিলস্ hills
 হিলা ?
-হিলার ?
 হিলি ?
-হিলো ?
+হিলো
 হিল্লা ?
-হিল্লার ?
+হিল্লার
 হিল্লি ?
-হিষ্ট্রি
 হিস his
 হিস্ ?
 হিস্টরিয়া history
 হিয়ার here
-হিয়ারিং ?
 হী
 হীর
 হীরেন
@@ -74371,7 +73794,6 @@ xt that
 হুস
 হুয় ?
 হুয়াই
-হুয়াট ?
 হুয়াল ?
 হুয়ায়েই
 হুয়ি ?
@@ -74384,27 +73806,26 @@ xt that
 হেঁকে
 হেঁট ?
 হেঁসে
-হেঁসেল ?
+হেঁসেল
 হেং hang
 হেঃ
-হেই
+হেই hay
 হেইজ haze
 হেইডেন hidden
 হেইল hail
 হেইস haze
 হেক ?
-হেকার ?
 হেক্টর
-হেক্স ?
 হেজ ?
-হেজেল ?
+হেজেল
 হেটারোসেক্সুয়াল heterosexual
 হেটে
 হেটেই
 হেটেরোসেক্সুয়াল heterosexual
+হেডকাউন্ট headcount
 হেডা ?
 হেদা ?
-হেদার ?
+হেদার
 হেন ?
 হেনস hence
 হেন্ডেল ?
@@ -74417,9 +73838,8 @@ xt that
 হেব্বী ?
 হেভ have
 হেভি heavy
-হেভী ?
+হেভী heavy
 হেম ?
-হেমার ?
 হেম্প hemp
 হের ?
 হেরন ?
@@ -74429,45 +73849,44 @@ xt that
 হেরো hero
 হেল hell
 হেলথ health
+হেলথি healthy
 হেলথ্ health
+হেলদি healthy
 হেলপ help
 হেলমুট helmet
 হেলস
 হেলিম ?
 হেলে
-হেলো ?
+হেলো hello
 হেল্থ health
 হেল্প help
 হেস ?
-হেসেল ?
-হেস্টি ?
+হেসেল
 হেস্টিং hosting
 হেয়
 হেয়ার hair
-হেয়ারকাট
 হৈ
 হৈল
 হো ?
 হোই
 হোক
-হোক্স ?
 হোগান
 হোজ ?
 হোটে ?
 হোটের ?
 হোপ hope
 হোপস hopes
-হোপার ?
+হোপার
 হোম home
 হোমস homes
 হোমস্ homes
 হোমস্টিড homestead
 হোমা ?
-হোমার ?
+হোমার
 হোমেজ ?
 হোমোসেক্সুয়াল homosexual
 হোম্স homes
-হোরস ?
+হোরস
 হোরা
 হোল whole
 হোলস holes
@@ -74475,7 +73894,7 @@ xt that
 হোলী holy
 হোলো hollow
 হোল্ডে ?
-হোস hose
+হোস
 হোসে
 হোয় ?
 হোয়াই why
@@ -74487,8 +73906,6 @@ xt that
 হোয়েন
 হোয়ের
 হোয়েল whale
-হোয়েলস ?
-হোয়্যার ?
 হ্ম ?
 হ্যলো ?
 হ্যাঁক ?
@@ -74498,17 +73915,16 @@ xt that
 হ্যাগ্রিড agreed
 হ্যাজেন ?
 হ্যাজেল ?
-হ্যাণ্ড
 হ্যানশ ?
+হ্যান্ডওভার handover
 হ্যান্ডশ্যাক ?
 হ্যান্ডিক্যাপড handicapped
 হ্যাপ ?
-হ্যাপির ?
+হ্যাপির
 হ্যাব ?
 হ্যারি
 হ্যারিকেন hurricane
 হ্যালিডে holiday
-হ্যাসট্যাগ ?
 হ্রস ?
 হ্রাস
 ৈ

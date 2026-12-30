@@ -179,9 +179,11 @@ public final class SpokenEnglish {
 
     /** Bengali endings on English words ("অফিসের", "ফাইলগুলো"): the ending, in Banglish, in Bengali letters. The shortest first, so the English word is as long as it can be. */
     private static final String[][] ENDS = {
-            {"ে", "e", "এ"}, {"ের", "er", "এর"}, {"র", "r", "র"}, {"কে", "ke", "কে"}, {"তে", "te", "তে"}, {"েরা", "era", "এরা"}, {"রা", "ra", "রা"}, {"দের", "der", "দের"},
-            {"টা", "ta", "টা"}, {"টি", "ti", "টি"}, {"টার", "tar", "টার"}, {"টায়", "tay", "টায়"}, {"টাকে", "take", "টাকে"}, {"দেরকে", "derke", "দেরকে"},
-            {"গুলো", "gulo", "গুলো"}, {"গুলি", "guli", "গুলি"}, {"গুলোর", "gulor", "গুলোর"}, {"গুলোকে", "guloke", "গুলোকে"}};
+            {"ে", "e", "এ"}, {"ের", "er", "এর"}, {"র", "r", "র"}, {"কে", "ke", "কে"}, {"তে", "te", "তে"}, {"েরা", "era", "রা"}, {"রা", "ra", "রা"}, {"দের", "der", "দের"},
+            {"য়ে", "e", "এ"}, {"য়ের", "er", "এর"}, {"এ", "e", "এ"}, {"এর", "er", "এর"}, {"য়", "y", "য়"},
+            {"টা", "ta", "টা"}, {"টি", "ti", "টি"}, {"টার", "tar", "টার"}, {"টির", "tir", "টির"}, {"টায়", "tay", "টায়"}, {"টাতে", "tate", "টাতে"}, {"টিতে", "tite", "টিতে"},
+            {"টাকে", "take", "টাকে"}, {"টিকে", "tike", "টিকে"}, {"দেরকে", "derke", "দেরকে"},
+            {"গুলো", "gulo", "গুলো"}, {"গুলি", "guli", "গুলি"}, {"গুলোর", "gulor", "গুলোর"}, {"গুলির", "gulir", "গুলির"}, {"গুলোতে", "gulote", "গুলোতে"}, {"গুলোকে", "guloke", "গুলোকে"}};
     static { for (String[] e : ENDS) { e[0] = norm(e[0]); e[2] = norm(e[2]); } }
 
     /** True for a real Bengali word that merely sounds like an English one: it is never matched by sound. */
@@ -211,7 +213,8 @@ public final class SpokenEnglish {
             for (String[] end : ENDS) {
                 if (base.length() <= end[0].length() + 1 || !base.endsWith(end[0])) continue;
                 String stem = base.substring(0, base.length() - end[0].length());
-                if (stem.charAt(stem.length() - 1) == HAS) continue;
+                char last = stem.charAt(stem.length() - 1);
+                if (last == HAS || end[0].charAt(0) == YY && last != 'ং' && !(end[0].length() == 1 && last == 'া')) continue;      // "মিটিংয়ে", "ইন্ডিয়ায়"
                 String s = exact(stem, true);
                 if (s != null) return new String[]{s, end[1] + em, end[2] + emB};
             }
@@ -229,7 +232,7 @@ public final class SpokenEnglish {
         while (m.find()) {
             String w = m.group();
             String[] e = Translit.english(w, text, m.start(), m.end());
-            String r = e == null ? w : e.length == 1 ? e[0] : e[0] + " " + e[2];
+            String r = e == null ? w : e.length == 1 ? e[0] : e[0] + "-" + e[2];
             m.appendReplacement(out, Matcher.quoteReplacement(r));
         }
         m.appendTail(out);

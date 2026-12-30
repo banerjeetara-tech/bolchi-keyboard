@@ -233,12 +233,17 @@ public final class Translit {
     }
 
     /** Bengali words that are English only before "do" or "be" ("বুক করেছি" = booked, but "বুক" = chest; "ডান দিকে" = right side, "ডান হয়ে গেছে" = done). */
-    private static final String[][] BEFORE_DO = {{"বুক", "book"}, {"ডান", "done"}, {"কাট", "cut"}, {"পে", "pay"}, {"মিট", "meet"}, {"টক", "talk"}};
-    private static final Pattern DO = Pattern.compile("^[ ]+(কর|হয়|হবে|হচ্ছে|হলো|হল[ ।.]|হল$)".replace("\u09AF\u09BC", "\u09DF"));
+    private static final String[][] BEFORE_DO = {{"বুক", "book"}, {"ডান", "done"}, {"কাট", "cut"}, {"পে", "pay"}, {"মিট", "meet"}};
+    private static final Pattern DO = Pattern.compile("^[ ]+(কর(?!ে (কাঁপ|কেঁপ|উঠ|ধুক|জ্বল))|হয়|হবে|হচ্ছে|হলো|হল[ ।.]|হল$)".replace("\u09AF\u09BC", "\u09DF"));
+    private static final Pattern OK = Pattern.compile("^([ ,।.!?]*$|[ ,।.!]+(আমি|আমরা|তাহলে|ঠিক|স্যার|ম্যাম|ম্যাডাম|থ্যাংক|বাই|গুড|চলো|চলুন|তবে|নো|ফাইন|ওকে|আসছি|বুঝলাম|বুঝেছি|দেন|তো|হবে)(?![\u0980-\u09E3]))");
+    private static boolean wordAt(String after) { for (int i = 0; i < after.length(); i++) if (after.charAt(i) >= '\u0980') return true; return false; }
+    private static final Pattern MY = Pattern.compile("(আমার|আমাদের|তোমার|তোমাদের|ওর|ওদের|নতুন|পুরনো)[ ]+$");
+    private static final Pattern BOSS = Pattern.compile("^[ ]+(বলে|বলল|বলছ|বলেছ|বললেন|বলেন|ডেকে|ডাকছ|ডাকল|আসে|আসব|আসছ|এসে|এলে|রাগ|ছুটি|জিজ্ঞ|মেল|মেইল|ফোন|অ্যাপ্রুভ)");
+    private static final Pattern CAR = Pattern.compile("^[ ]+(পার্কিং|লোন|সার্ভিস|ওয়াশ|রেন্ট|ইন্স|চালা|কিন|বুক)");
     private static final String[][] BESIDE = {{"আই", "I", ">"}, {"ইট", "it", ">"}, {"মেনি", "many", ">"}, {"মি", "me", "<"}};
     private static final Pattern NEXT = Pattern.compile("^[ ]+([\u0980-\u09E3]+)"), LAST = Pattern.compile("([\u0980-\u09E3]+)[ ]+$");
     /** "ফুল" is a flower, but full before these. */
-    private static final Pattern FULL = Pattern.compile("^[ ]+(টাইম|পেমেন্ট|সাইজ|চার্জ|ভার্সন|স্পিড|স্ক্রিন|নেম|ডিটেল|ডে|স্লিভ|ফর্ম|টিম|ব্যাটারি|ফাইনাল|স্টপ|মার্কস)");
+    private static final Pattern FULL = Pattern.compile("^[ ]+(টাইম|পেমেন্ট|সাইজ|চার্জ|ভার্সন|স্পিড|স্ক্রিন|নেম|ডিটেল|ডে(?![\u0980-\u09E3])|স্লিভ|ফর্ম|টিম|ব্যাটারি|ফাইনাল|স্টপ|মার্কস|ফ্যামিলি|বডি|সেট|নাইট)");
 
     /**
      * The English word this Bengali-letter word stands for at this place of the text: {word} or {word, ending in Banglish, ending in Bengali letters};
@@ -249,8 +254,13 @@ public final class Translit {
         String after = norm(text.substring(to, Math.min(text.length(), to + 24)));
         for (String[] b : BEFORE_DO) if (w.equals(b[0])) return DO.matcher(after).find() ? new String[]{b[1]} : null;
         if (w.equals("ফুল")) return FULL.matcher(after).find() ? new String[]{"full"} : null;
-        // "ওকে" is also "him / her": ok only as the first word of what was said
-        if (w.equals("ওকে")) return text.substring(0, from).trim().isEmpty() ? new String[]{"ok"} : null;
+        // "ওকে" is also "him / her": ok only alone, or before a word that begins an answer. (Never because it is the first word: every pause starts a new text.)
+        if (w.equals("ওকে")) return OK.matcher(after).find() && (after.trim().length() > 0 && wordAt(after) || text.substring(0, from).trim().isEmpty()) ? new String[]{"ok"} : null;
+        // "বস" is also "sit": the boss only with "my / our" before it or when the boss says or does something
+        if (w.equals("বস")) return MY.matcher(text.substring(Math.max(0, from - 16), from)).find() || BOSS.matcher(after).find() ? new String[]{"boss"} : null;
+        if (w.equals("বসকে") || w.equals("বসের")) return new String[]{"boss", w.endsWith("র") ? "er" : "ke", w.endsWith("র") ? "এর" : "কে"};
+        // "কার" is "whose": a car only before these
+        if (w.equals("কার")) return CAR.matcher(after).find() ? new String[]{"car"} : null;
         if (ENGLISH.contains(w)) return new String[]{DICT.get(w)};
         // "আই উইল", "মেনি থ্যাংকস", "কল মি": small words that are English only beside an English word
         for (String[] b : BESIDE) if (w.equals(b[0])) {

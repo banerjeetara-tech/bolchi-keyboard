@@ -1042,8 +1042,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             prefs().edit().putLong("offlineTry", System.currentTimeMillis()).apply();
             new Thread(new Runnable() { @Override public void run() { Offline.autoDownload(); } }).start();
         }
-        if (!Words.ready) new Thread(new Runnable() { @Override public void run() {
+        if (!Words.ready || !SpokenEnglish.ready()) new Thread(new Runnable() { @Override public void run() {
             try { if (!SpokenEnglish.ready()) SpokenEnglish.load(getAssets().open("spoken.txt")); } catch (Throwable t) { saveProblem(t); }     // English words inside Bengali speech
+            if (Words.ready) return;
             try { Words.load(getAssets().open("words.txt")); } catch (Throwable t) { saveProblem(t); }
             try {
                 // once: forget the typos that older versions had saved as "her words" (they blocked auto-correct for good)
@@ -4993,8 +4994,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             try {
                 got = Converter.tidy(said.replaceFirst("^[\\s.\u0964]+", "").trim(), key, mode == MODE_EN);
                 // the AI sometimes answers in Bengali letters although it was given English letters: never written that way
-                if (got != null && !hasBengali(said) && !hasDevanagari(said)) got = latin(got, "AI clean-up");
-                else if (got != null && hasBengali(got)) got = SpokenEnglish.mixed(got);
+                boolean letters = mode == MODE_BN && voiceScript[0] || mode == MODE_HI && voiceScript[1];
+                if (got != null && !letters && !hasBengali(said) && !hasDevanagari(said)) got = latin(got, "AI clean-up");
+                else if (got != null && mode == MODE_BN) got = SpokenEnglish.mixed(got);
             } catch (Throwable t) { got = null; }
             final String out = got;
             handler.post(new Runnable() { @Override public void run() {

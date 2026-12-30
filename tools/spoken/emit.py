@@ -27,6 +27,10 @@ import os
 O2=pickle.load(open('old2.pkl','rb')) if os.path.exists('old2.pkl') else {}
 lines+=[f'{w} {cap(v)}' for w,v in O2.items() if w not in X and w not in ok]
 lines+=[w+(' ?' if w in soft else '') for w in no if w not in X and w not in O2]
+# words that would embarrass her if a sound were misheard: never written, the Bengali stays
+RUDE={'arse','pee','prick','fart','hose','stripper'}
+bn=lambda w:'\u0980'<=w[0]<='\u09ff'
+lines=[(l.split()[0] if bn(l) else '') if len(l.split())>1 and l.split()[1] in RUDE else l for l in lines]; lines=[l for l in lines if l]
 b=sorted((l.encode() for l in set(lines)),key=lambda l:l.split(b' ')[0])
 data=b'\n'.join(b)+b'\n'
 open('/home/claude/bolchi-keyboard/app/src/main/assets/spoken.txt','wb').write(data)
