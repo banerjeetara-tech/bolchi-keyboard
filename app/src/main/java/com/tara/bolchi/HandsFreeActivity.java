@@ -24,7 +24,7 @@ public class HandsFreeActivity extends Sheet {
         super.onCreate(b);
         col.addView(text("Hands free WhatsApp", 22, INK));
         if (off(Smart.HANDS)) { col.addView(text("This is switched off in the Bolchi app.", 15, MUTED)); return; }
-        col.addView(text("Bolchi reads new WhatsApp messages aloud and asks for your answer. Say it, hear it back, and say \u201Chaan\u201D or \u201Cyes\u201D: only then it is sent. Groups are left out.", 15, INK));
+        col.addView(text("Bolchi reads the WhatsApp messages that wait in your notifications, then each new one, and asks for your answer. Say it, hear it back, and say \u201Chaan\u201D or \u201Cyes\u201D: only then it is sent. Groups are left out.", 15, INK));
         col.addView(text("Say \u201Cna\u201D to skip, \u201Cabar\u201D to hear it again, \u201Cbondho koro\u201D to stop.", 15, MUTED));
         state = text("", 15, ACCENT);
         col.addView(state);

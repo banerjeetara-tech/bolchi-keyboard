@@ -8,21 +8,38 @@ import android.service.notification.StatusBarNotification;
 
 /** Sees new notifications, but only after she allowed it in the phone's settings, and hands WhatsApp messages on only while Hands free is running. Everything else is not looked at, nothing is kept. */
 public class HandsFreeEar extends NotificationListenerService {
-    @Override
-    public void onNotificationPosted(StatusBarNotification sbn) {
+    private static volatile HandsFreeEar ear;
+    @Override public void onListenerConnected() { ear = this; }
+    @Override public void onListenerDisconnected() { ear = null; }
+
+    @Override public void onNotificationPosted(StatusBarNotification sbn) { look(sbn, false); }
+
+    /** She has just switched Hands free on: the messages that still wait in the phone's notifications are read first, the last five of each person. */
+    static void waiting() {
+        HandsFreeEar e = ear;
+        if (e == null) return;
+        try {
+            StatusBarNotification[] all = e.getActiveNotifications();
+            if (all == null) return;
+            java.util.Arrays.sort(all, (a, b) -> Long.compare(a.getNotification().when, b.getNotification().when));
+            for (StatusBarNotification s : all) look(s, true);
+        } catch (Throwable ignored) { /* new ones are read all the same */ }
+    }
+
+    private static void look(StatusBarNotification sbn, boolean all) {
         try {
             HandsFreeRun run = HandsFreeRun.now;
             if (run == null || sbn == null || !("com.whatsapp".equals(sbn.getPackageName()) || "com.whatsapp.w4b".equals(sbn.getPackageName()))) return;
             java.util.Set<String> read = run.read.get(sbn.getKey());
             if (read == null) run.read.put(sbn.getKey(), read = new java.util.LinkedHashSet<>());
             HandsFree.Msg m;
-            synchronized (read) { m = message(sbn.getNotification(), sbn.getKey(), read); while (read.size() > 60) read.remove(read.iterator().next()); }
+            synchronized (read) { m = message(sbn.getNotification(), sbn.getKey(), read, all ? 5 : 1); while (read.size() > 60) read.remove(read.iterator().next()); }
             if (m != null) run.arrived(sbn.getKey(), sbn.getNotification().when, m);
         } catch (Throwable ignored) { /* a strange notification: not read */ }
     }
 
-    /** What one person wrote and can be answered from the notification; null for groups, calls, summaries, her own answers and WhatsApp's own notes. `read` = the messages of this chat that were read before. */
-    static HandsFree.Msg message(Notification n, String chat, java.util.Set<String> read) {
+    /** What one person wrote and can be answered from the notification; null for groups, calls, summaries, her own answers and WhatsApp's own notes. `read` = the messages of this chat that were read before; the first time only the newest `most`. */
+    static HandsFree.Msg message(Notification n, String chat, java.util.Set<String> read, int most) {
         if (n == null || (n.flags & (Notification.FLAG_GROUP_SUMMARY | Notification.FLAG_ONGOING_EVENT)) != 0) return null;
         Bundle x = n.extras;
         if (x == null) return null;
@@ -38,7 +55,7 @@ public class HandsFreeEar extends NotificationListenerService {
                 if (!(all[i] instanceof Bundle)) continue;
                 Bundle b = (Bundle) all[i];
                 boolean fresh = read.add(b.getLong("time", 0) + "|" + b.getCharSequence("text"));
-                if (own(b) || b.getCharSequence("text") == null || !fresh || first && i < all.length - 1) continue;        // the first time only the newest: the others were there before
+                if (own(b) || b.getCharSequence("text") == null || !fresh || first && i < all.length - most) continue;        // the first time only the newest: the others were there before
                 t.append(t.length() > 0 ? ". " : "").append(b.getCharSequence("text"));
             }
             if (t.length() == 0) return null;

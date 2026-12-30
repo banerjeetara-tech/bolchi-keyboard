@@ -1335,6 +1335,18 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private boolean sugsPending;
     private final Runnable sugJob = new Runnable() { @Override public void run() { if (sugsPending) paintSugs(); } };
 
+    // She stops typing for a moment: a sum, a date, a reminder that ends in a word ("gratuity 45000 7 years", "3 pm London time") is offered without a space (Tara, 31 Dec, on 163: "I tested all the new
+    // features, but it is not working"; the offers waited for a space that no guide mentioned). Nothing is looked up at a key: only this one look, half a second after the last one.
+    private long restedAt;
+    private final Runnable restJob = new Runnable() { @Override public void run() { restedAt = lastTypeAt; if (layout == 0 && page != PAGE_EMOJI && sugRow != null) paintSugs(); } };
+    private boolean resting() { return restedAt != 0 && restedAt == lastTypeAt; }
+
+    /** Is the word at the cursor a whole one? "3 pm Lond" waits. */
+    private static boolean wholeWord(String w) {
+        String l = w.toLowerCase(java.util.Locale.ROOT);
+        return isUnit(w) || Words.ready && Words.known(l) || l.matches("lpa|pa|pm|am|yrs?|mins?|hrs?|jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec|ist|gmt|utc|est|pst|cet");
+    }
+
     private void paintSugsSoon() {
         sugsPending = true;
         handler.removeCallbacks(sugJob);
@@ -1421,6 +1433,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     private void paintSugs() {
         long r0 = android.os.SystemClock.uptimeMillis();
+        if (!resting()) { handler.removeCallbacks(restJob); handler.postDelayed(restJob, 500); }
         try { paintSugs0(); } finally {
             long r = android.os.SystemClock.uptimeMillis() - r0;
             rowN++; rowSum += r; if (r > rowMax) rowMax = r;
@@ -1654,8 +1667,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         // version 161: one smart offer (a sum, an amount, a reminder ...) in the word row's own place, only when nothing above it is showing
         boolean smart = false;
         if (meaningOffer != null && w.isEmpty() && contactScroll != null && contactScroll.getVisibility() != View.VISIBLE) { showOffer(meaningOffer); smart = true; }
-        else if (w.isEmpty() && !plainField && !uriBox && layout == 0 && !fontOn() && !slotFix[1] && !slotUndo[0] && !slotCalc[1] && !slotMoney
+        else if ((w.isEmpty() || resting() && wholeWord(w)) && !plainField && !uriBox && layout == 0 && !fontOn() && !slotFix[1] && !slotUndo[0] && !slotCalc[1] && !slotMoney
                 && !slotNumFill[0] && !slotNumFill[1] && !slotNumFill[2] && contactScroll != null && contactScroll.getVisibility() != View.VISIBLE) {
+            if (textSeen == null && !w.isEmpty()) { InputConnection ic = getCurrentInputConnection(); CharSequence b = ic == null ? null : ic.getTextBeforeCursor(160, 0); textSeen = b == null ? null : b.toString(); }
             Smart.Offer o = smartFor(textSeen);
             if (o != null) { showOffer(o); smart = true; }
         } else if (plainField && amountBox && fieldClass == EditorInfo.TYPE_CLASS_NUMBER && numTyped.length() >= 5 && !slotNumFill[1] && contactScroll != null && Smart.on(smartOff, Smart.AMOUNT)) {
@@ -2668,6 +2682,14 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     private static final java.util.regex.Pattern OWN_UNIT = java.util.regex.Pattern.compile("([0-9\u09E6-\u09EF\u0966-\u096F][0-9\u09E6-\u09EF\u0966-\u096F,]*(?:\\.[0-9\u09E6-\u09EF\u0966-\u096F]+)?) ?(\u09B2\u09BE\u0996|\u09B2\u0995\u09CD\u09B7|\u0995\u09CB\u099F\u09BF|\u09B9\u09BE\u099C\u09BE\u09B0|\u0932\u093E\u0916|\u0915\u0930\u094B\u0921\u093C|\u0915\u0930\u094B\u095C|\u0915\u0930\u094B\u0921|\u0939\u091C\u093E\u0930|\u0939\u091C\u093C\u093E\u0930)?( ?)$");
 
+    private Smart.Offer scriptOffer() {
+        InputConnection ic = getCurrentInputConnection();
+        CharSequence b = ic == null ? null : ic.getTextBeforeCursor(160, 0);
+        if (b == null || b.length() < 3) return null;
+        Smart.Offer o = smartFor(b.toString());
+        return o != null ? o : Smart.on(smartOff, Smart.AMOUNT) ? amountOffer() : null;
+    }
+
     /** The amount that ends right at the cursor; also written with Bengali or Hindi letters and digits. */
     private Smart.Offer amountOffer() {
         try {
@@ -2714,7 +2736,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             if (t.trim().equals(smartDone)) return null;
             smartDone = null;
             long minute = System.currentTimeMillis() / 60000;
-            if (t.equals(smartText) && minute == smartMinute) return smartLast != null && smartLast.warn && smartLast.kind.equals(Smart.CONTACT) && numTyped.length() > 0 ? null : smartLast;
+            if (t.equals(smartText) && minute == smartMinute) return smartLast != null && smartLast.warn && smartLast.kind.equals(Smart.CONTACT) && numTyped.length() > 0 && !resting() ? null : smartLast;
             smartText = t;
             smartMinute = minute;
             smartLast = Smart.find(t, java.util.Calendar.getInstance(), smartOff, amountBox);
@@ -2726,7 +2748,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 if (!what.equals(smartWhat)) { smartWhat = what; smartShows = 0; }
                 if (++smartShows > 4) smartLast = null;
             } else if (smartLast == null && smartShows > 0 && t.trim().length() < 4) smartWhat = null;
-            if (smartLast != null && smartLast.warn && smartLast.kind.equals(Smart.CONTACT) && numTyped.length() > 0) return null;       // the number is still being typed
+            if (smartLast != null && smartLast.warn && smartLast.kind.equals(Smart.CONTACT) && numTyped.length() > 0 && !resting()) return null;       // the number is still being typed
             return smartLast;
         } catch (Throwable e) { saveProblem(e); return null; }
     }
@@ -4144,21 +4166,30 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private void paintCands0() {
         if (candRow == null) return;
         candRow.removeAllViews();
-        // an amount on the ab -> Bangla / Hindi keys too: "1 lakh" there is written with Bengali letters (Tara, 31 Dec)
-        final Smart.Offer amount = phon.length() == 0 && repairList.isEmpty() && !plainField && !uriBox && !noFix && Smart.on(smartOff, Smart.AMOUNT) ? amountOffer() : null;
+        // the smart offers on the ab -> Bangla / Hindi keys too: before 164 they never showed there
+        final Smart.Offer amount = phon.length() == 0 && repairList.isEmpty() && !plainField && !uriBox && !noFix ? scriptOffer() : null;
         if (amount != null) {
             for (int i = 0; i < amount.chips.size() && i < 3; i++) {
                 final Smart.Chip c = amount.chips.get(i);
-                TextView t = makeKey(c.show, 1f, i == 0 ? cFn : cKey, cInk, 16);
+                TextView t = makeKey(c.show, Math.max(1f, Math.min(3f, c.show.length() / 8f)), i == 0 ? cFn : cKey, cInk, c.show.length() > 14 ? 14 : 16);
+                t.setMaxLines(2);
                 onPress(t, i == 0 ? cFn : cKey, new Runnable() { @Override public void run() { takeOffer(amount, c); paintCands(); } });
                 candRow.addView(t);
-                if (i > 0 || amount.read.isEmpty()) continue;
+                if (i > 0 || amount.read.isEmpty() || amount.chips.size() > 2) continue;
                 TextView lab = new TextView(this);
                 lab.setText(amount.read);
                 lab.setTextColor(cMuted);
                 lab.setTextSize(13);
                 lab.setGravity(Gravity.CENTER);
-                candRow.addView(lab, new LinearLayout.LayoutParams(0, dp(KEY_H + 4), 0.8f));
+                candRow.addView(lab, new LinearLayout.LayoutParams(0, dp(KEY_H + 4), Math.max(0.8f, amount.read.length() / 10f)));
+            }
+            if (amount.chips.isEmpty()) {
+                TextView lab = new TextView(this);
+                lab.setText(amount.read);
+                lab.setTextColor(cInk);
+                lab.setTextSize(14);
+                lab.setGravity(Gravity.CENTER);
+                candRow.addView(lab, new LinearLayout.LayoutParams(0, dp(KEY_H + 4), 4f));
             }
             return;
         }

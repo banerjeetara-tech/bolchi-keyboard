@@ -92,7 +92,8 @@ public class HandsFreeRun extends Service implements HandsFree.World {
             if (!Train.loaded()) Train.load(getSharedPreferences("bolchi", MODE_PRIVATE).getString("trainFix", ""));
             handler.postDelayed(watch, 3000);
             say("\u09B9\u09CD\u09AF\u09BE\u09A8\u09CD\u09A1\u09B8 \u09AB\u09CD\u09B0\u09BF \u099A\u09BE\u09B2\u09C1", "", new Runnable() { @Override public void run() {        // without a Bengali voice it is of no use, and says so before she drives off
-                if (!spoken) { String why = last; off(); last = why; }
+                if (!spoken) { String why = last; off(); last = why; return; }
+                HandsFreeEar.waiting();
             } });
         }
         handler.removeCallbacks(tooLong);
