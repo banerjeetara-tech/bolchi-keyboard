@@ -120,7 +120,8 @@ public final class Smart {
         if (on(off, REMIND)) {
             Remind.Hit h = Remind.find(t, now);
             if (h != null && h.time) {
-                Chip c = new Chip("\u23F0 Remind me: " + new java.text.SimpleDateFormat("EEE d MMM, h:mm a", Locale.ENGLISH).format(h.at.getTime()));
+                Chip c = new Chip("\u23F0 Remind me: " + new java.text.SimpleDateFormat("EEE d MMM, h:mm a", Locale.ENGLISH).format(h.at.getTime())
+                        + (h.abroad ? now.getTimeZone().getID().matches("Asia/(Kolkata|Calcutta)") ? " India time" : " here" : ""));
                 c.at = h.at;
                 return new Offer(REMIND, before).add(c);
             }

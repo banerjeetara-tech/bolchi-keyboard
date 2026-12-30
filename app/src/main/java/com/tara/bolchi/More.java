@@ -174,7 +174,7 @@ public final class More {
 
     // ---- "3 pm London time", "7 pm EST" ----
     private static final Map<String, String> ZONE = new HashMap<>();
-    private static final Pattern ABROAD;
+    private static final Pattern ABROAD, ABROAD_IN, PLACE;
     static {
         String z = "london Europe/London uk Europe/London england Europe/London gmt UTC utc UTC est America/New_York edt America/New_York et America/New_York new_york America/New_York ny America/New_York us_eastern America/New_York eastern America/New_York "
                 + "toronto America/Toronto pst America/Los_Angeles pdt America/Los_Angeles california America/Los_Angeles us_pacific America/Los_Angeles chicago America/Chicago dubai Asia/Dubai uae Asia/Dubai abu_dhabi Asia/Dubai singapore Asia/Singapore sgt Asia/Singapore "
@@ -184,7 +184,18 @@ public final class More {
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < p.length; i += 2) { String k = p[i].replace('_', ' '); ZONE.put(k, p[i + 1]); b.append(i == 0 ? "" : "|").append(k); }
         ABROAD = Pattern.compile("(?<![\\d.:/])(\\d{1,2})(?:[:.](\\d{2}))? ?(am|pm) (?:in |at )?(" + b + ")(?:'?s)?( time| somoy)?$");
+        ABROAD_IN = Pattern.compile("(?<![\\d.:/])\\d{1,2}(?:[:.]\\d{2})? ?(?:am|pm) (?:in |at )?(?:(" + b + ")(?:'?s)? (?:time|somoy)|(gmt|utc|est|edt|et|pst|pdt|sgt|cet))\\b");
+        PLACE = Pattern.compile("\\b(" + b.toString().replace("|et|", "|").replace("|eastern|", "|") + "|bst|cst|aest|jst|gst time)\\b|(?:am|pm) (?!(?:india|indian|ist|kolkata|local|our|my|office|meeting|interview|call|lunch|dinner|class|start|end|the|some|any|good|this|same|that)\\b)[a-z]+ time\\b");
     }
+    /** The zone of a clock time written with a place ("3 pm London time", "7 pm EST"), anywhere in the text. */
+    static TimeZone zoneOf(String text) {
+        Matcher m = ABROAD_IN.matcher(low(text).replaceAll("\\b([ap])\\.m\\.?", "$1m"));
+        return m.find() ? TimeZone.getTimeZone(ZONE.get(m.group(1) != null ? m.group(1) : m.group(2))) : null;
+    }
+
+    /** A place abroad stands somewhere in the text: whose clock is meant cannot be known. */
+    static boolean placeAbroad(String text) { return PLACE.matcher(low(text)).find(); }
+
     private static final String SHORT = "gmt|utc|est|edt|et|pst|pdt|sgt|cet";
 
     public static String[] abroad(String text, Calendar now) {
@@ -197,7 +208,10 @@ public final class More {
         TimeZone there = TimeZone.getTimeZone(ZONE.get(m.group(4))), here = now.getTimeZone();
         Calendar c = Calendar.getInstance(there);
         c.setTimeInMillis(now.getTimeInMillis());
+        Remind.Hit on = Remind.look(text, Remind.midnight(now));                // "5 April 3 pm London time": summer time there on that day
+        if (on != null && on.day) c.set(on.at.get(Calendar.YEAR), on.at.get(Calendar.MONTH), on.at.get(Calendar.DATE));
         int d0 = c.get(Calendar.DAY_OF_YEAR);
+        c.get(Calendar.HOUR_OF_DAY);
         c.set(Calendar.HOUR_OF_DAY, h % 12 + (m.group(3).equals("pm") ? 12 : 0));
         c.set(Calendar.MINUTE, mi);
         c.set(Calendar.SECOND, 0);

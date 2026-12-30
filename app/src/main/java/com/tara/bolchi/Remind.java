@@ -7,7 +7,7 @@ import java.util.regex.*;
 public final class Remind {
     public static final class Hit {
         public Calendar at;
-        public boolean time;
+        public boolean time, day, abroad;      // day: a day was named; abroad: worked out from a place's own clock
     }
 
     static final String[][] WD = {
@@ -102,7 +102,38 @@ public final class Remind {
     static final String N =
             "(\\d{1,3}|ek|dui|duto|tin|char|panch|chhoy|aat|noy|dosh|one|two|three|four|five|six|ten|an|a)";
 
+    /** With a place abroad in the message the moment is worked out from that place's clock ("kal 3 pm London time" is 8:30 PM in India); when the clock is not clear, nothing. */
     public static Hit find(String msg, Calendar now) {
+        java.util.TimeZone z = More.zoneOf(msg);
+        if (z == null) return More.placeAbroad(msg) ? null : look(msg, now);
+        Hit h = look(msg, midnight(now));
+        if (h == null || !h.time) return null;
+        if (!h.day) {
+            Calendar there = Calendar.getInstance(z), as = (Calendar) now.clone();
+            there.setTimeInMillis(now.getTimeInMillis());
+            as.set(there.get(Calendar.YEAR), there.get(Calendar.MONTH), there.get(Calendar.DATE), there.get(Calendar.HOUR_OF_DAY), there.get(Calendar.MINUTE), 0);
+            h = look(msg, as);
+            if (h == null || !h.time) return null;
+        }
+        Calendar c = Calendar.getInstance(z);
+        c.clear();
+        c.set(h.at.get(Calendar.YEAR), h.at.get(Calendar.MONTH), h.at.get(Calendar.DATE), h.at.get(Calendar.HOUR_OF_DAY), h.at.get(Calendar.MINUTE), 0);
+        if (c.getTimeInMillis() <= now.getTimeInMillis()) return null;
+        h.at = (Calendar) now.clone();
+        h.at.setTimeInMillis(c.getTimeInMillis());
+        h.abroad = true;
+        return h;
+    }
+
+    static Calendar midnight(Calendar now) {
+        Calendar c = (Calendar) now.clone();
+        c.set(Calendar.HOUR_OF_DAY, 0);
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        return c;
+    }
+
+    static Hit look(String msg, Calendar now) {
         String t =
                 " "
                         + msg.toLowerCase(Locale.ROOT)
@@ -349,6 +380,7 @@ public final class Remind {
         if (!day && hh < 0) return null;
         Hit h = new Hit();
         h.at = d;
+        h.day = day;
         if (hh >= 0) {
             d.set(Calendar.HOUR_OF_DAY, hh);
             d.set(Calendar.MINUTE, mm);
