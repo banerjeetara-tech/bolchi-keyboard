@@ -255,6 +255,7 @@ public final class Translit {
         for (String[] b : BEFORE_DO) if (w.equals(b[0])) return DO.matcher(after).find() ? new String[]{b[1]} : null;
         if (w.equals("ফুল")) return FULL.matcher(after).find() ? new String[]{"full"} : null;
         // "ওকে" is also "him / her": ok only alone, or before a word that begins an answer. (Never because it is the first word: every pause starts a new text.)
+        if (w.equals("ওকে") && text.substring(0, from).trim().isEmpty() && after.matches("(?s)[,!?].*")) return new String[]{"ok"};      // "ওকে, কাল দেখা হবে"
         if (w.equals("ওকে")) return OK.matcher(after).find() && (after.trim().length() > 0 && wordAt(after) || text.substring(0, from).trim().isEmpty()) ? new String[]{"ok"} : null;
         // "বস" is also "sit": the boss only with "my / our" before it or when the boss says or does something
         if (w.equals("বস")) return MY.matcher(text.substring(Math.max(0, from - 16), from)).find() || BOSS.matcher(after).find() ? new String[]{"boss"} : null;

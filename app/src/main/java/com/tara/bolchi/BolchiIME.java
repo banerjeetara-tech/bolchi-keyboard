@@ -227,6 +227,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 int id = ev.getPointerId(idx);
                 if (a == MotionEvent.ACTION_DOWN) heldKeys.clear();
                 if (a == MotionEvent.ACTION_DOWN || a == MotionEvent.ACTION_POINTER_DOWN) {
+                    if (spaceHeld) {                          // the space comes first, also for judging which letter was meant: a new word begins here
+                        View p0 = keyAt(ev.getX(idx), ev.getY(idx));
+                        if (p0 != null && p0 != spaceKey) finishHeldSpace();
+                    }
                     View k = keyUnderThumb(ev.getX(idx), ev.getY(idx));
                     if (swId != -1) { swId = -1; swiping = false; invalidate(); }   // a second finger: plain typing
                     else if (a == MotionEvent.ACTION_DOWN && k != null && wordsOn() && !emoSearch && letterKeys.contains(k)
@@ -1031,7 +1035,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         try {
             final ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             clipWatch = new ClipboardManager.OnPrimaryClipChangedListener() {
-                @Override public void onPrimaryClipChanged() { try { if (!privateBox && !noFix) noteClip(cm); } catch (Throwable t) { /* clipboard not readable just now */ } }
+                @Override public void onPrimaryClipChanged() { try { if (!(isInputViewShown() && (privateBox || noFix))) noteClip(cm); } catch (Throwable t) { /* clipboard not readable just now */ } }
             };
             if (cm != null) cm.addPrimaryClipChangedListener(clipWatch);
         } catch (Throwable t) { /* no clipboard list on this phone */ }
@@ -1074,8 +1078,12 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             new Thread(new Runnable() { @Override public void run() { Offline.autoDownload(); } }).start();
         }
         if (!Words.ready || !SpokenEnglish.ready()) new Thread(new Runnable() { @Override public void run() {
-            try { if (!SpokenEnglish.ready()) SpokenEnglish.load(getAssets().open("spoken.txt")); } catch (Throwable t) { saveProblem(t); }     // English words inside Bengali speech
-            if (Words.ready) return;
+            if (!Words.ready) loadTypingWords();
+            try { if (!SpokenEnglish.ready()) SpokenEnglish.load(getAssets().open("spoken.txt")); } catch (Throwable t) { saveProblem(t); }     // English words inside Bengali speech (the biggest file: after what typing needs)
+        } }).start();
+    }
+
+    private void loadTypingWords() {
             try { if (!Words.banglishReady()) Words.loadBanglish(getAssets().open("banglish.txt")); } catch (Throwable t) { saveProblem(t); }     // before the word list: no Banglish word is ever changed for want of it
             try { Words.load(getAssets().open("words.txt")); } catch (Throwable t) { saveProblem(t); }
             try {
@@ -1088,7 +1096,6 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 }
             } catch (Throwable t) { saveProblem(t); }
             try { EmojiHints.load(getAssets().open("emoji.txt")); } catch (Throwable t) { saveProblem(t); }
-        } }).start();
     }
 
     private void buildKeys() {
@@ -1692,7 +1699,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     /** She kept her own spelling on purpose: never flag this word again. */
     private void keep(String w) {
-        if (privateBox) return;
+        if (privateBox) { Words.keepForNow(w); return; }        // left alone until the keyboard restarts, written nowhere
         Words.addKept(w);
         Words.addOwn(w);
         prefs().edit().putString("keptWords", Words.keptAsText()).putString("ownWords", Words.ownAsText()).apply();
@@ -4540,6 +4547,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     }
 
     private void startBox(EditorInfo info, boolean restarting) {
+        spaceHeld = false;                       // a space whose finger never lifted belongs to the last box
         phon.setLength(0);
         cands = new ArrayList<>();
         word.setLength(0);

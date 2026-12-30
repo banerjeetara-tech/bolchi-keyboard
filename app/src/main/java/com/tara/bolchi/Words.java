@@ -31,6 +31,13 @@ public final class Words {
         forget();
     }
 
+    /** Kept in a private box: true until the keyboard restarts, never saved. */
+    private static final Set<String> FOR_NOW = new HashSet<>();
+    public static void keepForNow(String w) {
+        synchronized (KEPT) { FOR_NOW.add(w.toLowerCase(Locale.ROOT)); }
+        forget();
+    }
+
     public static String keptAsText() {
         StringBuilder b = new StringBuilder();
         synchronized (KEPT) { for (String w : KEPT) b.append(w).append(' '); }
@@ -38,7 +45,7 @@ public final class Words {
     }
 
     private static boolean isKept(String l) {
-        synchronized (KEPT) { return KEPT.contains(l); }
+        synchronized (KEPT) { return KEPT.contains(l) || FOR_NOW.contains(l); }
     }
 
     /** True when the keyboard may change this word by itself; false for a word she has typed before (then it only prompts). */
@@ -593,7 +600,10 @@ public final class Words {
 
     static {
         // version 144: chat spellings found missing by the sentence tests
-        String[] f = {"thanx", "thanks", "thre", "there", "dint", "didn't", "nxt", "next", "mnts", "minutes", "thru", "through", "whts", "what's", "wats", "what's"};
+        String[] f = {"thanx", "thanks", "thre", "there", "dint", "didn't", "nxt", "next", "mnts", "minutes", "thru", "through",
+                // version 159: slips that are Banglish spellings too
+                "beginer", "beginner", "mangaer", "manager", "favorte", "favorite", "techer", "teacher", "controler", "controller", "thiner", "thinner",
+                "earler", "earlier", "leadder", "leader", "favourte", "favourite", "withaut", "without", "pariod", "period", "manths", "months", "committe", "committee", "whts", "what's", "wats", "what's"};
         for (int i = 0; i + 1 < f.length; i += 2) FIXED.put(f[i], f[i + 1]);
     }
 
@@ -1073,7 +1083,7 @@ public final class Words {
         for (String e : ENDING) if (n >= e.length() + 4 && l.endsWith(e)) { Integer r = rank.get(l.substring(0, n - e.length())); if (r != null && r < 10000) return true; }
         return false;
     }
-    private static final String[] ENDING = {"er", "ke", "te", "ta", "tar", "der", "gulo", "guli"};
+    private static final String[] ENDING = {"ke", "ta", "tar", "der", "gulo", "guli"};      // not "er" and "te": those are mostly slips ("wanter", "starte")
 
     /** True when the word is Bangla/Hindi written in English letters (so she is not writing English just now). */
     public static boolean isDesi(String w) {
