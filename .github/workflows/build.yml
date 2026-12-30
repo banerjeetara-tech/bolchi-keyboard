@@ -85,7 +85,7 @@ jobs:
         run: |
           R=https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download
           curl -sSfLo 161.apk $R/build-281/bolchi-keyboard.apk
-          bash signing/phone.sh update 161.apk bolchi-keyboard.apk
+          SHOW=${{ github.ref != 'refs/heads/main' && 1 || '' }} bash signing/phone.sh update 161.apk bolchi-keyboard.apk
           bash signing/phone.sh refuse 161.apk
           if [ -f oldkey.apk ]; then bash signing/phone.sh refuse oldkey.apk; rm oldkey.apk; fi
       - name: Publish as a release (easy phone download)

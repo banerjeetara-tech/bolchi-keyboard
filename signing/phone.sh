@@ -35,7 +35,16 @@ update)
   $ADB logcat -d -b crash | grep -q "$P" && { $ADB logcat -d -b crash | head -30; die "the Bolchi app crashes"; }
   $ADB shell pidof $P >/dev/null || die "the Bolchi app does not stay open"
   $ADB shell cat /data/data/$P/shared_prefs/bolchi.xml | grep -q kemonacho || die "the learned words are gone after opening"
-  echo "PASS: the update goes in, words, keyboard choice and the app are fine";;
+  # the keyboard itself: tap the first text box of the Bolchi app and see whether Bolchi comes up
+  K=no; for i in 1 2 3 4; do
+    XY=$($ADB exec-out uiautomator dump /dev/tty 2>/dev/null | grep -oE 'class="android.widget.EditText"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/') || true
+    if [ -n "$XY" ]; then set -- $XY; $ADB shell input tap $((($1+$3)/2)) $((($2+$4)/2)); else $ADB shell input swipe 500 1500 500 700; fi; sleep 5
+    if $ADB shell dumpsys input_method | grep -q 'mInputShown=true'; then K=yes; break; fi
+  done
+  [ $K = yes ] || die "the keyboard does not come up"
+  if [ -n "${SHOW:-}" ]; then $ADB exec-out screencap -p > shot.png; (command -v convert >/dev/null && convert shot.png -resize 540x -quality 60 shot.jpg && echo "PICTURE $(base64 -w0 shot.jpg)") || ls -l shot.png; fi
+  $ADB logcat -d -b crash | grep -q "$P" && { $ADB logcat -d -b crash | head -30; die "the keyboard crashes"; }
+  echo "PASS: the update goes in; words, keyboard choice, the app and the keyboard are fine";;
 refuse)
   if O=$($ADB install -r -d "$2" 2>&1); then die "it takes an app signed with the old key"; fi
   echo "refused as it should be: $(echo "$O" | grep -oE 'INSTALL_[A-Z_]+[^]]{0,120}' | head -1)";;
