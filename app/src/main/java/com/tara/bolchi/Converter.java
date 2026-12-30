@@ -405,7 +405,11 @@ final class Converter {
             + "add one, also not when it looks like a wrong English word (ro, to, take, kar, are, bole, ache, hole, ki, na are Bengali). Keep the speaker's own words: change their form, do not replace them with better ones. Keep every number, name and every 'not' / 'na'. Examples: "
             + "'ami kal client ke call korechilam but he don't pick up the phone' becomes 'Ami kal client ke call korechilam, but he didn't pick up the phone.' "
             + "'tumi ki report ta dekhecho i have send it yesterday' becomes 'Tumi ki report ta dekhecho? I sent it yesterday.' "
-            + "'eta ro improved korte hobe' becomes 'Eta ro improved korte hobe.' ";
+            + "'eta ro improved korte hobe' becomes 'Eta ro improved korte hobe.' "
+            // Tara, 31 Dec: "if I say Monday, no to Tuesday ... please take the final one, not whatever I have fumbled"
+            + "When the speaker changes their mind in the middle ('no', 'no no', 'sorry', 'wait', 'I mean', 'na na', 'na sorry', 'thuri', 'mane'), write only the final choice, once, and leave out what was said wrong together with these words: "
+            + "'call the vendor on Monday no Tuesday' becomes 'Call the vendor on Tuesday.' 'cha dao na na coffee' becomes 'Coffee dao.' 'ami bus e jabo na na train e jabo' becomes 'Ami train e jabo.' "
+            + "But a real 'no' or 'na' stays: 'jabo na' means will not go, 'cha na coffee?' asks tea or coffee, 'no problem' and 'I told him no' are no corrections. When in doubt, keep all words. ";
 
     /** The speech cleanup as it worked before version 137: spelling of the English words, slips of the tongue, punctuation. (Hindi tab, mixed sentences.) */
     static String tidy(String text, String key) throws Exception { return tidy(text, key, false); }

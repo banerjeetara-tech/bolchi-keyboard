@@ -6,32 +6,16 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Voice self-correction: "meet at five no sorry six" becomes "meet at six".
- * Simple rules, works inside one spoken stretch (until a pause).
+ * What was said twice, broken words and the marks of a spoken sentence. Self-correction ("Monday no Tuesday") is in FinalChoice.
  */
 public final class Spoken {
     private Spoken() { }
-
-    /** Phrases that mean "I said it wrong, here is the right one". Longer ones first. */
-    private static final String[][] MARKS = {
-            {"sorry", "i", "mean"}, {"no", "i", "mean"}, {"no", "sorry"}, {"oh", "sorry"}, {"no", "wait"},
-            {"i", "mean"},
-            // ("no no" is not in this list any more: "I am going, no no problem at all" lost its words; people say "no no" without correcting anything)
-            {"না", "সরি"}, {"সরি", "না"},
-            {"नहीं", "सॉरी"}, {"सॉरी", "नहीं"}};
-    /** Phrases that throw away everything said before them. */
-    private static final String[][] WIPES = {{"scratch", "that"}, {"delete", "that"}, {"cancel", "that"}};
 
     private static String norm(String t) {
         return t.toLowerCase(Locale.ROOT).replaceAll("[,.!?;:।]", "");
     }
 
-    private static boolean at(List<String> n, int i, String[] m) {
-        if (i + m.length > n.size()) return false;
-        for (int k = 0; k < m.length; k++) if (!n.get(i + k).equals(m[k])) return false;
-        return true;
-    }
-
+    /** A stammer (English): a broken start of the next word goes. */
     public static String fix(String heard) {
         if (heard == null) return "";
         List<String> tok = new ArrayList<>(Arrays.asList(heard.trim().split("\\s+")));
@@ -40,36 +24,6 @@ public final class Spoken {
             String a = norm(tok.get(i)), b = norm(tok.get(i + 1));
             if (a.length() >= 1 && a.length() <= 3 && b.length() > a.length() && b.startsWith(a) && !Words.common(a)) tok.remove(i);
         }
-        for (int round = 0; round < 6; round++) {
-            List<String> n = new ArrayList<>();
-            for (String t : tok) n.add(norm(t));
-            boolean changed = false;
-            search:
-            for (int i = 0; i < tok.size(); i++) {
-                for (String[] m : WIPES) {
-                    if (at(n, i, m)) {
-                        tok = new ArrayList<>(tok.subList(i + m.length, tok.size()));
-                        changed = true;
-                        break search;
-                    }
-                }
-                if (i == 0) continue;
-                for (String[] m : MARKS) {
-                    if (!at(n, i, m) || i + m.length >= tok.size()) continue;
-                    String first = n.get(i + m.length);
-                    int cut = i - 1;                       // default: swap the last word
-                    for (int j = i - 1; j >= Math.max(0, i - 8); j--) {
-                        if (n.get(j).equals(first)) { cut = j; break; }   // she restarted the phrase
-                    }
-                    List<String> out = new ArrayList<>(tok.subList(0, cut));
-                    out.addAll(tok.subList(i + m.length, tok.size()));
-                    tok = out;
-                    changed = true;
-                    break search;
-                }
-            }
-            if (!changed) break;
-        }
         StringBuilder b = new StringBuilder();
         for (String t : tok) { if (b.length() > 0) b.append(' '); b.append(t); }
         return b.toString();
@@ -77,7 +31,7 @@ public final class Spoken {
 
     /** Words that are said twice on purpose. */
     private static final java.util.Set<String> TWICE_OK = new java.util.HashSet<>(Arrays.asList(
-            "very", "so", "no", "bye", "ha", "had", "that", "really", "many", "long", "far", "too", "ok", "okay", "yes", "na", "hi", "bla", "blah", "knock", "more", "again"));
+            "very", "so", "no", "bye", "ha", "had", "that", "really", "many", "long", "far", "too", "ok", "okay", "yes", "na", "hi", "bla", "blah", "knock", "more", "again", "\u09A8\u09BE", "\u09A8\u09CB", "\u0928\u0939\u0940\u0902"));     // (in letters too: "na na" is a sign that she corrects herself)
 
     /** Bengali / Hindi words that are doubled on purpose ("aste aste", "dhire dhire", "choto choto", "baar baar"): the second copy is a real word, not a stutter. */
     private static final java.util.Set<String> REDUP = new java.util.HashSet<>(Arrays.asList((
