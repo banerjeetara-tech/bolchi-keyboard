@@ -10,15 +10,17 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
 - Every push to `main` makes GitHub Actions build an APK and publish a release `build-N` with `bolchi-keyboard.apk`.
   Push to `next` to test-compile without a release. Add `[skip ci]` to commits that change only docs.
 - Signing, from version 162 on: the app is built unsigned and signed by `signing/sign.sh` on GitHub with the NEW key, from two locked secrets (`BOLCHIKEY` = the locked key text, `BOLCHICODE` = the 18 numbers that open it). Nobody but Tara has them:
-  she made the key on her own page "Bolchi key maker", the spare file is in her Drive, the numbers are on her paper. Never ask for either, never print them, never add a step to `build.yml` that could show them.
+  she made the key on her own page "Bolchi key maker", she keeps the spare file and has the numbers on paper. Never ask for either, never print them, never add a step to `build.yml` that could show them.
   The OLD key (`app/bolchi.keystore`, up to 161) has been public since the first build: it only writes the handover note (APK signing lineage: old key = "installed data" only, NO rollback) and must never sign an app again.
   `signing/gate.sh` stops a release unless the signer is the new key alone, the note is old then new, and the old key has no other right. Do not loosen it: a wrong note locks her out of updates or leaves the old key working.
-  `signing/expected-key` names the key (8 signs, the name the key page showed her). Before the first release put there exactly what SHE reports; `sign.sh` signs with no other key.
+  `signing/expected-key` names the key (8 signs, the name the key page showed her). It is 7E5BB777 since the first release with it (162); `sign.sh` signs with no other key. (4EE2ABFC was a first try, never used.)
+  `signing/handover.lineage` is the handover note from that release (public). Every later release must carry exactly this note: never delete or remake it.
+  Branches cut before 162 must be moved onto `main` before a release: an app signed with the old key is refused by a phone that has 162.
   Without the secrets, or without that file, a push to `main` makes no release (the sign job stops). A branch run signs once with throwaway keys and publishes nothing; never hand out a file from a branch run.
 - Bump `versionCode`/`versionName` in `app/build.gradle` for each release. GitHub's build number runs ahead of the app version.
 - No Android SDK in Claude's workspace: only GitHub can compile. Pure-Java parts (`Words`, `EmojiHints`, `Calc`, `Spoken`, translit) can be tested locally with `javac`.
   The WHOLE keyboard can also run on a PC: Robolectric 4.18.1 + its `android-all` jar from Maven Central, compile against the plain `android-all` jar, send real multi-touch MotionEvents to `KeyArea` (done for version 159).
-- Latest release: **app version 161 = build-281** (30 Dec 2026; 160 was never released on its own, it is inside 161). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
+- Latest release: **app version 162 = build-287** (30 Dec 2026; first one with the new key; not yet tried on her phone). Before it: 161 = build-281. Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
 - Cloud sessions work on their own branch (`ccr-...`). To compile-check without a release, run the workflow on that branch (GitHub Actions `workflow_dispatch`
   of `build.yml`, about 1 minute). To release, fast-forward `main` to the branch. A head commit with `[skip ci]` makes NO build, so the last commit pushed to `main` must not carry it.
 
