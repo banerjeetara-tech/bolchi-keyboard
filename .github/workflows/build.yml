@@ -1,7 +1,7 @@
 name: Build Bolchi Keyboard APK
 on:
   push:
-    branches: [main, next, ccr-new-key]
+    branches: [main, next]
   workflow_dispatch:
 permissions:
   contents: read

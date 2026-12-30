@@ -17,6 +17,10 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   `signing/handover.lineage` is the handover note from that release (public). Every later release must carry exactly this note: never delete or remake it.
   Branches cut before 162 must be moved onto `main` before a release: an app signed with the old key is refused by a phone that has 162.
   Without the secrets, or without that file, a push to `main` makes no release (the sign job stops). A branch run signs once with throwaway keys and publishes nothing; never hand out a file from a branch run.
+- Version 163 repairs 162, which NO phone with an older Bolchi takes (her phone, 30 Dec 2026: "App not installed"; Android 17: INSTALL_FAILED_DUPLICATE_PERMISSION). A helper library (androidx.core)
+  adds a permission of Bolchi's own; Android lets a changed key redeclare it only if the old key has the "permission" right, which it must not get. So the manifest removes it (`tools:node="remove"`). Never declare a `<permission>`.
+  Lesson: signature checks on a computer are not an install. `signing/phone.sh` now installs the public 159 and 161 on an Android 17 emulator on GitHub, updates them, checks words, keyboard choice, app and keyboard, and tries the old key;
+  on `main` this runs with the finished file BEFORE it is published. Not covered there: Samsung's own changes, Play Protect.
 - Bump `versionCode`/`versionName` in `app/build.gradle` for each release. GitHub's build number runs ahead of the app version.
 - No Android SDK in Claude's workspace: only GitHub can compile. Pure-Java parts (`Words`, `EmojiHints`, `Calc`, `Spoken`, translit) can be tested locally with `javac`.
   The WHOLE keyboard can also run on a PC: Robolectric 4.18.1 + its `android-all` jar from Maven Central, compile against the plain `android-all` jar, send real multi-touch MotionEvents to `KeyArea` (done for version 159).
