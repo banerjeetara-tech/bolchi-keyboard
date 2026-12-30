@@ -582,6 +582,7 @@ final class Converter {
         } else if (haveGoogle) why.append("Gemini: skipped (failed lately). ");
         for (Prov p : LAST) {
             if (tooLate(t0, 26000)) break;
+            if (wish.skip != null && p == POLLINATIONS) continue;             // a second opinion never goes to the open service that needs no key
             String r = p.name.equals(wish.skip) ? null : viaProv(p, why, instruction, text);
             if (r != null) return r;
         }

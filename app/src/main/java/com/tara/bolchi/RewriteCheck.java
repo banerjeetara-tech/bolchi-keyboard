@@ -80,7 +80,7 @@ final class RewriteCheck {
             if (t.equals(was)) break;
         }
         if (src.indexOf('*') < 0) t = t.replaceAll("\\*\\*(\\S(?:[^*]*\\S)?)\\*\\*", "$1").replaceAll("(?<![\\w*])\\*(\\S(?:[^*\\n]*\\S)?)\\*(?![\\w*])", "$1");
-        if (src.indexOf('\u2014') < 0 && src.indexOf('\u2013') < 0) t = t.replaceAll("\\s*\u2014\\s*", ", ");              // she never writes the long dash
+        if (src.indexOf('\u2014') < 0 && src.indexOf('\u2013') < 0) t = t.replaceAll("(?<=\\d)\\s*\u2014\\s*(?=\\d)", "-").replaceAll("\\s*\u2014\\s*", ", ");              // she never writes the long dash
         // "[Your Name]" alone on the last line, "Dear [Name],": taken off, what is left is whole
         if (!HOLE.matcher(src).find()) {
             t = t.replaceAll("(?s)(\\n\\s*" + HOLE.pattern() + "[.,]?\\s*)+$", "").trim();
@@ -238,7 +238,7 @@ final class RewriteCheck {
     /** Every number written with digits, by its value: 3:00 = 3, 5.30 = 5:30, 50k = 50,000. */
     private static Map<String, String> digits(String s0) {
         Map<String, String> out = new java.util.LinkedHashMap<>();
-        Matcher m = DIGITS.matcher(ascii(s0).replaceAll("(?i)\\b(2m[a-z]+|2day|2nite|gr8|b4|l8r?|m8|w8)\\b", " "));
+        Matcher m = DIGITS.matcher(ascii(s0).replaceAll("(?i)\\b(2m[a-z]+|2day|2nite|gr8|b4|l8r?|m8|w8|1stly|2ndly|3rdly|sum1|some1|any1|every1|no1|2gether|4ever|4got)\\b|\\b2(?=\\s+(?:u|ur|you|your|me|him|her|them|go|talk|see|meet|be|do|get|ask|tell|know|come|send|make|check|discuss|speak|say|call|buy|pay)\\b)|\\b4(?=\\s+(?:u|ur|you|your|me|my|the|this|that|us|him|her|them)\\b)", " "));
         while (m.find()) {
             String t = m.group(1), k = m.group(2) == null ? "" : m.group(2).toLowerCase(Locale.ROOT);
             String v = t.matches("\\d{1,3}(,\\d{2,3})+(\\.\\d+)?") ? t.replace(",", "") : t.replace(':', '.').replace(',', '.');
@@ -256,6 +256,23 @@ final class RewriteCheck {
     }
 
     private static String allDigits(String s) { return ascii(s).replaceAll("\\D", ""); }
+
+    /** 5.30 pm = 17:30, 0600 hrs = 6. */
+    private static void clock(String text, Set<String> keys, Set<String> to) {
+        boolean pm = halves(text).contains("p");
+        for (String k : keys) {
+            if (!k.matches("\\d{1,4}(\\.\\d{1,2})?")) continue;
+            double v = Double.parseDouble(k);
+            java.math.BigDecimal d = new java.math.BigDecimal(k);
+            if (v >= 13 && v < 24) to.add(d.subtract(new java.math.BigDecimal(12)).toPlainString());
+            else if (pm && v < 12) to.add(d.add(new java.math.BigDecimal(12)).toPlainString());
+            else if (v >= 100 && v < 2400 && v % 100 < 60 && text.toLowerCase(Locale.ROOT).matches("(?s).*\\d\\s*(hrs|hours)\\b.*")) {
+                java.math.BigDecimal h = d.movePointLeft(2).stripTrailingZeros();
+                to.add(h.toPlainString());
+                if (v >= 1300) to.add(h.subtract(new java.math.BigDecimal(12)).stripTrailingZeros().toPlainString());
+            }
+        }
+    }
 
     /** Amounts and times said in several words: du hajar = 2000, half past six = 6.30, quarter to nine = 8.45. */
     private static void spoken(List<W> l, Set<String> to) {
@@ -318,6 +335,8 @@ final class RewriteCheck {
         spoken(b, sy);
         wx.addAll(sx);
         wy.addAll(sy);
+        clock(src, x.keySet(), wx);
+        clock(out, y.keySet(), wy);
         Set<String> half = new HashSet<>(sx), half2 = new HashSet<>(sy);
         half.retainAll(y.keySet());                                    // "half past 4" came back as 4:30: the 4 is not lost
         half2.retainAll(x.keySet());
@@ -363,7 +382,7 @@ final class RewriteCheck {
                 "Thursday thursday thu thurs brihospotibar guruvar \u09AC\u09C3\u09B9\u09B8\u09CD\u09AA\u09A4\u09BF\u09AC\u09BE\u09B0 \u0917\u0941\u0930\u0941\u0935\u093E\u0930", "Friday friday fri shukrobar sukrobar shukravar \u09B6\u09C1\u0995\u09CD\u09B0\u09AC\u09BE\u09B0 \u0936\u0941\u0915\u094D\u0930\u0935\u093E\u0930",
                 "Saturday saturday shonibar sonibar shanivar \u09B6\u09A8\u09BF\u09AC\u09BE\u09B0 \u0936\u0928\u093F\u0935\u093E\u0930", "Sunday sunday robibar ravivar itwar \u09B0\u09AC\u09BF\u09AC\u09BE\u09B0 \u0930\u0935\u093F\u0935\u093E\u0930",
                 "January january", "February february feb", "March march", "April april apr", "June june", "July july", "August august", "September september sept", "October october oct", "November november nov", "December december",
-                "today today tonight aj aaj aajke ajke ajker ajkei \u0986\u099C \u0986\u099C\u0995\u09C7 \u0986\u099C\u0995\u09C7\u09B0 \u0986\u099C\u0995\u09C7\u0987 \u0906\u091C", "tomorrow tomorrow 2mrw 2moro 2morrow tom tomoro tomorow tmrw tmr tomorow tommorow tommorrow agamikal agamikaal \u0986\u0997\u09BE\u09AE\u09C0\u0995\u09BE\u09B2", "yesterday yesterday gotokal gotokaal \u0997\u09A4\u0995\u09BE\u09B2",
+                "today today 2day 2nite tonite 2night tonight aj aaj aajke ajke ajker ajkei \u0986\u099C \u0986\u099C\u0995\u09C7 \u0986\u099C\u0995\u09C7\u09B0 \u0986\u099C\u0995\u09C7\u0987 \u0906\u091C", "tomorrow tomorrow 2mrw 2moro 2morrow tom tomoro tomorow tmrw tmr tomorow tommorow tommorrow agamikal agamikaal \u0986\u0997\u09BE\u09AE\u09C0\u0995\u09BE\u09B2", "yesterday yesterday gotokal gotokaal \u0997\u09A4\u0995\u09BE\u09B2",
                 "kal kal kaal kalke kalker \u0995\u09BE\u09B2 \u0995\u09BE\u09B2\u0995\u09C7 \u0995\u09BE\u09B2\u0995\u09C7\u09B0 \u0915\u0932"};
         for (String s : g) { String[] p = s.split(" "); for (int i = 1; i < p.length; i++) DAY.put(p[i], p[0]); }
     }
@@ -374,7 +393,7 @@ final class RewriteCheck {
             W w = l.get(i);
             String k = w.low.endsWith("'s") ? w.low.substring(0, w.low.length() - 2) : w.low.endsWith("days") ? w.low.substring(0, w.low.length() - 1) : w.low, d = DAY.get(k);
             boolean num = i > 0 && Character.isDigit(ascii(l.get(i - 1).raw).charAt(0)) || i + 1 < l.size() && Character.isDigit(ascii(l.get(i + 1).raw).charAt(0));
-            if (k.equals("march") && !num && (w.first || !Character.isUpperCase(w.raw.charAt(0)))) d = null;
+            if (k.equals("march") && !num && !(i > 0 && l.get(i - 1).low.matches("by|in|till|until|from|since|next|last|before|after|of|this")) && (w.first || !Character.isUpperCase(w.raw.charAt(0)))) d = null;
             if (d == null && (num || !w.first && Character.isUpperCase(w.raw.charAt(0)))) d = k.equals("may") ? "May" : k.equals("jan") ? "January" : k.equals("mar") && num ? "March" : k.equals("jun") ? "June" : k.equals("jul") ? "July" : k.equals("aug") ? "August" : k.equals("sep") ? "September" : k.equals("dec") ? "December"
                     : k.equals("mon") ? "Monday" : k.equals("wed") ? "Wednesday" : k.equals("sat") && !num ? "Saturday" : k.equals("sun") ? "Sunday" : null;
             if (d == null && k.equals("dec")) d = "December";
@@ -387,6 +406,7 @@ final class RewriteCheck {
     /** "wed", "sat", "jan" in small letters: too often another word to count by themselves, but they explain a Wednesday in the answer. */
     private static boolean shortFor(List<W> l, String day) { for (W w : l) if (day.length() > 3 && w.low.length() >= 3 && w.low.length() < day.length() && day.toLowerCase(Locale.ROOT).startsWith(w.low)) return true; return false; }
 
+    private static final Pattern PART = Pattern.compile("(?i)\\b(morning|evening|evng|eve|afternoon|night|noon|mrng)\\b");
     private static final Pattern NEXT_DAY = Pattern.compile("(?i)\\b(following|next) day\\b|\\bporer din\\b");
     private static final Pattern HALF = Pattern.compile("(?i)(?<=[\\d\\s])([ap])\\.?\\s?m\\b\\.?");
     private static String halves(String s) { Matcher m = HALF.matcher(ascii(s)); Set<String> t = new TreeSet<>(); while (m.find()) if (m.start() > 0 && ascii(s).substring(0, m.start()).trim().matches("(?s).*\\d$")) t.add(m.group(1).toLowerCase(Locale.ROOT)); return t.toString(); }
@@ -618,6 +638,7 @@ final class RewriteCheck {
         d2.removeAll(slashed(src));
         boolean kal = d1.contains("kal") || d2.contains("kal");
         if (NEXT_DAY.matcher(out).find()) d1.remove("tomorrow");
+        if (!d1.contains("today") && PART.matcher(src).find() && !out.toLowerCase(Locale.ROOT).contains("today")) d2.remove("today");       // "since morning" / "this morning"
         for (String d : new ArrayList<>(d2)) if (!d1.contains(d) && shortFor(a, d)) d2.remove(d);
         for (String d : new ArrayList<>(d1)) if (!d2.contains(d) && shortFor(b, d)) d1.remove(d);
         String gone = null;
@@ -637,7 +658,7 @@ final class RewriteCheck {
         if (speakerTurned(a, b)) { v.wrong = "it changed who is speaking (man or woman)"; return v; }
         int na = nots(src, false), nb = nots(out, false);
         boolean soft = desi(a) >= 0.12f || bengali(src) + nagari(src) > 0;             // in Bengali "na" is often only a soft ending
-        if (na > 0 && nb == 0 && !softNot(b) && (soft || !softNot(a))) { if (soft && (src.indexOf('?') >= 0 || nots(src, true) == 0)) v.doubt = "check: your \u201Cna / not\u201D is gone"; else { v.likely = "it lost your \u201Cnot\u201D"; v.stays = true; return v; } }
+        if (na > 0 && nb == 0 && !softNot(b) && (soft || !softNot(a))) { if (soft && (src.indexOf('?') >= 0 || nots(src, true) == 0)) v.doubt = "check: your \u201Cna / not\u201D is gone"; else { v.likely = "it lost your \u201Cnot\u201D"; v.stays = !src.matches("(?is).*\\bwhy\\b.*"); return v; } }
         if (na == 0 && nb > 0 && !softNot(a)) { if (soft) v.doubt = "check: a \u201Cna / not\u201D is new"; else { v.likely = "it put in a \u201Cnot\u201D"; v.stays = true; return v; } }
         Set<String> s1 = stems(a), s2 = stems(b);
         String why = madeUpReason(src, out, s1);

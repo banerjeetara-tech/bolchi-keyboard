@@ -4658,7 +4658,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (a.text == null) return CONV_WARN + " No good answer came. The AI tried, but " + a.wrong + ". Bolchi did not use it, your text is unchanged.";
         if (a.same && !a.marksOnly) {
             if (!seen.isEmpty()) return plain.get(plain.size() - 1).equals(text) ? CONV_SAME + "No other version found. Your message is good as it is." : seen.get(seen.size() - 1);
-            return CONV_SAME + (kind == RewriteCheck.GRAMMAR ? "\u2713 No mistake found. Your message is good as it is."
+            return CONV_SAME + (kind == RewriteCheck.GRAMMAR ? "\u2713 The AI found no mistake in it."
                     : kind == RewriteCheck.REWRITE ? "\u2713 Already good. Bolchi found no better way to write it."
                     : "\u2713 Already good for \u201C" + Converter.TONES[kind] + "\u201D. Nothing new to show.");
         }

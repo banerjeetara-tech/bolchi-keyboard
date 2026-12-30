@@ -60,22 +60,26 @@ final class Rewriter {
         String sent = "<message>\n" + text + "\n</message>";
         long t0 = System.currentTimeMillis();
         for (int i = 0; i < 3; i++) {
+            String by;
             if (i > 0 && (gone.now() || System.currentTimeMillis() - t0 > LATEST)) break;
             String raw;
             try { raw = Converter.ask(key, base + extra + END, sent, seen.isEmpty() && i == 0 ? 0.3 : 0.7, skip, i > 0 ? 8000 : 0); }
             catch (Exception e) {
+                if (skip != null) { skip = null; i--; continue; }       // she has no other service: the same one once more
                 if (best == null && wrong == null) throw e;          // the first question failed: the usual message about the services
                 break;
             }
+            by = Converter.lastAsked();
             String out = RewriteCheck.clean(raw, text);
             RewriteCheck.Verdict v = RewriteCheck.judge(text, out, kind, seen);
+            if (!seen.isEmpty()) v.marksOnly = false;                   // she asked for another version: another full stop is none
             boolean told = !v.same && v.wrong == null && !gone.now() && text.trim().split("\\s+").length > (v.likely == null ? 2 : 1) && System.currentTimeMillis() - t0 < 14000;
             String differs = told ? compare(key, text, out, v.likely != null ? v.likely : v.doubt) : null;
             if (v.likely != null && (differs == null || !differs.isEmpty())) v.wrong = v.likely;
             if (!v.ok()) {
                 wrong = v.wrong;
                 extra = "An earlier answer was refused because " + v.wrong + ". Do not make that mistake. ";
-                skip = i == 1 ? Converter.lastAsked() : null;          // twice wrong: another service, if there is one
+                skip = i == 1 ? by : null;          // twice wrong: another service, if there is one
                 continue;
             }
             if (differs != null) v.doubt = !differs.isEmpty() ? "check: " + differs : !v.stays ? null : v.likely != null ? "check: " + v.likely : v.doubt;
@@ -101,10 +105,11 @@ final class Rewriter {
     private static String compare(String key, String mine, String its, String noticed) {
         try {
             String a = Converter.ask(key, COMPARE, "A:\n" + mine + "\n\nB:\n" + its + (noticed == null ? "" : "\n\nLook at this closely, it may be a mistake in B or may be fine: " + noticed.replaceFirst("^check:? ?", "") + "."), 0, null, 5000).trim();
-            if (a.matches("(?is)^\\W*(ok|okay|same)\\b.{0,40}")) return "";
-            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?is)^\\W*changed\\b\\W*([^\\n]{3,90})").matcher(a);
+            if (a.matches("(?is)^\\W*(ok|okay|same)\\b.*") && !a.matches("(?is).*\\b(but|except|however|although|though|changed|only that)\\b.*")) return "";
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?is)^\\W*(?:changed|ok(?:ay)?|same)\\b\\W*([^\\n]{3,90})").matcher(a);
             if (!m.find()) return null;
             String w = m.group(1).replaceAll("[.*\"]+$", "").trim();
+            if (w.matches("(?i)(nothing|no (real |important )?(change|difference)|only (the |its )?(wording|tone|style|words))\\b.*")) return "";
             return w.length() > 60 ? w.substring(0, 60) + "\u2026" : w;
         } catch (Exception e) { return null; }                       // no answer in time: her message is shown without it
     }
