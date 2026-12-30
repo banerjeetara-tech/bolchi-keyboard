@@ -21,6 +21,13 @@ jobs:
         run: gradle assembleRelease --no-daemon
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk bolchi-keyboard.apk
+      - name: Check the finished app (kind of build, chip, size, key)
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          B=$($BT/aapt2 dump badging bolchi-keyboard.apk)
+          if echo "$B" | grep -q application-debuggable; then K=TEST; else K=release; fi
+          echo "::notice title=APK::kind=$K $(echo "$B" | grep -o "versionName='[^']*'") $(echo "$B" | grep native-code) size=$(stat -c %s bolchi-keyboard.apk)"
+          echo "::notice title=KEY::$($BT/apksigner verify --print-certs bolchi-keyboard.apk | grep -m1 'SHA-256')"
       - uses: actions/upload-artifact@v4
         with:
           name: bolchi-keyboard-apk

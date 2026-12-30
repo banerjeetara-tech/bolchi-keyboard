@@ -229,11 +229,15 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 if (a == MotionEvent.ACTION_DOWN || a == MotionEvent.ACTION_POINTER_DOWN) {
                     View k = keyUnderThumb(ev.getX(idx), ev.getY(idx));
                     if (swId != -1) { swId = -1; swiping = false; invalidate(); }   // a second finger: plain typing
-                    else if (a == MotionEvent.ACTION_DOWN && k != null && wordsOn() && !emoSearch && word.length() == 0 && letterKeys.contains(k)) {
+                    else if (a == MotionEvent.ACTION_DOWN && k != null && wordsOn() && !emoSearch && letterKeys.contains(k)
+                            && (word.length() == 0 || swAfterDel || android.os.SystemClock.uptimeMillis() - lastKeyAt > 700)) {
+                        // in the middle of a word being typed quickly a small slide is a slip, never a swipe ("ty pop ing"); after a pause it must be a long slide
+                        swNeed = word.length() == 0 || swAfterDel ? 0.75f : 1.5f;
                         swId = id; swN = 0; swiping = false; swKeyW = k.getWidth();
                         swFirst = ((TextView) k).getText().toString();
                         swAdd(ev.getX(idx), ev.getY(idx));
                     }
+                    if (k != null) swAfterDel = k == delKeyView;
                     if (k != null && k != spaceKey) finishHeldSpace();      // fast typing: the next key goes down before the thumb leaves the space bar: the space comes first
                     if (k != null) { heldKeys.put(id, k); sendTo(k, MotionEvent.ACTION_DOWN, ev); }
                     if (k != null && k == delKeyView) { delId = id; delX = ev.getX(idx); delSteps = 0; }
@@ -252,7 +256,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                     if (pi >= 0) {
                         for (int h = 0; h < ev.getHistorySize(); h++) swAdd(ev.getHistoricalX(pi, h), ev.getHistoricalY(pi, h));
                         swAdd(ev.getX(pi), ev.getY(pi));
-                        if (!swiping && Math.hypot(ev.getX(pi) - swX[0], ev.getY(pi) - swY[0]) > swKeyW * 1.5f) swiping = true;
+                        if (!swiping && Math.hypot(ev.getX(pi) - swX[0], ev.getY(pi) - swY[0]) > swKeyW * swNeed) swiping = true;
                         if (swiping) invalidate();
                     }
                 } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_POINTER_UP) {
@@ -297,7 +301,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private final float[] swX = new float[600], swY = new float[600];
     private int swN, swId = -1;
     private boolean swiping;
-    private float swKeyW;
+    private float swKeyW, swNeed = 0.75f;      // how far a slide must go (in key widths) to count as a swiped word
+    private boolean swAfterDel;                // the last key was backspace: a swipe may start on the reopened word
     private String swFirst = "";
     private String swipeDone;          // the word (with its space) the last slide wrote
     private boolean sugSwipe;
@@ -1019,7 +1024,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         try {
             final ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             clipWatch = new ClipboardManager.OnPrimaryClipChangedListener() {
-                @Override public void onPrimaryClipChanged() { try { noteClip(cm); } catch (Throwable t) { /* clipboard not readable just now */ } }
+                @Override public void onPrimaryClipChanged() { try { if (!privateBox && !noFix) noteClip(cm); } catch (Throwable t) { /* clipboard not readable just now */ } }
             };
             if (cm != null) cm.addPrimaryClipChangedListener(clipWatch);
         } catch (Throwable t) { /* no clipboard list on this phone */ }
@@ -1674,6 +1679,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     /** She kept her own spelling on purpose: never flag this word again. */
     private void keep(String w) {
+        if (privateBox) return;
         Words.addKept(w);
         Words.addOwn(w);
         prefs().edit().putString("keptWords", Words.keptAsText()).putString("ownWords", Words.ownAsText()).apply();
@@ -1995,7 +2001,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private void tokenEnd() {
         String t = token.toString().replaceAll("[.,;:!?)]+$", "");
         token.setLength(0);
-        if (noFix || t.length() > 80 || !t.matches("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")) return;
+        if (noFix || privateBox || t.length() > 80 || !t.matches("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")) return;
         for (String m : myWords) if (m.equalsIgnoreCase(t)) return;
         String all = prefs().getString("myWords", "").trim();
         prefs().edit().putString("myWords", all.isEmpty() ? t : all + "\n" + t).apply();
@@ -4788,7 +4794,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     private java.util.HashMap<String, String> voiceFixMap() {
         if (voiceFix == null) {
-            voiceFix = new java.util.HashMap<>();
+            voiceFix = new java.util.LinkedHashMap<>();      // in the order learned, so the oldest goes first when full
             for (String line : prefs().getString("voiceFix", "").split("\n")) {
                 int e = line.indexOf('=');
                 if (e > 0 && e < line.length() - 1) voiceFix.put(line.substring(0, e), line.substring(e + 1));
@@ -4799,6 +4805,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     /** Remembers "wrong -> right" (latest 300). */
     private void learnVoiceFix(String wrong, String right) {
+        if (privateBox) return;
         try {
             String w = bare(wrong), r = right == null ? "" : right.trim();
             if (w.length() < 2 || r.isEmpty() || w.equalsIgnoreCase(r)) return;
@@ -4981,7 +4988,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
      * corrected version when she changes her mind, drops fumbles and adds punctuation. No need to tap Stop.
      */
     private void tidyAsk() {
-        if (!aiTidy || tidyBusy || System.currentTimeMillis() - tidyFailedAt < 12000) return;
+        if (!aiTidy || privateBox || tidyBusy || System.currentTimeMillis() - tidyFailedAt < 12000) return;
         final String said = spokenAll.toString();
         final String key = prefs().getString("aikey", "");
         if (key.trim().isEmpty() || said.equals(tidyDone) || said.trim().split("\\s+").length < 2) return;
