@@ -57,6 +57,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.PrintWriter;
+import java.io.File;
 import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.List;
@@ -136,7 +137,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private final StringBuilder emoQuery = new StringBuilder();
     private List<String> aiReplies;          // ready answers to the message she copied
     private ClipboardManager.OnPrimaryClipChangedListener clipWatch;
-    private static final int TAB_CLIPS = Emojis.SETS.length, TAB_REPLIES = Emojis.SETS.length + 1;
+    private static final int TAB_CLIPS = Emojis.SETS.length, TAB_REPLIES = Emojis.SETS.length + 1, TAB_TOOLS = Emojis.SETS.length + 2;
     private int toneStyle = 0;   // the tone chosen under "Change tone" (Converter.TONES)
     private String justEnded = "";  // the word that was just finished: its emoji and GIFs stay until she types on
     private long justEndedAt;
@@ -1105,6 +1106,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 }
             } catch (Throwable t) { saveProblem(t); }
             try { EmojiHints.load(getAssets().open("emoji.txt")); } catch (Throwable t) { saveProblem(t); }
+            try { if (!Meaning.ready()) Meaning.load(getAssets().open("meanings.txt")); } catch (Throwable t) { saveProblem(t); }
     }
 
     private void buildKeys() {
@@ -1651,7 +1653,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         }
         // version 161: one smart offer (a sum, an amount, a reminder ...) in the word row's own place, only when nothing above it is showing
         boolean smart = false;
-        if (w.isEmpty() && !plainField && !uriBox && layout == 0 && !fontOn() && !slotFix[1] && !slotUndo[0] && !slotCalc[1] && !slotMoney
+        if (meaningOffer != null && w.isEmpty() && contactScroll != null && contactScroll.getVisibility() != View.VISIBLE) { showOffer(meaningOffer); smart = true; }
+        else if (w.isEmpty() && !plainField && !uriBox && layout == 0 && !fontOn() && !slotFix[1] && !slotUndo[0] && !slotCalc[1] && !slotMoney
                 && !slotNumFill[0] && !slotNumFill[1] && !slotNumFill[2] && contactScroll != null && contactScroll.getVisibility() != View.VISIBLE) {
             Smart.Offer o = smartFor(textSeen);
             if (o != null) { showOffer(o); smart = true; }
@@ -2125,6 +2128,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     }
 
     private void selectionMoved(int oldSelStart, int oldSelEnd, int newSelStart, int newSelEnd) {
+        keepTextSoon();
+        boolean hadMeaning = meaningOffer != null;
+        meaningOffer = null;
         if (newSelStart == 0 && newSelEnd == 0 && oldSelStart > 0) { notePendingWord(); shiftAfterDelete(); }      // the box was emptied (sent, cleared, all deleted): a new start
         // the cursor was moved by hand: forget the word we were tracking
         // with a font on, one typed letter is two characters long (a styled letter, or a letter plus its line), so the cursor moves by 2 per letter
@@ -2149,6 +2155,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             paintCands();
         } else if (jumped && newSelStart == newSelEnd) {
             computeRepair();
+            computeMeaning();
             if (sugRow != null) paintSugs();        // text was pasted or the cursor moved: a sum before the cursor gets its answer
             paintCands();
         } else if (!repairList.isEmpty() && !jumped && repairAutoWord == null) {
@@ -2158,6 +2165,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             computeRepair();
             if (sugRow != null) paintSugs();
             paintCands();
+        } else if (hadMeaning || (jumped && newSelStart != newSelEnd)) {
+            if (newSelStart != newSelEnd) computeMeaning();             // one word was marked: its meaning
+            if ((hadMeaning || meaningOffer != null) && sugRow != null) paintSugs();
         }
     }
 
@@ -2650,6 +2660,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private Smart.Offer smartFor(String t) {
         if (t == null) return null;
         try {
+            Smart.Offer mine = waitingOffer(t);
+            if (mine != null) return mine;
             if (spokenOffer != null) {
                 if (lastTypeAt <= offerAt && !t.trim().isEmpty()) return spokenOffer;
                 dropSpokenOffer();
@@ -2733,6 +2745,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private void takeOffer(Smart.Offer o, Smart.Chip c) {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
+        if (c.run != null) { c.run.run(); return; }
         if (c.at != null) { addToCalendar(c.at, remindText); remindKept = null; smartDone = o.seen.trim(); paintSugs(); return; }
         if (o == spokenOffer && c.whole == null) { dropSpokenOffer(); paintSugs(); return; }          // "keep both"
         if (listening && composing) return;                                                              // she is in the middle of the next sentence
@@ -2859,6 +2872,342 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         i.putExtra(android.provider.CalendarContract.Events.TITLE, title.length() > 120 ? title.substring(title.length() - 120) : title);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try { startActivity(i); } catch (Exception e) { flashSpace("No calendar app opened"); }
+    }
+
+    // ---------- version 161: the smart tools page (a tab of the emoji panel), a lost message, a word's meaning ----------
+    // Tara (30 Dec): "Add all starting from number to new with a guide how to use". No key and no row was added for them: the tools live on the page behind the emoji key, and what has to be offered at the
+    // right moment uses the word row's place. Text goes to her AI service only after a tap on a line that says so.
+    private static final Lost lost = new Lost();
+    private static volatile boolean lostReady;
+    private static final java.util.Set<String> KEEPS_DRAFTS = new java.util.HashSet<>(java.util.Arrays.asList("com.google.android.gm", "com.microsoft.office.outlook", "com.samsung.android.email.provider", "com.yahoo.mobile.client.android.mail"));
+    private String lostKey = "";                   // app and box a text is kept under; "" = nothing is kept here (password, private, number, search, code boxes)
+    private String lostApp = "";
+    private Lost.Text lostOffer;
+    private boolean keepDue;
+    private final Runnable keepText = new Runnable() { @Override public void run() {
+        if (System.currentTimeMillis() - lastTypeAt < 900) { handler.postDelayed(this, 900); return; }        // still typing: look once she pauses, never at a key
+        keepDue = false;
+        keepTextNow();
+    } };
+
+    private File lostFile() { return new File(getNoBackupFilesDir(), "lost.json"); }
+
+    private void lostBox(EditorInfo info, boolean restarting, String hint) {
+        lostOffer = null;
+        boolean on = Smart.on(smartOff, Smart.LOST);
+        if (!lostReady) {
+            lostReady = true;
+            try (java.io.InputStream in = new java.io.FileInputStream(lostFile())) { byte[] d = Sheet.bytes(in, 200000); if (d != null) lost.load(new String(d, "UTF-8"), System.currentTimeMillis()); } catch (java.io.FileNotFoundException ignored) { /* nothing kept */ } catch (Throwable t) { saveProblem(t); }
+        }
+        if (!on && !lost.all(System.currentTimeMillis()).isEmpty()) { lost.clear(); saveLost(); }
+        boolean secret = noFix || privateBox || plainBox || hint.matches("(?s).*\\b(otp|pin|password|passcode|cvv|card|account number|a/c|aadhaar|aadhar|pan|upi|search|caption)\\b.*");
+        lostApp = curApp;
+        lostKey = !on || secret ? "" : info.fieldId + "/" + info.inputType + "/" + hint.trim();
+        if (lostKey.isEmpty() || restarting || CHAT_APPS.contains(curApp) || KEEPS_DRAFTS.contains(curApp)) return;       // chat and mail apps keep an unsent text themselves, and the same box serves every chat
+        Lost.Text t = lost.back(lostApp, lostKey, System.currentTimeMillis());
+        if (t == null) return;
+        InputConnection ic = getCurrentInputConnection();
+        CharSequence b = ic == null ? null : ic.getTextBeforeCursor(2, 0), a = ic == null ? null : ic.getTextAfterCursor(2, 0);
+        if (b != null && b.length() == 0 && (a == null || a.length() == 0)) lostOffer = t;
+        else t.offered = false;
+    }
+
+    private void keepTextSoon() {
+        if (keepDue || lostKey.isEmpty()) return;
+        keepDue = true;
+        handler.postDelayed(keepText, 1200);
+    }
+
+    private void keepTextNow() {
+        if (lostKey.isEmpty() || listening && composing) return;
+        try {
+            InputConnection ic = getCurrentInputConnection();
+            if (ic == null) return;
+            CharSequence b = ic.getTextBeforeCursor(3000, 0), a = ic.getTextAfterCursor(3000, 0);
+            if (b == null || a == null) return;                 // the app does not answer (it may have closed): what is kept stays
+            if (lostOffer != null && b.length() + a.length() == 0) return;          // the empty box a lost text is just being offered for
+            if (lost.holds(lostApp, lostKey, b.toString() + a, System.currentTimeMillis())) saveLost();
+        } catch (Throwable t) { saveProblem(t); }
+    }
+
+    /** She pressed the send key on this keyboard: nothing to bring back. */
+    private void textSent() {
+        if (!lostKey.isEmpty() && lost.holds(lostApp, lostKey, "", System.currentTimeMillis())) saveLost();
+        handler.removeCallbacks(keepText);
+        keepDue = false;
+    }
+
+    private void saveLost() {
+        final String all = lost.save();
+        final File f = lostFile();
+        lostWriter.execute(new Runnable() { @Override public void run() {
+            try {
+                if (all.equals("[]")) { f.delete(); return; }
+                try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(all.getBytes("UTF-8")); }
+            } catch (Throwable t) { saveProblem(t); }
+        } });
+    }
+    private static final java.util.concurrent.ExecutorService lostWriter = java.util.concurrent.Executors.newSingleThreadExecutor();
+
+    /** Offers that wait for the right box: a lost message, words from a photo. */
+    private Smart.Offer waitingOffer(String t) {
+        final String[] h = Handoff.waiting();
+        if (h != null) {
+            Smart.Offer o = new Smart.Offer(Smart.PHOTO, t).read(h[0]);
+            o.chips.add(Smart.Chip.run("Put in \u201C" + start(h[1], 18) + "\u201D", new Runnable() { @Override public void run() { if (putIn(h[1])) Handoff.done(); } }));
+            o.chips.add(Smart.Chip.run("\u2715", new Runnable() { @Override public void run() { Handoff.done(); paintSugs(); } }));
+            return o;
+        }
+        if (lostOffer == null) return null;
+        if (!t.isEmpty()) { lostOffer = null; return null; }
+        final Lost.Text l = lostOffer;
+        Smart.Offer o = new Smart.Offer(Smart.LOST, t);
+        o.chips.add(Smart.Chip.run("Bring back \u201C" + start(l.text, 24) + "\u201D", new Runnable() { @Override public void run() { if (putIn(l.text)) lostOffer = null; paintSugs(); } }));
+        o.chips.add(Smart.Chip.run("\u2715", new Runnable() { @Override public void run() { lostOffer = null; paintSugs(); } }));
+        return o;
+    }
+
+    private static String start(String t, int most) {
+        String s = t.trim().replaceAll("\\s+", " ");
+        if (s.length() <= most) return s;
+        int cut = s.lastIndexOf(' ', most);
+        return s.substring(0, cut > most / 2 ? cut : most).trim() + "\u2026";
+    }
+
+    /** Writes a text at the cursor (nothing that stands there is lost); backspace right after it takes it out again. */
+    private boolean putIn(String text) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return false;
+        int[] cur = new int[1];
+        CharSequence sel = ic.getSelectedText(0);
+        if (sel != null && sel.length() > 0) { flashSpace("Tap beside the marked text first"); return false; }
+        String old = boxText(ic, cur);
+        String put = old != null && cur[0] > 0 && !Character.isWhitespace(old.charAt(cur[0] - 1)) ? " " + text : text;
+        ic.commitText(put, 1);
+        afterOffer(old, old == null ? null : old.substring(0, cur[0]) + put + old.substring(cur[0]), cur[0], cur[0] + put.length());
+        return true;
+    }
+
+    // ---- the Bengali meaning of the word she taps ----
+    private Smart.Offer meaningOffer;
+    private int meanJob;
+
+    private void computeMeaning() {
+        meaningOffer = null;
+        try {
+            if (!Smart.on(smartOff, Smart.MEAN) || !Words.ready || !repairList.isEmpty() || repairAutoWord != null || listening || composing || word.length() > 0 || phon.length() > 0
+                    || noFix || plainField || uriBox || layout != 0 || fontOn() || System.currentTimeMillis() - lastTypeAt < 700) return;
+            InputConnection ic = getCurrentInputConnection();
+            if (ic == null) return;
+            CharSequence sel = ic.getSelectedText(0);
+            String w;
+            if (sel != null && sel.length() > 0) w = sel.toString().trim();
+            else {
+                CharSequence tb = ic.getTextBeforeCursor(24, 0), ta = ic.getTextAfterCursor(24, 0);
+                String b = tb == null ? "" : tb.toString(), a = ta == null ? "" : ta.toString();
+                int pre = 0, suf = 0;
+                while (pre < b.length() && Character.isLetter(b.charAt(b.length() - 1 - pre))) pre++;
+                while (suf < a.length() && Character.isLetter(a.charAt(suf))) suf++;
+                if (pre == 0 || suf == 0) return;                   // inside a word only: a tap at its end is where she goes on typing
+                w = b.substring(b.length() - pre) + a.substring(0, suf);
+            }
+            if (!w.matches("[A-Za-z]{4,22}")) return;
+            String[] m = Meaning.of(w);
+            if (m != null) { meaningOffer = new Smart.Offer(Smart.MEAN, "").read((m[0].equals(w.toLowerCase(java.util.Locale.ROOT)) ? w : w + " (" + m[0] + ")") + " = " + m[1]); return; }
+            if (w.length() < 6 || Character.isUpperCase(w.charAt(0)) || !Words.uncommon(w)) return;
+            final String ask = w;
+            meaningOffer = new Smart.Offer(Smart.MEAN, "");
+            meaningOffer.chips.add(Smart.Chip.run("\u201C" + w + "\u201D in Bengali?", new Runnable() { @Override public void run() { askMeaning(ask); } }));
+        } catch (Throwable t) { saveProblem(t); }
+    }
+
+    private void askMeaning(final String w) {
+        final int j = ++meanJob;
+        meaningOffer = new Smart.Offer(Smart.MEAN, "").read("Looking up " + w + "\u2026");
+        paintSugs();
+        final String key = prefs().getString("aikey", "");
+        new Thread(new Runnable() { @Override public void run() {
+            String r;
+            try {
+                String p = Converter.phoneTranslate(w, "bn");
+                r = p != null && hasBengali(p) ? p : Converter.translateToBengali(w, key);
+                r = r != null && hasBengali(r) ? w + " = " + r.trim().replaceAll("[\\s\u0964.]+$", "") : "No meaning found";
+            } catch (Throwable t) { r = "\u26A0 " + AiHelp.why(t); }
+            final String show = r;
+            handler.post(new Runnable() { @Override public void run() {
+                if (j != meanJob || meaningOffer == null || !meaningOffer.read.startsWith("Looking up " + w)) return;       // she has gone on
+                meaningOffer = new Smart.Offer(Smart.MEAN, "").read(show);
+                paintSugs();
+            } });
+        } }).start();
+    }
+
+    // ---- the page itself ----
+    private final Speaker speaker = new Speaker();
+    private String toolsNote, toolsOut, toolsKind = "";         // a line for her; the answer on show and which tool it came from
+    private int toolsJob;
+
+    /** What she copied last, however long; "" when nothing is copied; null when the app marked it as a password. */
+    private String copiedText() {
+        try {
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            ClipData d = cm == null ? null : cm.getPrimaryClip();
+            if (d != null && d.getItemCount() > 0) {
+                ClipDescription ds = d.getDescription();
+                if (ds != null && Build.VERSION.SDK_INT >= 24 && ds.getExtras() != null && ds.getExtras().getBoolean("android.content.extra.IS_SENSITIVE", false)) return null;
+                CharSequence t = d.getItemAt(0).getText();
+                if (t != null && !t.toString().trim().isEmpty()) return t.toString().trim();
+            }
+        } catch (Throwable ignored) { /* nothing copied */ }
+        List<String> c = loadList("clips", "");
+        return c.isEmpty() ? "" : c.get(0);
+    }
+
+    private void toolsSay(String note) { toolsNote = note; if (page == PAGE_EMOJI && emojiTab == TAB_TOOLS) buildKeysSoon(); }
+
+    private void buildTools(LinearLayout into) {
+        if (noFix || privateBox) { listHint(into, "Smart tools rest in password and private boxes."); return; }
+        if (toolsNote != null && !toolsNote.isEmpty()) listHint(into, toolsNote);
+        if (toolsOut != null) {
+            toolText(into, toolsOut);
+            LinearLayout r = row();
+            if (toolsKind.equals(Smart.ASK)) r.addView(listButton("Write it in place of my question", true, new Runnable() { @Override public void run() {
+                String a = toolsOut;
+                InputConnection ic = getCurrentInputConnection();
+                int[] cur = new int[1];
+                String old = ic == null ? null : boxText(ic, cur);
+                toolsOut = null; toolsNote = null;
+                page = PAGE_ABC;
+                replaceText(a);
+                afterOffer(old, old == null ? null : a, cur[0], a.length());
+                buildKeysSoon(); } }));
+            r.addView(listButton("Close", false, new Runnable() { @Override public void run() { toolsOut = null; toolsNote = null; buildKeysSoon(); } }));
+            into.addView(r);
+        }
+        final boolean talking = speaker.speaking();
+        if (talking) { LinearLayout r = row(); r.addView(listButton("\u25A0  Stop reading", true, new Runnable() { @Override public void run() { speaker.stop(); toolsSay(null); } })); into.addView(r); }
+        if (Smart.on(smartOff, Smart.GIST)) tool(into, "\uD83D\uDCC4", "Sum up the message I copied", "Two lines. It goes to your AI service when you tap.", new Runnable() { @Override public void run() { gist(); } });
+        if (Smart.on(smartOff, Smart.ASK)) tool(into, "\u2753", "Answer my question", "Type it in the box first. It goes to your AI service when you tap.", new Runnable() { @Override public void run() { ask(); } });
+        if (Smart.on(smartOff, Smart.READ) && !talking) tool(into, "\uD83D\uDD0A", "Read aloud", "Your message, or the copied one when the box is empty. Banglish goes to Google first.", new Runnable() { @Override public void run() { aloud(); } });
+        if (Smart.on(smartOff, Smart.PHOTO)) tool(into, "\uD83D\uDCF7", "Take words from a photo", "A bill, a notice, a visiting card.", new Runnable() { @Override public void run() { open(PhotoActivity.class); } });
+        tool(into, "\uD83D\uDCD6", "How to use Bolchi", "Every smart feature with one example.", new Runnable() { @Override public void run() { open(GuideActivity.class); } });
+        if (!Smart.on(smartOff, Smart.LOST)) return;
+        List<Lost.Text> l = lost.all(System.currentTimeMillis());
+        if (l.isEmpty()) return;
+        listHint(into, "Messages left unsent, on this phone only, for 6 hours \u2014 tap to write");
+        for (final Lost.Text x : l) listLine(into, x.text, null, null, new Runnable() { @Override public void run() { lost.drop(x); saveLost(); buildKeysSoon(); } }, false);
+    }
+
+    /** One tool: a picture, its name and a small line on what it does. */
+    private void tool(LinearLayout into, String icon, String name, String what, final Runnable run) {
+        LinearLayout r = row();
+        r.setBackground(box(cKey, 10));
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        TextView i = new TextView(this);
+        i.setText(icon);
+        i.setTextSize(18);
+        i.setGravity(Gravity.CENTER);
+        r.addView(i, new LinearLayout.LayoutParams(dp(44), dp(50)));
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        TextView a = new TextView(this);
+        a.setText(name);
+        a.setTextColor(cInk);
+        a.setTextSize(15);
+        a.setTypeface(Typeface.DEFAULT_BOLD);
+        TextView b = new TextView(this);
+        b.setText(what);
+        b.setTextColor(cMuted);
+        b.setTextSize(12);
+        c.addView(a);
+        c.addView(b);
+        c.setPadding(0, dp(6), dp(8), dp(6));
+        r.addView(c, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        r.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { tick(v); try { run.run(); } catch (Throwable t) { saveProblem(t); } } });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(dp(3), dp(2), dp(3), dp(2));
+        into.addView(r, lp);
+    }
+
+    private void toolText(LinearLayout into, String text) {
+        TextView t = new TextView(this);
+        t.setText(text);
+        t.setTextColor(cInk);
+        t.setTextSize(16);
+        t.setPadding(dp(12), dp(10), dp(12), dp(10));
+        t.setBackground(box(cKey, 10));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(dp(3), dp(2), dp(3), dp(2));
+        into.addView(t, lp);
+    }
+
+    private void open(Class<?> what) {
+        Intent i = new Intent(this, what);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try { startActivity(i); } catch (Exception e) { saveProblem(e); toolsSay("\u26A0 It could not be opened"); }
+    }
+
+    private interface Ask { String now() throws Exception; }
+
+    private void askAi(final String kind, String waiting, final Ask what, final String after) {
+        final int j = ++toolsJob;
+        toolsOut = null;
+        toolsKind = kind;
+        toolsSay(waiting);
+        new Thread(new Runnable() { @Override public void run() {
+            String r = null, bad = null;
+            try { r = what.now(); if (r == null || r.trim().isEmpty()) bad = "No answer came back. Tap again"; } catch (Throwable t) { if (!(t instanceof Converter.UserMessage)) saveProblem(t); bad = AiHelp.why(t); }
+            final String out = r, why = bad;
+            handler.post(new Runnable() { @Override public void run() {
+                if (j != toolsJob) return;
+                toolsOut = why == null ? out : null;
+                toolsSay(why == null ? after : "\u26A0 " + why);
+            } });
+        } }).start();
+    }
+
+    private void gist() {
+        final String got = copiedText();
+        if (got == null) { toolsSay("\u26A0 What you copied is marked as a password. It is not read"); return; }
+        if (got.length() < 60) { toolsOut = null; toolsSay(got.isEmpty() ? "\u26A0 Copy the long message first, then tap again" : "\u26A0 That is already short: \u201C" + start(got, 50) + "\u201D"); return; }
+        if (got.length() > 20000) { toolsOut = null; toolsSay("\u26A0 Too long to sum up (over 20,000 letters)"); return; }
+        final String key = prefs().getString("aikey", "");
+        askAi(Smart.GIST, "Reading \u201C" + start(got, 40) + "\u201D", new Ask() { @Override public String now() throws Exception { return AiHelp.gist(got, key); } }, "\u201C" + start(got, 40) + "\u201D in two lines, by AI:");
+    }
+
+    private void ask() {
+        String q = "";
+        try { q = currentText(new boolean[1]).trim(); } catch (Throwable ignored) { /* the app would not show its text */ }
+        if (q.length() < 4) { toolsOut = null; toolsSay("\u26A0 Type your question in the box first, then tap again"); return; }
+        if (q.length() > 2000) { toolsOut = null; toolsSay("\u26A0 Too long for a question (over 2000 letters)"); return; }
+        final String question = q, key = prefs().getString("aikey", "");
+        askAi(Smart.ASK, "Asking: \u201C" + start(q, 40) + "\u201D", new Ask() { @Override public String now() throws Exception { return AiHelp.answer(question, key); } }, "AI answer. It can be wrong, so check anything important:");
+    }
+
+    private void aloud() {
+        toolsOut = null;
+        String t = "";
+        try { t = currentText(new boolean[1]).trim(); } catch (Throwable ignored) { /* the app would not show its text */ }
+        if (t.isEmpty()) t = copiedText();
+        if (t == null) { toolsSay("\u26A0 What you copied is marked as a password. It is not read"); return; }
+        if (t.isEmpty()) { toolsSay("\u26A0 Type or copy a message first, then tap again"); return; }
+        if (t.length() > 12000) t = t.substring(0, 12000);
+        final String text = t, kind = Speaker.letters(t);
+        final int j = ++toolsJob;
+        final Speaker.Say say = new Speaker.Say() { @Override public void now(final String note, boolean over) { handler.post(new Runnable() { @Override public void run() { if (j == toolsJob) toolsSay(note.isEmpty() ? null : note); } }); } };
+        if (!kind.equals("roman") || !Converter.looksBanglishText(t)) { speaker.read(this, t, kind.equals("roman") ? "en" : kind, say); return; }
+        toolsSay("Getting it ready\u2026");
+        final boolean hindi = mode == MODE_HI;
+        new Thread(new Runnable() { @Override public void run() {
+            String s = null;
+            try { s = Converter.romanToScript(text, hindi); } catch (Throwable e) { /* no internet */ }
+            final String script = s;
+            handler.post(new Runnable() { @Override public void run() {
+                if (j != toolsJob || !(page == PAGE_EMOJI && emojiTab == TAB_TOOLS)) return;
+                if (script == null || Speaker.letters(script).equals("roman")) toolsSay("\u26A0 Banglish needs the internet to be read aloud. Check your connection");
+                else speaker.read(BolchiIME.this, script, hindi ? "hi" : "bn", say);
+            } });
+        } }).start();
     }
 
     private void saveMend() {
@@ -3676,7 +4025,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             LinearLayout box = new LinearLayout(this);
             box.setOrientation(LinearLayout.VERTICAL);
             sc.addView(box);
-            if (emojiTab == TAB_CLIPS) buildClips(box); else buildReplies(box);
+            if (emojiTab == TAB_CLIPS) buildClips(box); else if (emojiTab == TAB_TOOLS) buildTools(box); else buildReplies(box);
             keysBox.addView(sc, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(4 * (KEY_H + 4))));
             buildEmojiTabs();
             return;
@@ -3730,11 +4079,11 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         TextView abc = makeKey("ABC", 1.4f, cFn, cInk, 15);
         onPress(abc, cFn, new Runnable() { @Override public void run() { page = PAGE_ABC; buildKeysSoon(); } });
         tabs.addView(abc);
-        final String[] extra = {"\uD83D\uDCCB", "\uD83D\uDCAC", "\uD83D\uDD0D"};      // clipboard, replies, search
+        final String[] extra = {"\uD83D\uDCCB", "\uD83D\uDCAC", "\u2728", "\uD83D\uDD0D"};      // clipboard, replies, smart tools, search
         int n = Emojis.TAB_ICONS.length;
         for (int i = 0; i < n + extra.length; i++) {
             final int tab = i;
-            final boolean search = i == n + 2;
+            final boolean search = i == n + 3;
             TextView t = makeKey(i < n ? Emojis.TAB_ICONS[i] : extra[i - n], 1f, i == emojiTab ? cFn : cKey, cInk, 18);
             final int f = i == emojiTab ? cFn : cKey;
             onPress(t, f, new Runnable() { @Override public void run() {
@@ -4791,6 +5140,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             if (!noEnterAction && !multiLine && action != EditorInfo.IME_ACTION_NONE
                     && action != EditorInfo.IME_ACTION_UNSPECIFIED) {
                 ic.performEditorAction(action);
+                if (action == EditorInfo.IME_ACTION_SEND) textSent();
                 return;
             }
         }
@@ -4945,6 +5295,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         fieldClass = cls;
         numTyped.setLength(0);
         smartOff = prefs().getString("smartOff", "");
+        meaningOffer = null;
         if (!restarting) { dropSpokenOffer(); remindKept = null; smartWhat = null; smartShows = 0; smartDone = null; }      // (a restart is the same box: apps do it while she speaks)
         learnOffer = null;
         mend.forgetNow();
@@ -4963,6 +5314,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         plainBox = plainField || uriBox || noFix || var == EditorInfo.TYPE_TEXT_VARIATION_FILTER
                 || act == EditorInfo.IME_ACTION_SEARCH || act == EditorInfo.IME_ACTION_GO;
         token.setLength(0);
+        try { lostBox(info, restarting, boxHint); } catch (Throwable t) { saveProblem(t); }
         if (keysBox == null) return;
         // a new box ends caps lock completely: shift went with it, so autoShift() below decides afresh (and marks its own capital as automatic);
         // before, shift stayed on as if she had pressed it, so the first word counted as a name and was never auto-corrected
@@ -5209,6 +5561,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     }
 
     private void startListening() {
+        speaker.stop();                 // the microphone must not hear the phone reading
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             flashSpace("Allow the mic in the Bolchi app");
             try {
@@ -5893,6 +6246,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     }
 
     private void leaveBox() {
+        if (keepDue) { handler.removeCallbacks(keepText); keepDue = false; keepTextNow(); }        // what she typed in the last second
+        meaningOffer = null;
+        speaker.stop();
         if (usageEdits > 0) saveUsage();
         noteSpeedReport();
         flushNotes();
@@ -5909,6 +6265,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     @Override
     public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        speaker.close();
         unhush.run();               // the voice beep was being hushed: the phone's sound comes back now (it stayed muted when she switched keyboards while speaking)
         if (recognizer != null) {
             try { recognizer.destroy(); } catch (Exception e) { /* already gone */ }

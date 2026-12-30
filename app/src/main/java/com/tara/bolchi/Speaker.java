@@ -1,0 +1,94 @@
+package com.tara.bolchi;
+
+import android.content.Context;
+import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** Reads a text aloud with the phone's own voice (Android's text to speech). Nothing is sent anywhere by Bolchi. Use from the main thread; `say` may be told from another one. */
+final class Speaker {
+    interface Say { void now(String note, boolean over); }
+
+    private TextToSpeech tts;
+    private boolean speaking;
+    private int job;
+
+    boolean speaking() { return speaking; }
+
+    /** bn, hi or en for the letters of the text; "roman" when they are English letters and the words are for the caller to judge. */
+    static String letters(String t) {
+        int bn = 0, hi = 0, en = 0;
+        for (int i = 0; i < t.length(); i++) {
+            char c = t.charAt(i);
+            if (c >= '\u0980' && c <= '\u09FF') bn++; else if (c >= '\u0900' && c <= '\u097F') hi++; else if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) en++;
+        }
+        return bn > 0 && bn * 3 >= en ? "bn" : hi > 0 && hi * 3 >= en ? "hi" : "roman";
+    }
+
+    void read(Context c, final String text, final String lang, final Say say) {
+        stop();
+        final int j = ++job;
+        speaking = true;
+        final TextToSpeech.OnInitListener go = new TextToSpeech.OnInitListener() { @Override public void onInit(int status) {
+            if (j != job) return;
+            if (status != TextToSpeech.SUCCESS || tts == null) { over(j, say, "\u26A0 This phone has no voice to read with. Install \u201CSpeech Services by Google\u201D"); close(); return; }
+            try { speak(j, text, lang, say); } catch (Throwable t) { over(j, say, "\u26A0 It could not be read aloud"); }
+        } };
+        if (tts != null) { go.onInit(TextToSpeech.SUCCESS); return; }
+        try { tts = new TextToSpeech(c.getApplicationContext(), new TextToSpeech.OnInitListener() { @Override public void onInit(final int s) {
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() { go.onInit(s); } });
+        } }); } catch (Throwable t) { over(j, say, "\u26A0 It could not be read aloud"); }
+    }
+
+    private void speak(final int j, String text, String lang, final Say say) {
+        int r = tts.setLanguage(new Locale(lang, "IN"));
+        if (r < 0) {
+            over(j, say, "\u26A0 Your phone has no " + (lang.equals("bn") ? "Bengali" : lang.equals("hi") ? "Hindi" : "English") + " voice yet. Phone Settings, search \u201Ctext to speech\u201D, install it there");
+            return;
+        }
+        final List<String> parts = parts(text, 1500);
+        final String last = "b" + j + "_" + (parts.size() - 1);
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override public void onStart(String id) { }
+            @Override public void onDone(String id) { if (last.equals(id)) over(j, say, ""); }
+            @Override public void onError(String id) { over(j, say, "\u26A0 It could not be read aloud"); }
+        });
+        say.now("Reading aloud\u2026", false);
+        for (int i = 0; i < parts.size(); i++)
+            if (tts.speak(parts.get(i), i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, new Bundle(), "b" + j + "_" + i) != TextToSpeech.SUCCESS) { over(j, say, "\u26A0 It could not be read aloud"); return; }
+    }
+
+    private void over(int j, Say say, String note) { if (j != job || !speaking) return; speaking = false; say.now(note, true); }
+
+    /** Pieces the phone's voice can take, cut at a sentence or a space. Links and emojis are left out: nobody wants to hear them spelt. */
+    static List<String> parts(String text, int most) {
+        String t = text.replaceAll("https?://\\S+", " link ").replaceAll("[\\x{1F000}-\\x{1FAFF}\\x{2600}-\\x{27BF}\\x{FE0F}\\x{200D}]", " ").replaceAll("[*_~]{1,3}(?=\\S)|(?<=\\S)[*_~]{1,3}", " ").replaceAll("[ \\t]+", " ").trim();
+        List<String> out = new ArrayList<>();
+        while (t.length() > most) {
+            int cut = -1;
+            for (int i = most; i > most / 3 && cut < 0; i--) if (".!?\n\u0964".indexOf(t.charAt(i - 1)) >= 0) cut = i;
+            if (cut < 0) cut = t.lastIndexOf(' ', most);
+            if (cut <= 0) cut = most;
+            out.add(t.substring(0, cut).trim());
+            t = t.substring(cut).trim();
+        }
+        if (!t.isEmpty()) out.add(t);
+        return out;
+    }
+
+    void stop() {
+        job++;
+        speaking = false;
+        try { if (tts != null) tts.stop(); } catch (Throwable ignored) { /* already gone */ }
+    }
+
+    void close() {
+        stop();
+        try { if (tts != null) tts.shutdown(); } catch (Throwable ignored) { /* already gone */ }
+        tts = null;
+    }
+}

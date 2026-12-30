@@ -40,4 +40,6 @@ android {
 dependencies {
     // Google's on-device translation (free, no key, works without internet once the languages are downloaded)
     implementation 'com.google.mlkit:translate:17.0.3'
+    // reads English words in a photo on the phone (built in, about 4 MB, no internet)
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
 }

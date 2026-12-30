@@ -11,6 +11,9 @@
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <application
@@ -27,6 +30,39 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".GuideActivity"
+            android:exported="false"
+            android:label="How to use Bolchi" />
+
+        <activity
+            android:name=".PhotoActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="Words from a photo"
+            android:taskAffinity="" />
+
+        <activity
+            android:name=".VoiceNoteActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="Bolchi: voice note to text"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
+        </activity>
+
+        <provider
+            android:name=".ShotProvider"
+            android:authorities="com.tara.bolchi.shot"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <provider
             android:name=".GifProvider"
