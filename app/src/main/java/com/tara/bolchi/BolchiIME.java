@@ -1676,7 +1676,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         // version 161: one smart offer (a sum, an amount, a reminder ...) in the word row's own place, only when nothing above it is showing
         boolean smart = false;
         if (meaningOffer != null && w.isEmpty() && contactScroll != null && contactScroll.getVisibility() != View.VISIBLE) { showOffer(meaningOffer); smart = true; }
-        else if ((w.isEmpty() || resting() && (wholeWord(w) || glued(w) || settledAt == lastTypeAt)) && !plainField && !uriBox && layout == 0 && !fontOn() && !slotFix[1] && !slotUndo[0] && !slotCalc[1] && !slotMoney
+        else if ((w.isEmpty() || resting() && (wholeWord(w) || glued(w) || settledAt == lastTypeAt)) && !plainField && !uriBox && layout == 0 && !fontOn() && (!slotFix[1] || resting() && !fixPrompt) && !slotUndo[0] && !slotCalc[1] && !slotMoney
                 && !slotNumFill[0] && !slotNumFill[1] && !slotNumFill[2] && contactScroll != null && contactScroll.getVisibility() != View.VISIBLE) {
             if (textSeen == null && !w.isEmpty()) { InputConnection ic = getCurrentInputConnection(); CharSequence b = ic == null ? null : ic.getTextBeforeCursor(160, 0); textSeen = b == null ? null : b.toString(); }
             Smart.Offer o = smartFor(textSeen);
