@@ -4906,13 +4906,14 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         // Stop and Speak again at once: what she said before the Stop still stands right before the cursor and its correction is not finished. It stays part of this dictation,
         // or its correction would come back to a keyboard that has forgotten it and be thrown away.
         InputConnection ic0 = getCurrentInputConnection();
-        CharSequence before0 = ic0 == null || spokenAll.length() == 0 || spokenAll.toString().equals(tidyDone) ? null : ic0.getTextBeforeCursor(spokenAll.length(), 0);
+        CharSequence before0 = ic0 == null || spokenAll.length() == 0 || spokenTab != mode || noMark(spokenAll.toString()).equals(noMark(tidyDone)) ? null : ic0.getTextBeforeCursor(spokenAll.length(), 0);
         if (before0 == null || !before0.toString().equals(spokenAll.toString())) {
             spokenAll.setLength(0);
             tidyPendOut = null;
             tidyDone = "";
             tidyJob++;
         }
+        spokenTab = mode;
         lastPartial = "";
         engineMark = "";
         tidyFailedAt = 0;
@@ -5023,7 +5024,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     /** What was heard without a mark at its very end: a pause is not yet the end of a sentence. */
     private static String noMark(String heard) {
         int n = heard.length();
-        if (heard.matches("(?is).*\\b([ap]\\.m|rs|no|dr|mr|mrs|etc)\\.")) return heard;      // "at 5 p.m."
+        if (heard.matches("(?is).*\\b([ap]\\.m|rs|dr|mr|mrs|etc)\\.")) return heard;      // "at 5 p.m."
         while (n > 0 && (".?!\u0964\u2026".indexOf(heard.charAt(n - 1)) >= 0 || heard.charAt(n - 1) == ' ')) n--;
         return n == 0 ? heard : heard.substring(0, n);
     }
@@ -5079,10 +5080,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             // only while what she said still stands where she said it (not sent, not changed, the same box)
             InputConnection ic = getCurrentInputConnection();
             CharSequence b = ic == null || spokenAll.length() == 0 ? null : ic.getTextBeforeCursor(spokenAll.length(), 0);
-            if (listening || b != null && b.toString().equals(spokenAll.toString())) tidyAsk();
+            if (b != null && b.toString().equals(spokenAll.toString()) || listening && composing) tidyAsk();
         }
     };
-    private static final int[] TIDY_WAIT = {4000, 12000, 30000};
+    private static final int[] TIDY_WAIT = {4000, 15000, 65000};
 
     /** For the Bolchi app screen: what became of the last spoken text ("Last spoken correction"). Never the text itself. */
     private void tidyNote(String what) {
@@ -5119,24 +5120,21 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             String got, why = "";
             SpeechGuard.Result g = null;
             try {
-                String clean = said.replaceFirst("^[\\s.\u0964]+", "").trim();
+                String clean = said.replaceFirst("^[\\s.?!\u0964\u2026]+", "").trim();
                 got = Converter.tidy(clean, key, correct);
                 // the AI sometimes answers in Bengali letters although it was given English letters: never written that way
                 if (got != null && !letters && !hasBengali(said) && !hasDevanagari(said)) got = latin(got, "AI clean-up");
                 else if (got != null && tab == MODE_BN) got = SpokenEnglish.mixed(got);
                 // her own words stay: only what is a correction of English is taken from the AI
-                if (got != null) {
-                    g = SpeechGuard.check(clean, got);
-                    got = g.junk ? null : g.text;
-                    if (g.junk) why = "the AI's answer had nothing to do with what was said";
-                }
+                // (Hindi tab, mixed text: as it was before version 160.)
+                if (got != null && correct) { g = SpeechGuard.check(clean, got); got = g.text; }
             } catch (Throwable t) { got = null; why = t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage(); }
             final String out = got, whyNot = why.length() > 160 ? why.substring(0, 160) : why;
             final SpeechGuard.Result res = g;
             handler.post(new Runnable() { @Override public void run() {
                 tidyBusy = false;
                 if (!listening) paintSpace();
-                if (job != tidyJob) { tidyAsk(); return; }      // an older dictation: the one of now is asked next (it used to wait for ever when she had already stopped speaking)
+                if (job != tidyJob) { tidyAgain.run(); return; }      // an older dictation: the one of now is asked next (it used to wait for ever when she had already stopped speaking)
                 if (out == null || out.isEmpty()) {
                     tidyFailedAt = System.currentTimeMillis();
                     tidyTries++;
@@ -5155,17 +5153,25 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 tidyTries = 0;
                 tidyPendSaid = said;
                 tidyPendOut = out;
-                tidyPendNote = "done by " + Converter.lastBy + ": " + (res == null || res.taken == 0 ? "no word needed a change" : res.taken + " place" + (res.taken == 1 ? "" : "s") + " corrected")
+                tidyPendNote = "done by " + Converter.lastBy + ": " + (res != null && res.junk ? "its answer had nothing to do with what was said, so your words stand" : res == null || res.taken == 0 ? "no word needed a change" : res.taken + " place" + (res.taken == 1 ? "" : "s") + " corrected")
                         + (res != null && res.kept > 0 ? ", " + res.kept + " change" + (res.kept == 1 ? "" : "s") + " refused (your own words kept)" : "");
                 if (!composing) tidyApply();
             } });
         } }).start();
     }
     private String tidyPendNote = "";
+    private int spokenTab = -1;            // the tab the waiting text was spoken on
+
+    private void forgetSpoken() {
+        spokenAll.setLength(0);
+        tidyPendOut = null;
+        tidyDone = "";
+        tidyJob++;
+    }
 
     /** No AI: the plainest English slips are put right on the phone, in sentences that are entirely English. */
     private void tidyLocal(String said) {
-        String clean = said.replaceFirst("^[\\s.\u0964]+", "");
+        String clean = said.replaceFirst("^[\\s.?!\u0964\u2026]+", "");
         String out = Words.ready ? SpokenGrammar.fixAll(clean) : clean;
         tidyPendSaid = said;
         tidyPendOut = out;
@@ -5188,7 +5194,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             tidyNote("the correction came too late: the text was already sent or changed");
             return;
         }
-        String head = said.substring(0, said.length() - said.replaceFirst("^[\\s.\u0964]+", "").length());     // the space / full stop before the first word stays
+        String head = said.substring(0, said.length() - said.replaceFirst("^[\\s.?!\u0964\u2026]+", "").length());     // the space / full stop before the first word stays
         // While she is still speaking, the AI must not close the text with a full stop of its own: the last sentence may not be finished.
         // (Stops inside the text, ? and ! stay. The end gets its stop from the silence timer or the Stop button.)
         if (listening && out.length() > 1 && said.length() > 0 && ".?!\u0964".indexOf(out.charAt(out.length() - 1)) >= 0 && ".?!\u0964".indexOf(said.charAt(said.length() - 1)) < 0) {
@@ -5198,6 +5204,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         }
         String clean = head + out;
         String rest = all.substring(said.length());
+        if (rest.equals(".") || rest.equals("\u0964")) {              // Stop or the timer closed with a full stop what the AI knows to be a question
+            char q = clean.isEmpty() ? 0 : clean.charAt(clean.length() - 1);
+            if (q == '?' || q == '!') rest = String.valueOf(q);
+        }
         // the silence timer has already closed the sentence with its own mark while the AI was working: not two marks in a row ("acho??")
         if (!rest.isEmpty() && ".?!\u0964".indexOf(rest.charAt(0)) >= 0 && clean.length() > 1 && ".?!\u0964".indexOf(clean.charAt(clean.length() - 1)) >= 0)
             clean = clean.substring(0, clean.length() - 1);
@@ -5296,7 +5306,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         // entirely English: full punctuation; Banglish / Hinglish: only the mark the tone asks for (a question word gives ?, a cheer gives !)
         String mark = Spoken.markFor(sentence, SentenceFix.isTotalEnglish(sentence));
         // the phone's listener heard a question or a cheer that the words alone do not show ("you are coming tomorrow?")
-        return engineMark.isEmpty() || mark.equals("?") || mark.equals("!") ? mark : engineMark;
+        String lastWord1 = sentence.substring(Math.max(sentence.lastIndexOf(' '), sentence.lastIndexOf('\n')) + 1);
+        boolean address = lastWord1.indexOf('@') >= 0 || lastWord1.indexOf('/') >= 0 || lastWord1.matches(".*[A-Za-z0-9]\\.[A-Za-z].*");      // no mark glued to an address
+        return engineMark.isEmpty() || address || mark.equals("?") || mark.equals("!") ? mark : engineMark;
     }
 
     /** Writes the mark that fits the sentence just spoken. True when one was written. */
@@ -5334,6 +5346,12 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             }
         }
         autoDot = false;
+        // she sent the message, or typed or changed something, while Speak stayed on: what is said now is a new text (glued to the old one it was never corrected)
+        InputConnection ic1 = spokenAll.length() == 0 ? null : getCurrentInputConnection();
+        if (ic1 != null) {
+            CharSequence b1 = ic1.getTextBeforeCursor(spokenAll.length(), 0);
+            if (b1 == null || !b1.toString().equals(spokenAll.toString())) forgetSpoken();
+        }
         return lead();
     }
 
@@ -5399,7 +5417,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 String cut = Spoken.dropRepeat(tailStr, convHeard, mode == MODE_EN);
                 if (!cut.isEmpty()) convHeard = cut;
                 convHeard = midSentence(convHeard, tailStr);
-                engineMark = lastC == '?' || lastC == '!' ? String.valueOf(lastC) : "";
+                engineMark = engineMarksOn() && (lastC == '?' || lastC == '!') ? String.valueOf(lastC) : "";
                 // ? or ! from how the sentence is built. A full stop is NOT added at every pause (she often pauses to think in the middle of a sentence):
                 // it comes only when she stays silent for long before speaking again, or presses Stop.
                 String said = convHeard;
@@ -5557,6 +5575,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         hideGifs();
         prefs().edit().putString("lastApp", curApp).apply();
         if (listening) stopListening(null);
+        if (privateBox || noFix) forgetSpoken();       // nothing spoken in a private or password box is kept for a later question to the AI
         handler.removeCallbacks(repeatDelete);
     }
 
