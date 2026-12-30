@@ -903,6 +903,7 @@ adeshe
 adesher
 adh
 adha
+adhai
 adhakkher
 adhakkho
 adhaksh
@@ -15510,6 +15511,7 @@ haiskuler
 haite
 haitey
 haj
+hajaar
 hajam
 hajar
 hajara
@@ -15881,6 +15883,8 @@ hayodrabade
 hayodrabader
 hayre
 haytakanda
+hazaar
+hazar
 hazarat
 hazare
 hazarer
@@ -30499,6 +30503,7 @@ ponditder
 ponditer
 ponditra
 pondo
+pone
 poner
 ponera
 ponero
@@ -31270,6 +31275,7 @@ pouchote
 pouchte
 pouchute
 poulo
+pouna
 pounchan
 pounchano
 pounchanor
@@ -34498,6 +34504,7 @@ saarbobhoumo
 saarbojoneen
 saarbojonin
 saarc
+saare
 saaree
 saareer
 saareete
@@ -36547,6 +36554,7 @@ shaaraarat
 shaarbik
 shaarbobhoumo
 shaarbojoniin
+shaare
 shaarer
 shaari
 shaarir
@@ -41206,6 +41214,7 @@ sovieet
 soviyet
 sovyo
 sovyota
+sowa
 sowabo
 sowiet
 soya

@@ -46,7 +46,8 @@ public final class DateMath {
                                     + D
                                     + "|(\\d{1,2})(?:st|nd|rd|th)?) (?:to|till|until|theke|-) "
                                     + D
-                                    + "( porjonto)?$"),
+                                    + "(?: porjonto)?(?: chuti| chhuti| leave| holiday)?$"),
+            BEFORE = Pattern.compile("(\\d{1,3}) ?" + U + " before " + D + "$"),
             BORN = Pattern.compile("\\b(?:born(?: on)?|dob|date of birth|birth date|jonmo|jonmodin)(?: is| was| on|:|-)* " + D + "$"),
             LEFT = Pattern.compile("\\b(?:how many days|koto din|days left)(?: left| more| baki)?(?: to| till| until| before)? " + D + "$"),
             LEFT2 = Pattern.compile("(?<!\\d)" + D + "(?: er| te| ashte| aste)?(?: ar| r| aar)? koto din(?: baki| left| ache)*$"),
@@ -158,11 +159,17 @@ public final class DateMath {
             long n = Math.round((c.getTimeInMillis() - z.getTimeInMillis()) / 86400000.0);
             return n < 1 || n > 1500 ? null : new String[] {"left", n + (n == 1 ? " day left" : " days left")};
         }
+        if ((m = BEFORE.matcher(t)).find()) {
+            c = d(m, 3, now, false);
+            if (c == null) return null;
+            add(c, -I(m.group(1)), m.group(2));
+            return new String[] {"date", day(c)};
+        }
         if ((m = RANGE.matcher(t)).find()
-                && Rx.of(
+                && (m.group(10) == null || Rx.of(
                                 "\\b(leave|chuti|chhuti|from|holiday|absent|tour|trip|days|period|stay)\\b")
                         .matcher(t)
-                        .find()) {
+                        .find())) {
             Calendar e = d(m, 11, now, false);
             if (e == null) return null;
             if (m.group(10) != null) {

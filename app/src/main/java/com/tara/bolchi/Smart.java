@@ -31,6 +31,7 @@ public final class Smart {
         public final String kind, seen;         // `seen` = the text before the cursor it was made for: a tap does nothing when that text is gone
         public String read = "";                // words to read, not to tap
         public boolean warn;
+        public String base;                     // spoken offers: the text that stood in the box before the sentence
         public final List<Chip> chips = new ArrayList<>();
         Offer(String kind, String seen) { this.kind = kind; this.seen = seen; }
         Offer read(String s) { read = s; return this; }
@@ -43,6 +44,10 @@ public final class Smart {
 
     /** The offer for the text before the cursor, or null. `off` holds the kinds she switched off (",sum,day,"). `amountBox`: the box asks for an amount. */
     public static Offer find(String before, Calendar now, String off, boolean amountBox) {
+        try { return look(before, now, off, amountBox); } catch (ArithmeticException | NumberFormatException e) { return null; }        // a number longer than any amount or date
+    }
+
+    private static Offer look(String before, Calendar now, String off, boolean amountBox) {
         if (before == null || before.length() < 2 || !GATE.matcher(before).find()) return null;
         String line = before.substring(before.lastIndexOf('\n') + 1);
         String t = line.replaceAll("\\s+$", "");
@@ -60,6 +65,7 @@ public final class Smart {
             int sp = line.length() - t.length();                                    // spaces she typed after it are part of what is replaced
             if (on(off, SUM)) {
                 String[] r = SalaryMath.find(t);
+                if (r != null && r[0].equals("a month")) return new Offer(SUM, before).read(r[0]).add(Chip.write(r[1], sp, " = " + r[1] + " a month "));
                 if (r != null) {
                     Offer o = new Offer(SUM, before).read(r[0]).add(Chip.write(r[1], sp, " = " + r[1] + " "));
                     if (r.length > 2) o.add(Chip.write(r[2], sp, " (" + r[2] + ") "));
@@ -70,7 +76,7 @@ public final class Smart {
             if (x != null) x.chips.get(1).put = " (" + x.chips.get(1).show + ") ";
             if (x == null && on(off, PAY)) {
                 x = chips(PAY, before, More.pay(t), sp, " = ", " ");
-                if (x != null) for (Chip c : x.chips) c.put = " = " + c.show.replaceAll("^\\d+ days: ", "") + " ";            // "30 days: 25,500" writes 25,500
+                if (x != null) for (Chip c : x.chips) if (c.show.contains(" days: ")) c.put = " = " + c.show.replaceAll("^\\d+ days: ", "") + " ";            // "30 days: 25,500" writes 25,500
             }
             if (x == null && on(off, SPLIT)) x = chips(SPLIT, before, More.split(t), sp, " = ", " each ");
             if (x == null && on(off, HOURS)) x = chips(HOURS, before, More.hours(t), sp, " (", ") ");
@@ -134,14 +140,18 @@ public final class Smart {
         String all = box + said;
         if (on(off, LIST)) {
             String l = SpeakList.find(said.trim());
-            if (l != null) return new Offer(LIST, all).add(Chip.whole("Make it a numbered list", (box.trim().isEmpty() ? "" : box.replaceAll("\\s+$", "") + "\n") + l)).add(new Chip("keep as it is"));
+            if (l != null) return from(new Offer(LIST, all), box).add(Chip.whole("Make it a numbered list", listed(box, l))).add(new Chip("keep as it is"));
         }
         if (on(off, EDIT)) {
             String n = VoiceEdit.apply(box, said.trim());
-            if (n != null && !n.equals(box)) return new Offer(EDIT, all).add(Chip.whole(VoiceEdit.brief(box, n), n)).add(new Chip("keep both"));
+            if (n != null && !n.equals(box)) return from(new Offer(EDIT, all), box).add(Chip.whole(VoiceEdit.brief(box, n), n)).add(new Chip("keep both"));
         }
         return null;
     }
+
+    private static Offer from(Offer o, String box) { o.base = box; return o; }
+
+    static String listed(String box, String l) { return (box.trim().isEmpty() ? "" : box.replaceAll("\\s+$", "") + "\n") + l; }
 
     static boolean on(String off, String kind) { return off == null || !off.contains("," + kind + ","); }
 }

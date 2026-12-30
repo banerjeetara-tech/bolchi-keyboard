@@ -20,7 +20,7 @@ public final class More {
     private More() { }
 
     private static final String A = SalaryMath.A;
-    private static final String PAYWORD = "\\b(salary|sal|pay|payment|wages?|beton|maine|basic|gross|ctc|lop|encash(?:ment)?|leave|absent)\\b";
+    private static final String PAYWORD = "\\b(salary|sal|days? pay|wages?|beton|maine|basic|gross|ctc|lop|encash(?:ment)?|leave|absent)\\b";
 
     private static String low(String t) {
         String s = t.toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").trim();
@@ -30,7 +30,7 @@ public final class More {
     // ---- "auto 80, lunch 250, medicine 430 total" ----
     private static final Pattern END_TOTAL = Pattern.compile("(?:^|[\\s,.=:;+-])(?:in total|total|totally|mot|moth|altogether|sob miliye|all together)(?: (?:is|holo|hoy|hoyeche|comes to|koto))?[\\s:=?-]*$", Pattern.CASE_INSENSITIVE);
     private static final Pattern NUM = Pattern.compile("(?<![\\p{L}\\d.,/:-])(?:rs\\.? ?|inr |\u20B9 ?)?(\\d[\\d,]*(?:\\.\\d{1,2})?)(?: ?(k|lakhs?|lacs?|crores?|cr)\\b)?(?:/-)?(?![\\d:/%-]|\\.\\d)", Pattern.CASE_INSENSITIVE);
-    private static final Pattern NOT_COST = Pattern.compile("^ ?(?:am|pm|st|nd|rd|th|ta|tay|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|kg|gm?|gram|ml|ltr|litres?|km|days?|din|jon|people|persons?|hours?|hrs?|mins?|minutes?|years?|months?|pcs?|pieces?|percent|x|\\*)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern NOT_COST = Pattern.compile("^ ?(?:am|pm|st|nd|rd|th|ta|tay|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|kg|gm?|gram|ml|ltr|litres?|km|days?|din|jon|people|persons?|hours?|hrs?|mins?|minutes?|years?|months?|pcs?|pieces?|percent|x)\\b|^ ?\\*", Pattern.CASE_INSENSITIVE);
 
     /** The whole text before the cursor (several lines too). `cut` = the text may have been cut at its start, so an amount could be missing: nothing is offered. */
     public static String[] total(String before, boolean cut) {
@@ -42,6 +42,21 @@ public final class More {
         int from = 0;
         while (old.find()) from = old.end();
         t = t.substring(from);
+        t = Rx.of("(?m)^\\s*\\d{1,2}[.)] ").matcher(t).replaceAll("");                                          // "1. auto 80"
+        if (Rx.of("(?i)\\b(less|minus|baad|bad|kete|deduct\\w*|discount|refund|out of|of(?= ?\\d)|flat|room|house|floor|age|marks?|score|got|roll|km)\\b|\\d\\s*[-\u2013]\\s*\\d").matcher(t).find()) return null;      // something is taken off, or a number is no cost
+        // "25 samosa 500": 25 pieces, or Rs 25? No answer when a small number stands before a larger one with only a word between them
+        for (String part : t.split("[,;\\n+&]| and | ar | aar ")) {
+            Matcher q = NUM.matcher(part);
+            BigDecimal prev = null;
+            int at = 0, count = 0;
+            while (q.find()) {
+                BigDecimal v = SalaryMath.n(q.group(1), q.group(2) == null ? null : q.group(2).toLowerCase(Locale.ROOT));
+                if (prev != null && prev.compareTo(new BigDecimal(60)) <= 0 && v.compareTo(prev) > 0) return null;
+                if (++count == 1) at = part.substring(0, q.start()).trim().length();
+                prev = v;
+            }
+            if (count > 1 && at == 0 && !Character.isLetter(part.trim().charAt(part.trim().length() - 1))) return null;      // starts with a number and ends with one: "12 plates 600"
+        }
         Matcher m = NUM.matcher(t);
         BigDecimal sum = BigDecimal.ZERO;
         StringBuilder seen = new StringBuilder();
@@ -51,6 +66,7 @@ public final class More {
             String plain = m.group(1).replace(",", "");
             BigDecimal v = SalaryMath.n(m.group(1), m.group(2) == null ? null : m.group(2).toLowerCase(Locale.ROOT));
             if (plain.length() > 8 || (m.group(2) == null && v.compareTo(BigDecimal.TEN) < 0)) return null;        // "2 eggs 30": is the 2 a price? not sure, so no answer
+            if (m.group(2) == null && plain.matches("20[12]\\d|203\\d")) return null;                                 // 2026: a year?
             for (int i = m.start(); i < m.end(); i++) if (Character.isDigit(t.charAt(i))) digits++;
             sum = sum.add(v);
             if (n++ > 0) seen.append(" + ");
@@ -79,7 +95,7 @@ public final class More {
     private static final String WHAT = "(?:the |his |her |their |my )?(?:monthly |month )?(?:salary |pay |wages |beton |basic |gross |ctc |lop |of |on |er |for |is |= ?|x )*";
     private static final Pattern DAYS = Pattern.compile("(?<![\\d.,/-])(\\d{1,2}) ?(?:days?|din)(?:'?s?)(?: ?er)? " + WHAT + A + "$"),
             DAYS2 = Pattern.compile("(?<![\\d,.])" + A + " " + WHAT + "(\\d{1,2}) ?(?:days?|din)(?:'?s?)(?: ?er)?(?: (?:salary|pay|wages|beton|lop))?$"),
-            GRAT = Pattern.compile("\\bgratuity (?:on |for |of |basic |= ?|: ?)*" + A + " (?:basic |salary |for |x |and |, )*(\\d{1,2}) ?(?:years?|yrs?|bochor|bochhor)(?: service)?$");
+            GRAT = Pattern.compile("\\bgratuity (?:on |for |of |basic |= ?|: ?)*" + A + " (?:basic |salary |for |x |and |, )*(\\d{1,2}) ?(?:years?|yrs?|bochor|bochhor)(?: (?:and )?(\\d{1,2}) ?(?:months?|mash))?(?: service)?$");
 
     public static String[] pay(String text) {
         String t = low(text);
@@ -88,7 +104,10 @@ public final class More {
             BigDecimal b = SalaryMath.n(m.group(1), m.group(2));
             int y = Integer.parseInt(m.group(3));
             if (y < 1 || y > 50 || b.compareTo(new BigDecimal(1000)) < 0) return null;
-            return new String[] {"15/26 x " + y + " years =", SalaryMath.f(b.multiply(new BigDecimal(15 * y)).divide(new BigDecimal(26), 0, RoundingMode.HALF_UP))};
+            boolean young = y < 5;
+            if (m.group(4) != null && Integer.parseInt(m.group(4)) > 6) y++;                                              // more than six months count as a year
+            BigDecimal g = b.multiply(new BigDecimal(15 * y)).divide(new BigDecimal(26), 0, RoundingMode.HALF_UP);
+            return new String[] {(young ? "\u26A0 under 5 years. " : g.compareTo(new BigDecimal(2000000)) > 0 ? "\u26A0 above 20 lakh. " : "") + "15/26 x " + y + " years =", SalaryMath.f(g)};
         }
         if (!Rx.of(PAYWORD).matcher(t).find()) return null;
         BigDecimal b;
@@ -98,7 +117,7 @@ public final class More {
         else return null;
         if (d < 1 || d > 31 || b.compareTo(new BigDecimal(1000)) < 0) return null;
         List<String> o = new ArrayList<>();
-        o.add(d + (d == 1 ? " day's" : " days'") + " pay, month of");
+        o.add("month of");
         for (int k : new int[] {30, 31, 26}) if (d <= k) o.add(k + " days: " + SalaryMath.f(b.multiply(new BigDecimal(d)).divide(new BigDecimal(k), 0, RoundingMode.HALF_UP)));
         return o.toArray(new String[0]);
     }
@@ -201,7 +220,7 @@ public final class More {
 
     // ---- "name@gmial.com" ----
     private static final String[] MAIL = {"gmail.com", "yahoo.com", "yahoo.co.in", "yahoo.in", "outlook.com", "hotmail.com", "rediffmail.com", "icloud.com"};
-    private static final java.util.Set<String> REAL = new java.util.HashSet<>(java.util.Arrays.asList("mail.com", "email.com", "ymail.com", "rocketmail.com", "gmx.com", "live.com", "msn.com", "me.com", "yahoo.co", "yahoo.co.uk", "outlook.in", "hotmail.co.uk", "googlemail.com"));
+    private static final java.util.Set<String> REAL = new java.util.HashSet<>(java.util.Arrays.asList("mail.com", "email.com", "ymail.com", "rocketmail.com", "gmx.com", "live.com", "hmail.com", "zmail.com", "msn.com", "me.com", "yahoo.co", "yahoo.co.uk", "outlook.in", "hotmail.co.uk", "googlemail.com"));
 
     /** {the part after @ as it stands, the right one} */
     public static String[] mail(String text) {
@@ -210,7 +229,7 @@ public final class More {
         String d = m.group(1).toLowerCase(Locale.ROOT);
         if (REAL.contains(d)) return null;
         for (String r : MAIL) if (d.equals(r)) return null;
-        for (String r : MAIL) if (near(d, r)) return new String[] {m.group(1), r};
+        for (String r : MAIL) if (d.charAt(0) == r.charAt(0) && near(d, r)) return new String[] {m.group(1), r};
         return null;
     }
 

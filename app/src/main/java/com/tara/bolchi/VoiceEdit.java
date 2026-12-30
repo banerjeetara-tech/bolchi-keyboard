@@ -15,9 +15,9 @@ public final class VoiceEdit {
                         + " na|kor|likho|lekho|hobe|dao|please))?";
     static final Pattern[] P = {
         Pattern.compile(
-                "^(?:please |no )?(?:change|make|correct|replace|swap) "
+                "^(?:please |no )?(?:change|correct|replace|swap) "
                         + X
-                        + " (?:to|with|by|into) "
+                        + " (?:to|with) "
                         + Y
                         + "(?: please)?$"),
         Pattern.compile("^" + X + "(?: ?ta| ?er| ?r)? ja[iy]ga(?:y|te|i|ye)? " + Y + DO + "$"),
@@ -45,7 +45,7 @@ public final class VoiceEdit {
     static final Set<String> VERBISH =
             new HashSet<>(
                     Arrays.asList(
-                            "delete remove erase cancel dile dao phone call mail message inform remind request bolo jiggesh thanks help send share confirm"
+                            "delete remove erase cancel dile dao phone call mail message inform remind request include add cover reflect allow show bolo jiggesh thanks help send share confirm"
                                     .split(" ")));
 
     static String cap(String like, String s) {
@@ -64,6 +64,10 @@ public final class VoiceEdit {
                         .matcher(box);
         int[] r = null;
         while (m.find()) r = new int[] {m.start(), m.end()};
+        if (r == null && x.matches("\\d{4,}")) {                     // "45000" said, 45,000 written
+            m = Pattern.compile("(?<![\\d,])" + x.replaceAll("(?<=\\d)(?=\\d)", ",?") + "(?![\\d,]\\d|\\d)").matcher(box);
+            while (m.find()) r = new int[] {m.start(), m.end()};
+        }
         if (r != null) return r;
         if (x.length() >= 5 && x.indexOf(' ') < 0) {
             m = Pattern.compile("\\p{L}+").matcher(box);
@@ -110,6 +114,18 @@ public final class VoiceEdit {
         return p[b.length()];
     }
 
+    /** 1 a number, 2 a weekday, 3 a month, 4 a day or time of day, 5 a name; 0 anything else */
+    static int kind(String w) {
+        String l = w.toLowerCase(Locale.ROOT).trim();
+        if (l.matches(".*\\d.*")) return 1;
+        String first = l.split(" ")[0];
+        if (Remind.W.containsKey(first)) return 2;
+        if (Remind.M.containsKey(first)) return 3;
+        if (l.matches("(aaj|aj|ajke|kal|kalke|porshu|today|tomorrow|tonight|sokal|sokale|bikel|bikele|dupur|dupure|rat|rate|sondhe|sondhebela|morning|evening|afternoon|night)")) return 4;
+        if (l.matches("(ek|dui|tin|char|panch|chhoy|choy|sat|aat|noy|dosh|egaro|baro|one|two|three|four|five|six|seven|eight|nine|ten)")) return 1;
+        return !Words.contactNamesFor(l, 1).isEmpty() || Character.isUpperCase(w.trim().charAt(0)) && !Words.inDictionary(l) ? 5 : 0;
+    }
+
     static String tidy(String s) {
         s = s.replaceAll(" {2,}", " ").replaceAll(" ([,.?!])", "$1").trim();
         return s;
@@ -153,6 +169,7 @@ public final class VoiceEdit {
                     || x.equals(yl)
                     || yl.matches("(a|an) .*|.*\\b(new|not|something|be)\\b.*")) continue;
             yl = yl.replaceAll("(?<=\\d) (ta|tay)$", "");
+            y = y.substring(0, yl.length());
             x = x.replaceAll("(?<=\\d) (ta|tay)$", "");
             if (VERBISH.contains(yl.split(" ")[0])) continue;
             if (yl.matches(".*\\b\\w{2,}(bo|be|ben|chi|che|lam|chilo)\\b.*")) continue;
@@ -161,6 +178,12 @@ public final class VoiceEdit {
             if (w == null && x.endsWith("r")) w = where(box, x.substring(0, x.length() - 1));
             if (w == null && x.endsWith("ta")) w = where(box, x.substring(0, x.length() - 2));
             if (w == null) continue;
+            // "report ta ready koro" is an ordinary sentence; "Monday ta Tuesday koro" is a change: both must be of one kind
+            if (i == 7 || i == 3) {
+                int kind = kind(box.substring(w[0], w[1]));
+                if (kind == 0 || kind != kind(y)) continue;
+            }
+            if (y.matches("\\d{4,12}") && box.substring(w[0], w[1]).indexOf(',') > 0) y = Amounts.commas(Long.parseLong(y));
             return box.substring(0, w[0]) + cap(box.substring(w[0], w[1]), y) + box.substring(w[1]);
         }
         return null;

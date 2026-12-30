@@ -64,7 +64,7 @@ def typo(w):
         for d in AZ: p+=.7*E(w[:i]+d+w[i:])
     return p*SLIP
 # everyday spellings the two sources miss
-HAND='agey jachi jachhi hoyeni hoina janio pathalam pathachi peyecho suru sobsomoy vitore lagbena hochhe ederer tokhuni officeer schoole bazare trene bosbo boschi haslam kadchi poisa bechbo'.split()
+HAND='pouna sowa adhai saare shaare pone hazar hazaar hajaar agey jachi jachhi hoyeni hoina janio pathalam pathachi peyecho suru sobsomoy vitore lagbena hochhe ederer tokhuni officeer schoole bazare trene bosbo boschi haslam kadchi poisa bechbo'.split()
 if __name__=='__main__':
     K=float(sys.argv[4]) if len(sys.argv)>4 else 1.0; MIN=float(sys.argv[5]) if len(sys.argv)>5 else 3e-7
     out=[]; drop=[]

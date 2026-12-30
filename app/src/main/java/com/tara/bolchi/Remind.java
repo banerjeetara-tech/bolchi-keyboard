@@ -110,6 +110,9 @@ public final class Remind {
                                 .replaceAll("[,;!?()]", " ")
                                 .replaceAll("\\s+", " ")
                         + " ";
+        t = Rx.of("\\b(\\d{1,2}) ?(?:te|tay|ta) (\\d{2}) ?(?:e|er|te|minute|minit)?(?= )").matcher(t).replaceAll("$1:$2 e").replace(" 12 noon ", " 12 pm ");      // "4 te 30 e"
+        if (Rx.of("\\b(did|didn't|reached|woke|opens?|opening|closes|closing|cancel\\w*|(?:bill|msg|mail|message|call) (?:of|from))\\b").matcher(t).find()
+                || Rx.of("\\b(?!bhul)\\w+(?:bo|be|ben) na\\b").matcher(t).find()) return null; // it is over, called off, or she says no
         boolean past = PAST.matcher(t).find(), fut = FUT.matcher(t).find();
         Matcher m;
         if (Rx.of("\\b(adh|adha|aadh|half an|half) ?(ghonta|ghanta|hour)( por| pore| later)?\\b")

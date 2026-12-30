@@ -18,16 +18,16 @@ public final class Mend {
     private boolean cut;
 
     /** The word that stands before the cursor just before a backspace. */
-    public void deleting(String word) {
+    public synchronized void deleting(String word) {
         if (word.length() > longest.length()) longest = word;
         cut = true;
     }
 
     /** A new box or a jump of the cursor: what was being repaired is over. */
-    public void forgetNow() { longest = ""; cut = false; }
+    public synchronized void forgetNow() { longest = ""; cut = false; }
 
     /** A word is finished. True when something new was learned or counted (worth saving). */
-    public boolean finished(String word) {
+    public synchronized boolean finished(String word) {
         String a = longest.toLowerCase(Locale.ROOT), b = word.toLowerCase(Locale.ROOT);
         boolean was = cut;
         forgetNow();
@@ -43,29 +43,29 @@ public final class Mend {
     }
 
     /** The right word for a wrong one she has repaired twice, or null. */
-    public String rightFor(String word) {
+    public synchronized String rightFor(String word) {
         String r = right.get(word.toLowerCase(Locale.ROOT));
         if (r == null) return null;
         return Character.isUpperCase(word.charAt(0)) ? Character.toUpperCase(r.charAt(0)) + r.substring(1) : r;
     }
 
     /** It was offered: after four times without a tap it is dropped (she means the word as she types it). */
-    public void offered(String word) {
+    public synchronized void offered(String word) {
         String a = word.toLowerCase(Locale.ROOT);
         Integer n = ignored.get(a);
         if (n != null && n >= 3) { right.remove(a); ignored.remove(a); } else ignored.put(a, n == null ? 1 : n + 1);
     }
 
-    public void taken(String word) { ignored.remove(word.toLowerCase(Locale.ROOT)); }
+    public synchronized void taken(String word) { ignored.remove(word.toLowerCase(Locale.ROOT)); }
 
-    public String save() {
+    public synchronized String save() {
         StringBuilder b = new StringBuilder();
         for (Map.Entry<String, String> e : right.entrySet()) b.append(e.getKey()).append('\t').append(e.getValue()).append('\n');
         for (Map.Entry<String, Integer> e : repairs.entrySet()) b.append('#').append(e.getKey()).append('\t').append(e.getValue()).append('\n');
         return b.toString();
     }
 
-    public void load(String s) {
+    public synchronized void load(String s) {
         right.clear(); repairs.clear(); ignored.clear();
         for (String l : s.split("\n")) {
             int i = l.indexOf('\t');

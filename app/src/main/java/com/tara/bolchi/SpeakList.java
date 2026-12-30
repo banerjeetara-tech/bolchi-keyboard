@@ -11,6 +11,7 @@ public final class SpeakList {
     static final String
             N = "(?:one|two|three|four|five|six|seven|eight|nine|ten|to|too|for|\\d{1,2})",
             B = "(?:ek|dui|tin|char|panch|chhoy|choy|sat|aat|at|noy|dosh)";
+    private static final String NUMBERS = " one=1 two=2 to=2 too=2 three=3 four=4 for=4 five=5 six=6 seven=7 eight=8 nine=9 ten=10 1=1 2=2 3=3 4=4 5=5 6=6 7=7 8=8 9=9 10=10 ".replace(" ", "  ");
     static final Pattern MK =
             Pattern.compile(
                     "(?:^|(?<= ))(?:point (?:number )?"
@@ -23,7 +24,18 @@ public final class SpeakList {
         String s = said.trim();
         Matcher m = MK.matcher(s);
         List<int[]> k = new ArrayList<>();
-        while (m.find()) k.add(new int[] {m.start(), m.end()});
+        while (m.find()) {
+            // "nine point five percent" is a number; "no point to argue" is no point 2: the numbers must run 1, 2, 3
+            String w = m.group().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9 ]", "").trim();
+            if (w.startsWith("point ")) {
+                String n = w.replaceAll("^point (number )?", "");
+                int want = k.size() + 1;
+                if (NUMBERS.indexOf(" " + n + "=" + want + " ") < 0) continue;
+                if (Rx.of("(?i)(\\d|zero|one|two|three|four|five|six|seven|eight|nine|ten|ek|dui|tin|char|panch|noy|dosh|no|the|this|that)$").matcher(s.substring(0, m.start()).trim()).find()
+                        && s.substring(0, m.start()).trim().length() > 0 && want == 1) continue;
+            } else if (k.isEmpty() && !w.matches("(first|prothom|1st).*")) continue;
+            k.add(new int[] {m.start(), m.end()});
+        }
         if (k.size() < 2) return null;
         String intro = s.substring(0, k.get(0)[0]).trim();
         StringBuilder b = new StringBuilder();

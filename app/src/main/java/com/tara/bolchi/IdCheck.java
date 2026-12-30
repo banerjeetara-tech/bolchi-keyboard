@@ -86,6 +86,7 @@ public final class IdCheck {
         for (char c : s.toCharArray())
             if (Character.isDigit(c)) dg++;
             else lt++;
+        if (dg < (s.length() == 10 ? 2 : s.length() == 11 ? 3 : 5)) return null; // an ordinary word: "pan correction"
         if (s.length() == 10 && (k.equals("pan") || k.isEmpty() && dg >= 3 && lt >= 5 && near(s))) {
             if (!s.matches("[A-Z]{5}\\d{4}[A-Z]")) {
                 for (int i = 0; i < 10; i++) {

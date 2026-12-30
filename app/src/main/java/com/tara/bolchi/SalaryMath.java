@@ -14,13 +14,13 @@ public final class SalaryMath {
     static final Pattern
             OF =
                     Pattern.compile(
-                            "(\\d+(?:\\.\\d+)?) ?(?:%|percent|per cent|pct) (?:of|er|on) (?:the"
+                            "(?<![\\d.,])(\\d+(?:\\.\\d+)?) ?(?:%|percent|per cent|pct) (?:of|er|on) (?:the"
                                 + " )?(?:basic |salary |ctc |gross |fixed )?"
                                     + A
                                     + "$"),
             HIKE =
                     Pattern.compile(
-                            "(\\d+(?:\\.\\d+)?) ?(?:%|percent|per cent)"
+                            "(?<![\\d.,])(\\d+(?:\\.\\d+)?) ?(?:%|percent|per cent)"
                                 + " (hike|increment|increase|raise|revision|bonus|deduction|cut|discount|less|kom|beshi)"
                                 + " (?:on|of|over|from|in|er upor|upor) (?:the )?(?:basic |salary"
                                 + " |ctc |gross |fixed |current )*"
@@ -33,6 +33,10 @@ public final class SalaryMath {
                                     + " (?:er |te |e |with |plus |\\+ ?)?(?:a )?(\\d+(?:\\.\\d+)?)"
                                     + " ?(?:%|percent)"
                                     + " (hike|increment|increase|raise|deduction|cut|discount|less)$"),
+            HIKE3 =
+                    Pattern.compile(
+                            "\\b(hike|increment|increase|raise) (?:of )?(\\d{1,2}(?:\\.\\d+)?) ?(?:%|percent)"
+                                + " (?:on |of |over )?((?:rs\\.? ?)?\\d[\\d,.]* ?(?:k|lakhs?|lacs?|l|crores?|cr)?)$"),
             FT =
                     Pattern.compile(
                             "(?:from )?"
@@ -55,6 +59,9 @@ public final class SalaryMath {
         return v.multiply(new BigDecimal(c == 'k' ? 1000 : c == 'l' ? 100000 : 10000000));
     }
 
+    /** 2026 written plainly is a year before it is an amount. */
+    static boolean year(String s, String unit) { return unit == null && s.matches("(19|20)\\d\\d"); }
+
     static String f(BigDecimal v) {
         v = v.setScale(2, RoundingMode.HALF_UP).stripTrailingZeros();
         if (v.scale() < 0) v = v.setScale(0);
@@ -74,12 +81,13 @@ public final class SalaryMath {
                         .replaceAll("\\s+", " ");
         if (t.length() > 90) t = t.substring(t.length() - 90);
         if (!QUICK.matcher(t).find()) return null;
-        Matcher m;
+        Matcher m = HIKE3.matcher(t);
+        if (m.find()) t = m.group(2) + "% " + m.group(1) + " on " + t.substring(m.start(3));
         if ((m = HIKE.matcher(t)).find()) {
             BigDecimal b = n(m.group(3), m.group(4)),
                     x = b.multiply(new BigDecimal(m.group(1))).divide(H);
             String w = m.group(2);
-            if (b.intValue() < 100) return null;
+            if (b.intValue() < 100 || new BigDecimal(m.group(1)).compareTo(H) > 0) return null;
             if (w.equals("bonus")) return new String[] {w, f(x)};
             boolean dn = w.matches("deduction|cut|discount|less|kom");
             return new String[] {
@@ -95,7 +103,7 @@ public final class SalaryMath {
         if ((m = HIKE2.matcher(t)).find()) {
             BigDecimal b = n(m.group(1), m.group(2)),
                     x = b.multiply(new BigDecimal(m.group(3))).divide(H);
-            if (b.intValue() < 100) return null;
+            if (b.intValue() < 100 || year(m.group(1), m.group(2)) || new BigDecimal(m.group(3)).compareTo(H) > 0) return null;
             boolean dn = m.group(4).matches("deduction|cut|discount|less");
             return new String[] {
                 "after " + m.group(4), f(dn ? b.subtract(x) : b.add(x)), (dn ? "-" : "+") + f(x)
@@ -109,7 +117,8 @@ public final class SalaryMath {
                                             "\\b(salary|ctc|hike|increment|increased?|raised?|revised|revision|basic|gross|pay|fixed|beton|baralo|barlo|barano|decreased?|reduced|package)\\b")
                                     .matcher(b4)
                                     .find();
-            if (!say) return null;
+            if (!say || year(m.group(1), m.group(2)) && year(m.group(3), m.group(4))) return null;
+            if (Rx.of("\\b(range|band|slab|bracket|between|around|package|offer|scale|budget|grade)\\b").matcher(b4).find()) return null; // from ... to ... is a range, no hike
             BigDecimal
                     a =
                             n(

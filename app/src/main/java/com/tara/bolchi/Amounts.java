@@ -53,7 +53,7 @@ public final class Amounts {
     /** The same amount in the other unit: 2.5 crore = 250 lakh, 25 lakh = 0.25 crore. Null when it would not be exact or helps nobody. */
     static String otherUnit(long n) {
         BigDecimal v = new BigDecimal(n);
-        if (n >= 10000000 && n < 10000000000L && n % 1000 == 0) return plain(v.divide(LAKH)) + " lakh";
+        if (n >= 10000000 && n < 10000000000L && n % 1000 == 0) return (n >= 100000000 && n % 100000 == 0 ? commas(n / 100000) : plain(v.divide(LAKH))) + " lakh";
         if (n >= 1000000 && n < 10000000 && n % 100000 == 0) return plain(v.divide(CRORE)) + " crore";
         return null;
     }
@@ -92,18 +92,22 @@ public final class Amounts {
     static {
         String[] p = ("one 1 two 2 three 3 four 4 five 5 six 6 seven 7 eight 8 nine 9 ten 10 eleven 11 twelve 12 fifteen 15 twenty 20 thirty 30 forty 40 fifty 50 sixty 60 seventy 70 eighty 80 ninety 90 "
                 + "ek 1 dui 2 du 2 tin 3 char 4 panch 5 pach 5 choy 6 chhoy 6 sat 7 aat 8 noy 9 dosh 10 das 10 kuri 20 bish 20 tirish 30 trish 30 chollish 40 ponchash 50 shat 60 half 0.5 adha 0.5 adh 0.5 "
-                + "der 1.5 deri 1.5 arai 2.5 aarai 2.5 dhai 2.5").split(" ");
+                + "der 1.5 deri 1.5 arai 2.5 aarai 2.5 dhai 2.5 adhai 2.5 sowa 1.25 soya 1.25 shoya 1.25").split(" ");
         for (int i = 0; i < p.length; i += 2) SAID.put(p[i], p[i + 1]);
     }
-    private static final String UNIT = "(k|thousand|hazar|hajar|hazaar|hajaar|lakhs?|lacs?|lokkho|lokho|crores?|crs?|koti)";
-    private static final Pattern SPOKEN = Pattern.compile("(?:" + SIGN + " ?)?(?<![\\w.,/-])((?:(?:sare|saare|shaare) )?(?:\\d[\\d,]*(?:\\.\\d+)?|" + String.join("|", SAID.keySet()) + ")) ?" + UNIT + "( ?)$",
+    private static final String UNIT = "(k|thousand|hazar|hajar|hazaar|hajaar|lakhs?|lacs?|lokkho|lokho|crores?|crs?|koti|l)";
+    private static final String BIG = "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety", PART = "sare|saare|shaare|sowa|soya|shoya|poune|pouna|pone";
+    /** A number word right before the one that was read: "one hundred fifty crore" is not 50 crore. */
+    private static final Pattern MORE_BEFORE;
+    private static final Pattern SPOKEN = Pattern.compile("(?:" + SIGN + " ?)?(?<![\\w.,/-])((?:(?:" + PART + ") |(?:" + BIG + ")[ -])?(?:\\d[\\d,]*(?:\\.\\d+)?|" + String.join("|", SAID.keySet()) + ")) ?" + UNIT + "( ?)$",
             Pattern.CASE_INSENSITIVE);
+    static { MORE_BEFORE = Pattern.compile("(?:\\b(?:" + String.join("|", SAID.keySet()) + "|hundred|thirteen|fourteen|sixteen|seventeen|eighteen|nineteen|and|point|sho|shoto|eksho|" + PART + "|" + BIG + "|lakhs?|lacs?|crores?|koti)|[\\d.])[ -]*$", Pattern.CASE_INSENSITIVE); }
     /** Words that say "this is money". */
     private static final Pattern MONEY = Pattern.compile("\\b(rs|inr|taka|rupees?|salary|beton|ctc|amount|total|pay|payment|paid|basic|bonus|budget|cost|price|bill|loan|emi|fees?|provision|gross|net|advance|gratuity|"
             + "arrears?|deduction|tds|tax|balance|dues?|refund|expenses?|premium|rent|fund|turnover|revenue|sales|profit|lakhs?|lacs?|crores?|khoroch|dam|daam)\\b", Pattern.CASE_INSENSITIVE);
     /** Words that say "this is a number of something else": a phone, an account, a code. They win over MONEY. */
     private static final Pattern NOT_MONEY = Pattern.compile("(\\b(call|phone|mobile|mob|cell|tel|whatsapp|contact|otp|pin|pincode|code|account|acc|acct|a/c|ac|aadh?aa?r|adhaa?r|uan|pan|ifsc|gst|gstin|uid|id|emp|ref|reference|"
-            + "order|ticket|token|policy|folio|card|vehicle|room|roll|esic?|challan|utr|txn|transaction|docket|awb|tracking|serial|sr|meter|consumer|cheque|chq|dd|pnr|flight|train|kolkata|howrah|delhi|mumbai|kmph|km)\\b|\\b(no|nos|number|num|nombor|nomor)\\b\\.? ?:?-? ?$)",
+            + "order|ticket|token|policy|folio|card|vehicle|room|roll|esic?|challan|utr|txn|transaction|docket|awb|tracking|serial|sr|application|case|employee|staff|year|month|period|meter|consumer|cheque|chq|dd|pnr|flight|train|kolkata|howrah|delhi|mumbai|kmph|km)\\b|\\b(no|nos|number|num|nombor|nomor)\\b\\.? ?:?-? ?$)",
             Pattern.CASE_INSENSITIVE);
 
     private static String sentence(String t) {
@@ -128,15 +132,18 @@ public final class Amounts {
         if (typed.endsWith(",") || d.length() > 12 || d.charAt(0) == '0') return null;
         long n = Long.parseLong(d);
         String gap = m.group(5);
-        if (m.group(1) != null && m.group(4) == null && d.length() <= 3 && gap.isEmpty() && !numberBox) return zerosFor(n, typed);
+        if (m.group(1) != null && m.group(4) == null && d.length() <= 3 && !numberBox) return zerosFor(n, typed + gap);
         if (d.length() < 5) return null;
         if (!sign) {
             String before = t.substring(0, m.start(3));
             if (NOT_MONEY.matcher(before).find()) return null;
             if (d.length() == 10 && d.charAt(0) >= '6' && d.charAt(0) <= '9' && !d.endsWith("000")) return null;         // a phone number
+            boolean money = amountBox || MONEY.matcher(before).find();
+            if (d.length() >= 10 && !money) return null;                                                                  // an account or phone number that happens to end in zeros
             if (d.length() > 10 && !d.endsWith("000")) return null;
+            if (d.equals(typed) && d.matches("20[0-4]\\d(0[1-9]|1[0-2])|(0[1-9]|[12]\\d|3[01])(0[1-9]|1[0-2])20[0-4]\\d")) return null;       // 202612, 30122026: a month, a date
             boolean round = d.endsWith("000");
-            if (!round && !amountBox && !MONEY.matcher(before).find()) return null;
+            if (!round && !money) return null;
         }
         Help h = new Help();
         h.cut = typed.length() + (m.group(4) == null ? 0 : m.group(4).length()) + gap.length();
@@ -156,8 +163,19 @@ public final class Amounts {
         String num = m.group(2).toLowerCase(Locale.ROOT), unit = m.group(3).toLowerCase(Locale.ROOT);
         boolean k = unit.equals("k");
         if (k && (!Character.isDigit(num.charAt(0)) || m.group(4).isEmpty() && m.group(1) == null)) return null;
+        if (unit.equals("l") && (!m.group(3).equals("L") || !Character.isDigit(num.charAt(0)) || num.indexOf('.') < 0 && !MONEY.matcher(t.substring(0, m.start(2))).find())) return null;       // "5 l water"
+        if (MORE_BEFORE.matcher(t.substring(0, m.start(2))).find()) return null;
         BigDecimal add = BigDecimal.ZERO;
-        if (num.startsWith("sare ") || num.startsWith("saare ") || num.startsWith("shaare ")) { add = new BigDecimal("0.5"); num = num.substring(num.indexOf(' ') + 1); }
+        int gap = Math.max(num.indexOf(' '), num.indexOf('-'));
+        if (gap > 0) {
+            String p = num.substring(0, gap);
+            num = num.substring(gap + 1);
+            boolean tens = p.matches(BIG);
+            BigDecimal one = SAID.containsKey(num) ? new BigDecimal(SAID.get(num)) : null;
+            if (tens && (one == null || !num.matches("one|two|three|four|five|six|seven|eight|nine"))) return null;
+            if (!tens && one != null && (one.scale() > 0 || one.compareTo(BigDecimal.ONE) <= 0 && !p.startsWith("po"))) return null;
+            add = tens ? new BigDecimal(SAID.get(p)) : new BigDecimal(p.startsWith("sa") || p.startsWith("shaa") ? "0.5" : p.startsWith("po") ? "-0.25" : "0.25");
+        }
         BigDecimal v;
         try { v = new BigDecimal(SAID.containsKey(num) ? SAID.get(num) : num.replace(",", "")).add(add); } catch (Exception e) { return null; }
         char u = unit.charAt(0);
