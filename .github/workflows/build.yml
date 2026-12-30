@@ -60,9 +60,7 @@ jobs:
         env:
           BOLCHIKEY: ${{ secrets.BOLCHIKEY }}
           BOLCHICODE: ${{ secrets.BOLCHICODE }}
-          OLDKS: app/bolchi.keystore
         run: |
-          export OLDPASS=$(sed -nE "s/.*storePassword ['\"]([^'\"]+).*/\1/p" app/build.gradle)
           mkdir note && NOTE_OUT=note bash signing/sign.sh unsigned.apk bolchi-keyboard.apk
           echo "Handover note (public, for signing/handover.lineage): $(base64 -w0 < note/handover.lineage)"
       - name: Look at the finished app
@@ -75,17 +73,14 @@ jobs:
           echo "::notice title=APK::$F $(echo "$B" | grep -o "versionName='[^']*'") $(echo "$B" | grep -E "^(sdkVersion|minSdkVersion)") $(echo "$B" | grep native-code) size=$(stat -c %s $F)"
           if [ $F != unsigned.apk ]; then echo "::notice title=KEY::new key $(cat signing/expected-key), old key only hands over"; fi
       # a real update on Android 17 before anything is published: the public 161 first, then this app over it
-      - name: Make a try-out app with a throwaway new key (branches only)
-        if: github.ref != 'refs/heads/main'
-        run: |
-          export OLDPASS=$(sed -nE "s/.*storePassword ['\"]([^'\"]+).*/\1/p" app/build.gradle)
-          bash signing/tryout.sh unsigned.apk bolchi-keyboard.apk oldkey.apk
       - name: Start a pretend phone
         run: bash signing/phone.sh start
       - name: Update Bolchi on the pretend phone
         run: |
           R=https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download
           curl -sSfLo 159.apk $R/build-266/bolchi-keyboard.apk; curl -sSfLo 161.apk $R/build-281/bolchi-keyboard.apk; sha256sum -c signing/public-old.sha256
+          # branches have no key: everything gets throwaway keys there, the old apps too
+          if [ "$GITHUB_REF" != refs/heads/main ]; then bash signing/tryout.sh unsigned.apk bolchi-keyboard.apk oldkey.apk 159.apk 161.apk; fi
           bash signing/phone.sh update 159.apk bolchi-keyboard.apk
           SHOW=${{ github.ref != 'refs/heads/main' && 1 || '' }} bash signing/phone.sh update 161.apk bolchi-keyboard.apk
           bash signing/phone.sh refuse 161.apk
