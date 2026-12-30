@@ -11,11 +11,13 @@ final class HandsFree {
     static final class Msg {
         final String who, text;
         final Object reply;             // what HandsFreeRun needs to answer exactly this chat
-        Msg(String who, String text, Object reply) { this.who = who; this.text = text; this.reply = reply; }
+        final String chat;              // two people can have the same name
+        Msg(String who, String text, Object reply, String chat) { this.who = who; this.text = text; this.reply = reply; this.chat = chat; }
     }
 
     interface World {
         void say(String bengali, String text, Runnable then);     // a Bengali sentence of Bolchi, then a text as it was written (may be empty)
+        boolean spoken();                                         // was the last text really read aloud? (no voice, or it stopped)
         void listen();                                            // the answer comes back through heard()
         boolean send(Msg m, String text);
         void show(String line);
@@ -23,7 +25,7 @@ final class HandsFree {
         void off();
     }
 
-    private static final int IDLE = 0, READING = 1, ANSWER = 2, SURE = 3;
+    private static final int IDLE = 0, READING = 1, ANSWER = 2, SURE = 3, HELD = 4;
     private final World w;
     private final ArrayDeque<Msg> waiting = new ArrayDeque<>();
     private Msg now;
@@ -48,8 +50,8 @@ final class HandsFree {
         // more from the same person: read in one go
         StringBuilder t = new StringBuilder(now.text);
         Msg last = now;
-        while (!waiting.isEmpty() && waiting.peek().who.equals(now.who)) { last = waiting.poll(); t.append(". ").append(last.text); }
-        now = new Msg(now.who, t.toString(), last.reply);
+        while (!waiting.isEmpty() && waiting.peek().chat.equals(now.chat)) { last = waiting.poll(); t.append(". ").append(last.text); }
+        now = new Msg(now.who, t.toString(), last.reply, last.chat);
         read();
     }
 
@@ -57,7 +59,7 @@ final class HandsFree {
         state = READING;
         final Msg m = now;
         w.show(m.who + ": " + m.text);
-        w.say(m.who + " \u09B2\u09BF\u0996\u09C7\u099B\u09C7:", m.text, new Runnable() { @Override public void run() { if (m == now && state == READING) ask("\u0989\u09A4\u09CD\u09A4\u09B0 \u09AC\u09B2\u09C1\u09A8"); } });
+        w.say(m.who + " \u09B2\u09BF\u0996\u09C7\u099B\u09C7:", m.text, new Runnable() { @Override public void run() { if (m != now || state != READING) return; if (!w.spoken()) { leave(); return; } ask("\u0989\u09A4\u09CD\u09A4\u09B0 \u09AC\u09B2\u09C1\u09A8"); } });
     }
 
     /** "Tell me your answer" (or why she has to say it again), then listens. */
@@ -71,7 +73,12 @@ final class HandsFree {
         state = READING;
         final Msg m = now;
         w.show("To " + m.who + ": " + answer);
-        w.say("\u09AA\u09BE\u09A0\u09BE\u09AC\u09CB?", answer, new Runnable() { @Override public void run() { if (m == now && state == READING) { state = SURE; w.listen(); } } });
+        // the question comes last, so that the end of her own answer ("... thik ache") is never heard as the yes
+        w.say("\u0986\u09AA\u09A8\u09BE\u09B0 \u0989\u09A4\u09CD\u09A4\u09B0:", answer, new Runnable() { @Override public void run() {
+            if (m != now || state != READING) return;
+            if (!w.spoken()) { leave(); return; }                 // she did not hear what would go out
+            w.say("\u09AA\u09BE\u09A0\u09BE\u09AC\u09CB?", "", new Runnable() { @Override public void run() { if (m != now || state != READING) return; if (!w.spoken()) { leave(); return; } state = SURE; w.listen(); } });
+        } });
     }
 
     /** What she said, in English letters; "" or null = nothing was heard. */
@@ -109,14 +116,27 @@ final class HandsFree {
 
     void stop() { state = IDLE; now = null; waiting.clear(); }
 
-    static boolean yes(String l) { return l.matches("(yes|yeah|yep|ha|haa|haan|han|hya|hyan|hyaan|hae|ok|okay|ji|ji haan|send|send it|yes send|pathao|pathiye dao|pathie dao|bhejo|bhej do|thik ache|thik achhe|theek hai|thik)( (ha|haan|yes|send|pathao|pathiye dao|dao|koro|please|it))*"); }
+    /** A phone call, or she speaks into the keyboard: nothing more is said or heard, a waiting answer is dropped. */
+    void hold() { if (state == IDLE) return; state = HELD; answer = null; }
+
+    /** Afterwards the message is read once more from the start. */
+    void goOn() { if (state != HELD) return; tries = 0; if (now == null) next(); else read(); }
+
+    boolean held() { return state == HELD; }
+
+    /** A clear yes and nothing else. "ha ha" is laughing, "yes but ..." is no yes. */
+    static boolean yes(String l) {
+        if (l.matches("h?a+h?( h?a+h?)+")) return false;
+        String send = "(send( it| kore (dao|din|dio)| koro| korun| kor do| kar do)?|pathao|pathan|pathiye (dao|din|dio|den)|pathie (dao|din)|bhejo|bhej do|bhejiye)", ha = "(yes|yeah|yep|ha|haa|haan|han|hya|hyan|hyaan|hae|hain|ji|ok|okay|thik ache|thik achhe|thik|theek hai|sure)";
+        return l.matches("(" + ha + " ){0,3}(" + ha + "|" + send + ")( please| to)?") || l.matches(send + " " + ha);
+    }
     private static boolean skips(String l) { return l.matches("(na|no|nah|nahi|skip|next|later|pore|porey|pore debo|ekhon na|ekhon noy|thak|thak na|lagbe na|no reply|cancel|baad mein|uttor debo na)"); }
     private static boolean again(String l) { return l.matches("(abar|abar bolo|abar poro|abar porun|repeat|again|say again|read again|ki bollo|ki bolle|ki likheche|phir se|phir se bolo|what)"); }
     private static boolean stops(String l) { return l.matches("(stop|bondho|bondho koro|bandho koro|band karo|bandh karo|hands free off|hands free bondho( koro)?|turn off|stop hands free|off koro)"); }
 
     /** "bolo je bikele pathabo" is an order to Bolchi: what goes out is "bikele pathabo". */
     static String plain(String s) {
-        String r = s.trim().replaceFirst("(?i)^(?:(?:oke|ok ke|take|tader|usko|unko)\\s+)?(?:bolo|bole dao|bol|bol do|likho|likhe dao|say|tell (?:him|her|them)|reply)\\s+(?:je|ki|that)\\s+", "");
+        String r = s.trim().replaceFirst("(?i)^(?:(?:oke|ok ke|take|tader|usko|unko)\\s+)?(?:(?:bolo|bole dao|likho|likhe dao|reply)\\s+(?:je|that)|(?:bol|bol do)\\s+(?:je|ki)|(?:say|tell (?:him|her|them))\\s+that)\\s+", "");
         r = r.trim();
         return r.isEmpty() ? s.trim() : Character.toUpperCase(r.charAt(0)) + r.substring(1);
     }

@@ -5832,6 +5832,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         }
         flushPhon(true);
         listening = true;
+        HandsFreeRun.giveWay(true);
         firstRound = true;
         // Stop and Speak again at once: what she said before the Stop still stands right before the cursor and its correction is not finished. It stays part of this dictation,
         // or its correction would come back to a keyboard that has forgotten it and be thrown away.
@@ -5980,6 +5981,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         boolean was = listening;
         if (was) hushBeep();
         listening = false;
+        HandsFreeRun.giveWay(false);
         handler.removeCallbacks(nextRound);
         if (recognizer != null) {
             try { recognizer.cancel(); } catch (Exception e) { /* nothing to cancel */ }

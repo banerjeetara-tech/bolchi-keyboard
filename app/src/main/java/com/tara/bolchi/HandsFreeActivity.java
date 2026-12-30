@@ -38,7 +38,7 @@ public class HandsFreeActivity extends Sheet {
         col.addView(blocked);
         go = button("", true, new View.OnClickListener() { @Override public void onClick(View v) { toggle(); } });
         col.addView(go);
-        col.addView(text("The phone lets an app that may see notifications see all of them. Bolchi looks only at WhatsApp, only while this is on, and keeps nothing. It switches itself off after two hours. Banglish messages go to Google to be read in Bengali, and what you say goes to your phone's voice service.", 13, MUTED));
+        col.addView(text("The phone lets an app that may see notifications see all of them. Bolchi looks only at WhatsApp, only while this is on, and keeps nothing. It switches itself off after two hours. Banglish messages and your answers go to Google to be read in Bengali, and what you say goes to your phone's voice service. In a phone call it keeps still.", 13, MUTED));
     }
 
     static boolean allowed(android.content.Context c) {
