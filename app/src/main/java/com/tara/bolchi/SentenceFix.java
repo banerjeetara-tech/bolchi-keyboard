@@ -183,6 +183,9 @@ public final class SentenceFix {
     /** An out-of-dictionary word with a Bangla / Hindi verb ending ("dekhbe", "korchi", "gelam", "pathabo"). */
     private static final java.util.regex.Pattern DESI_END = java.util.regex.Pattern.compile(".*(be|bo|bi|chi|cho|che|chhi|chho|chhe|lam|lem|ben|ibe|abo|ebo|iye|echi|echhi|ilam)$");
 
+    /** On one of the two lists of Hindi / Bangla words above. */
+    static boolean desiExtra(String l) { return DESI_EXTRA.contains(l); }
+
     private static boolean desiLike(String core) {
         if (core.indexOf('\'') >= 0) return false;
         String l = core.toLowerCase(Locale.ROOT);

@@ -239,7 +239,57 @@ public final class Translit {
     private static boolean wordAt(String after) { for (int i = 0; i < after.length(); i++) if (after.charAt(i) >= '\u0980') return true; return false; }
     private static final Pattern MY = Pattern.compile("(আমার|আমাদের|তোমার|তোমাদের|ওর|ওদের|নতুন|পুরনো)[ ]+$");
     private static final Pattern BOSS = Pattern.compile("^[ ]+(বলে|বলল|বলছ|বলেছ|বললেন|বলেন|ডেকে|ডাকছ|ডাকল|আসে|আসব|আসছ|এসে|এলে|রাগ|ছুটি|জিজ্ঞ|মেল|মেইল|ফোন|অ্যাপ্রুভ)");
-    private static final Pattern CAR = Pattern.compile("^[ ]+(পার্কিং|লোন|সার্ভিস|ওয়াশ|রেন্ট|ইন্স|চালা|কিন|বুক)");
+    /**
+     * Words that sound the same in Bengali and in English: {Bengali letters, what is written, what stands after it, what stands before it}; the first line that fits the place decides
+     * ("" = anything). What fits no line is judged as before. "=" in the second place: the Bengali word. (Tara, 30 Dec: "car means KAR"; she wants "car" for the car and "kar" for whose.)
+     */
+    private static final String[][] PLACE = {
+            // কার = whose; কার নিয়ে কথা বলছ = whom are you talking about
+            {"কার", "car", "^[ ]+(পার্ক|লোন|সার্ভিস|ওয়াশ|রেন্ট|ইন্স|চালা|চালি|কিন|বুক কর|ড্রাইভ|স্টার্ট|গ্যারেজ|রিপেয়ার|টায়ার|পুল|শোরুম|ইএমআই)", "(?<!(এটা|ওটা|সেটা|এটি|ওটি|কার)[ ]{1,2})$"},
+            {"কার", "car", "^[ ]+(নিয়ে|করে)[ ]+(?!কথা|আলোচনা|ভাব|চিন্তা|টেনশন|গল্প|মজা|ঝামেলা|ঝগড়া|লিখ|বল|পড়|এত|এমন)([^ ]+[ ]+){0,3}(যা|আস|এস|গেছ|গেল|গিয়|ফির|পৌঁ|বেরো|বেরি|ঘুর|চল)", "(?<!কার[ ]{1,2})$"},
+            {"কার", "car", "^(?![ ]+(সাথে|সঙ্গে|কথা|কাছে|জন্য|উপর|দরকার|ভাল|মত|ওপর|নাম|ফোন|নাম্বার|মেসেজ|মেইল))", "(আমার|আমাদের|নতুন|পুরনো|পুরোনো|বাবার|দাদার|অফিসের|কোম্পানির|সেকেন্ড হ্যান্ড)[ ]+$"},
+            {"কারটা", "car ta", "^[ ]+(নিয়ে|পার্ক|খারাপ|স্টার্ট|ওয়াশ|সার্ভিস|কোথায়|চালা|কিন|বিক্রি|ধু)", ""},
+            {"কারের", "car er", "", ""}, {"কারগুলো", "car gulo", "", ""},
+            {"কারে", "car e", "^[ ]+(করে|উঠ|বস|চড়)", ""},
+            {"লাভ", "love", "^[ ]+(ইউ|ইট|লেটার|স্টোরি|ম্যারেজ)(?![\u0980-\u09E3])", ""},
+            {"বাই", "by", "^[ ]+(পোস্ট|হ্যান্ড|এয়ার|ট্রেন|রোড|বাস|মিস্টেক|মেল|মেইল|কুরিয়ার|ডিফল্ট|টুমরো|টুডে|নেক্সট|ইভিনিং|মর্নিং|ওয়ান|সোমবার|মানডে|ফ্রাইডে|দ্য|দি)", ""},
+            {"হাই", "high", "^[ ]+(প্রেশার|প্রেসার|স্পিড|লেভেল|কোর্ট|স্কুল|কোয়ালিটি|রিস্ক|ভলিউম|ভোল্টেজ|রেট|প্রায়োরিটি|ডিমান্ড|সুগার|ফিভার|স্যালারি|ভ্যালু)", ""},
+            {"হাই", "hi", "^([ ]+(স্যার|ম্যাম|ম্যাডাম|দিদি|দাদা|আমি|গুড|এভরিওয়ান|অল|ডিয়ার|কেমন|তুমি|তোমরা|সবাই)|[ ]*[,!])", "^[ ]*$"},
+            {"পার", "per", "^[ ]+(ডে|পারসন|পার্সন|মান্থ|ইয়ার|আওয়ার|উইক|হেড|পিস|কিলো|কেজি|ক্যাপিটা|অ্যানাম|এমপ্লয়ি|ইউনিট|মিনিট|সেন্ট)(?![\u0980-\u09E3])", ""},
+            {"হল", "hall", "", "(সিনেমা|ব্যাংকোয়েট|ব্যাঙ্কোয়েট|টাউন|এক্সাম|ডাইনিং|ম্যারেজ|পরীক্ষার)[ ]+$"},
+            {"বাস", "bus", "^[ ]+করে[ ]+([^ ]+[ ]+){0,2}(যা|আস|এস|গে|গি|ফির)", ""},
+            {"বাস", "bas", "^[ ]+কর", ""},
+            {"কল", "kol", "^[ ]+(থেকে[ ]+জল|খুলে|দিয়ে[ ]+জল)", ""}, {"কলে", "kole", "^[ ]+জল", ""}, {"কলের", "koler", "^[ ]+জল", ""},
+            {"পে", "pay", "^[ ]+(স্লিপ|স্কেল|রোল|কমিশন|ব্যাক|ব্যান্ড|গ্রেড|টিএম)", ""},
+            {"কাট", "cut", "^[ ]+(পেস্ট|অফ|কপি)", ""},
+            {"ডান", "done", "^[ ]*([.,!?]|$)", "(কাজ|সব|অল|পেমেন্ট|অর্ডার|ডিল)[ ]+$"},
+            {"ফুল", "full", "^[ ]+হয়ে (গেছে|গেল|আছে)", ""},
+            {"অফ", "of", "", "(বেস্ট|আউট|কাইন্ড|লিস্ট|এন্ড|হেড|ওয়ান|পার্ট|অ্যাজ|টাইপ|কস্ট|মান্থ|ডেট|কপি)[ ]+$"},
+            {"সেল", "cell", "^[ ]+(ফোন|নাম্বার|নম্বর)", ""},
+            {"আপ", "up", "", "(টপ|ফলো|সাইন|ব্যাক|সেট|পিক|স্টার্ট|ওয়েক|ওয়ার্ম|চেক|গেট|ক্লিন|মেক|ব্রেক)[ ]+$"},
+            {"কম", "com", "", "ডট[ ]+$"},
+            {"পাওয়ার", "power", "", "(ম্যান|হর্স|উইল|সুপার)[ ]+$"}, {"পাওয়ার", "power", "^[ ]+(ব্যাংক|ব্যাঙ্ক|কাট|অফ|পয়েন্ট|সাপ্লাই|বাটন|প্লান্ট)", ""},
+            {"আইকার্ড", "I card", "", ""}};
+    private static final Pattern[][] PLACES = new Pattern[PLACE.length][];
+    static {
+        for (int i = 0; i < PLACE.length; i++) {
+            PLACE[i][0] = norm(PLACE[i][0]);
+            PLACES[i] = new Pattern[]{Pattern.compile(norm(PLACE[i][2])), Pattern.compile(norm(PLACE[i][3]))};
+        }
+    }
+
+    /** The line of PLACE that fits, or null. */
+    private static String place(String w, String text, int from, int to) {
+        String after = null, before = null;
+        for (int i = 0; i < PLACE.length; i++) {
+            if (!w.equals(PLACE[i][0])) continue;
+            if (after == null) { after = norm(text.substring(to, Math.min(text.length(), to + 48))); before = norm(text.substring(Math.max(0, from - 20), from)); }
+            if (PLACES[i][0].matcher(after).find() && PLACES[i][1].matcher(before).find()) return PLACE[i][1];
+        }
+        return null;
+    }
+    /** Bengali results of PLACE: they are not English words. */
+    private static boolean bengaliPlace(String r) { return r.equals("bas") || r.startsWith("kol"); }
     private static final String[][] BESIDE = {{"আই", "I", ">"}, {"ইট", "it", ">"}, {"মেনি", "many", ">"}, {"মি", "me", "<"}};
     private static final Pattern NEXT = Pattern.compile("^[ ]+([\u0980-\u09E3]+)"), LAST = Pattern.compile("([\u0980-\u09E3]+)[ ]+$");
     /** "ফুল" is a flower, but full before these. */
@@ -251,6 +301,13 @@ public final class Translit {
      */
     static String[] english(String word, String text, int from, int to) {
         String w = norm(word);
+        String pl = place(w, text, from, to);
+        if (pl != null) {
+            if (bengaliPlace(pl)) return null;
+            if (!pl.startsWith("car ")) return new String[]{pl};
+            String end = pl.substring(4);
+            return new String[]{"car", end, end.equals("ta") ? "টা" : end.equals("er") ? "এর" : end.equals("gulo") ? "গুলো" : "এ"};
+        }
         String after = norm(text.substring(to, Math.min(text.length(), to + 24)));
         for (String[] b : BEFORE_DO) if (w.equals(b[0])) return DO.matcher(after).find() ? new String[]{b[1]} : null;
         if (w.equals("ফুল")) return FULL.matcher(after).find() ? new String[]{"full"} : null;
@@ -260,8 +317,7 @@ public final class Translit {
         // "বস" is also "sit": the boss only with "my / our" before it or when the boss says or does something
         if (w.equals("বস")) return MY.matcher(text.substring(Math.max(0, from - 16), from)).find() || BOSS.matcher(after).find() ? new String[]{"boss"} : null;
         if (w.equals("বসকে") || w.equals("বসের")) return new String[]{"boss", w.endsWith("র") ? "er" : "ke", w.endsWith("র") ? "এর" : "কে"};
-        // "কার" is "whose": a car only before these
-        if (w.equals("কার")) return CAR.matcher(after).find() ? new String[]{"car"} : null;
+        if (w.equals("কার")) return null;                    // whose
         if (ENGLISH.contains(w)) return new String[]{DICT.get(w)};
         // "আই উইল", "মেনি থ্যাংকস", "কল মি": small words that are English only beside an English word
         for (String[] b : BESIDE) if (w.equals(b[0])) {
@@ -287,6 +343,8 @@ public final class Translit {
     private static String word(String w, String text, int from, int to) {
         String[] e = english(w, text, from, to);
         if (e != null) return e.length == 1 ? e[0] : e[0] + " " + e[1];
+        String pl = place(norm(w), text, from, to);
+        if (pl != null && bengaliPlace(pl)) return pl;
         return word(w);
     }
 

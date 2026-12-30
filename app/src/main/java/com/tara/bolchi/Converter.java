@@ -383,30 +383,43 @@ final class Converter {
         return b.toString();
     }
 
-    /** The speech cleanup as it worked before version 137: no grammar rewriting (used on the Bangla / Hindi chips, where Banglish must stay exactly as spoken). */
+    /** What stays the same in every speech cleanup: English words written by sound, slips of the tongue. */
+    private static final String TIDY_START = "The user dictated this text by voice on a Bengali/Hindi speech engine. The speaker mixes Bengali (or Hindi) "
+            + "with English. Bengali and Hindi words are written in English letters (Banglish, Hinglish): keep those "
+            + "words exactly as they are, do not translate them and do not change their spelling. But English words "
+            + "and English sentences were written down by sound, for example 'aai em apdeting phrom the link yor "
+            + "provaid' or 'miting', 'ophis', 'sekshan': rewrite every such English word in its correct English "
+            + "spelling ('I am updating from the link you provided', 'meeting', 'office', 'section'). If the text is "
+            + "in Bengali or Hindi script, keep that script and write the English words in English letters. "
+            + "When the speaker corrects themselves (for example 'at five, no sorry, six'), keep only the corrected "
+            + "version. Remove stammering and false starts: a broken piece of a word followed by the full word "
+            + "('wh what's' becomes 'What's', 'I I think' becomes 'I think', 'ami ami jabo' becomes 'ami jabo'), and "
+            + "filler sounds like 'um', 'uh', 'aa'. Remove accidental repeats. ";
+    private static final String TIDY_END = "Add punctuation and capital letters, choosing each mark from the meaning and tone: a question ends with a question mark, "
+            + "excitement or a greeting with an exclamation mark, a list gets commas, a new thought starts a new sentence. Do not add or remove "
+            + "meaning and do not answer the text. Reply with only the cleaned text.";
+    /** Version 160 (Tara, 30 Dec: a wrong sentence is corrected by itself, mixed Bengali and English sentences too; her Bengali words stay as she said them). SpeechGuard checks the answer. */
+    private static final String TIDY_CORRECT = "Correct every wrong sentence. In a sentence that is entirely English put the grammar right: verb forms and tenses, articles, plurals, prepositions, word order "
+            + "('he don't know' becomes 'he doesn't know', 'I am agree' becomes 'I agree', 'yesterday I have went' becomes 'yesterday I went'). In a MIXED sentence (Bengali or Hindi words together with English) correct only its English "
+            + "words and phrases in the same way; the sentence stays mixed. Every Bengali or Hindi word stays in the text, at its place, letter for letter: never translate it, never respell it, never swap it, never leave it out and never "
+            + "add one, also not when it looks like a wrong English word (ro, to, take, kar, are, bole, ache, hole, ki, na are Bengali). Keep the speaker's own words: change their form, do not replace them with better ones. Keep every number, name and every 'not' / 'na'. Examples: "
+            + "'ami kal client ke call korechilam but he don't pick up the phone' becomes 'Ami kal client ke call korechilam, but he didn't pick up the phone.' "
+            + "'tumi ki report ta dekhecho i have send it yesterday' becomes 'Tumi ki report ta dekhecho? I sent it yesterday.' "
+            + "'eta ro improved korte hobe' becomes 'Eta ro improved korte hobe.' ";
+
+    /** The speech cleanup as it worked before version 137: spelling of the English words, slips of the tongue, punctuation. (Hindi tab, mixed sentences.) */
     static String tidy(String text, String key) throws Exception { return tidy(text, key, false); }
 
-    /** `grammar` = also correct English grammar mistakes: only for the English chip (version 137). */
-    static String tidy(String text, String key, boolean grammar) throws Exception {
-        return gemini(key,
-                "The user dictated this text by voice on a Bengali/Hindi speech engine. The speaker mixes Bengali (or Hindi) "
-                        + "with English. Bengali and Hindi words are written in English letters (Banglish, Hinglish): keep those "
-                        + "words exactly as they are, do not translate them and do not change their spelling. But English words "
-                        + "and English sentences were written down by sound, for example 'aai em apdeting phrom the link yor "
-                        + "provaid' or 'miting', 'ophis', 'sekshan': rewrite every such English word in its correct English "
-                        + "spelling ('I am updating from the link you provided', 'meeting', 'office', 'section'). If the text is "
-                        + "in Bengali or Hindi script, keep that script and write the English words in English letters. "
-                        + "When the speaker corrects themselves (for example 'at five, no sorry, six'), keep only the corrected "
-                        + "version. Remove stammering and false starts: a broken piece of a word followed by the full word "
-                        + "('wh what's' becomes 'What's', 'I I think' becomes 'I think', 'ami ami jabo' becomes 'ami jabo'), and "
-                        + "filler sounds like 'um', 'uh', 'aa'. Remove accidental repeats. " + (grammar ? "If a sentence is written ENTIRELY in English and the speaker makes a grammar mistake in it (wrong verb form or tense, a missing or wrong article, a wrong plural, a wrong preposition, "
-                        + "wrong word order, 'he don't', 'I am go'), quietly correct it so the English is grammatically right, keeping their meaning and as many of their words as possible. "
-                        + "BUT a sentence that contains even ONE Bengali or Hindi word is a mixed sentence: for such a sentence change nothing except the spelling of its English words. Words like eta, ota, ami, tumi, ro, o, "
-                        + "hoyeche, korechi, bhalo, ar, kintu, ki, na, to, dekho are BENGALI or HINDI written in English letters: never translate them into English, never replace them with an English word and never treat them "
-                        + "as English mistakes. Never change Bengali or Hindi words. " : "") + "Add punctuation and capital letters, choosing each mark from the meaning and tone: a question ends with a question mark, "
-                        + "excitement or a greeting with an exclamation mark, a list gets commas, a new thought starts a new sentence. Do not add or remove "
-                        + "meaning and do not answer the text. Reply with only the cleaned text.",
-                text);
+    /** `correct` = also put wrong sentences right, English and mixed ones. */
+    static String tidy(String text, String key, boolean correct) throws Exception {
+        return gemini(key, TIDY_START + (correct ? TIDY_CORRECT : "") + TIDY_END, text);
+    }
+
+    /** True when any AI service has a key: one of the backup keys is enough. */
+    static boolean anyKey(String googleKey) {
+        if (googleKey != null && !googleKey.trim().isEmpty()) return true;
+        for (Prov p : FAST) if (!p.key.isEmpty()) return true;
+        return !OPENROUTER.key.isEmpty();
     }
 
     /** Fixes the grammar of what she wrote, or rewrites it so it reads well. Same language and script, nothing translated. */
@@ -471,7 +484,16 @@ final class Converter {
     private static final java.util.HashMap<String, Long> DOWN = new java.util.HashMap<>();
     private static synchronized boolean down(String name) { Long t = DOWN.get(name); return t != null && System.currentTimeMillis() < t; }
     private static synchronized void mark(String name, long ms) { DOWN.put(name, System.currentTimeMillis() + ms); }
-    static synchronized void clearDown() { DOWN.clear(); googleTranslateBlockedUntil = 0; }
+    private static final java.util.HashMap<String, Integer> FAILS = new java.util.HashMap<>();
+    /** A passing failure (no answer, busy, limit of the minute): left alone for `first` ms, twice as long each time it fails again, `most` at the longest. One lost answer used to stop the correction for 3 to 10 minutes. */
+    private static synchronized void markSoft(String name, long first, long most) {
+        Integer n = FAILS.get(name);
+        int k = n == null ? 0 : Math.min(n, 8);
+        FAILS.put(name, k + 1);
+        mark(name, Math.min(most, first << k));
+    }
+    private static synchronized void worked(String name) { FAILS.remove(name); }
+    static synchronized void clearDown() { DOWN.clear(); FAILS.clear(); googleTranslateBlockedUntil = 0; }
 
     /** A service that speaks the common "chat completions" format. Keyless ones have a fixed key. `listUrl` = where it names its models (null: fixed names). */
     private static final class Prov {
@@ -495,6 +517,8 @@ final class Converter {
             new String[]{"gpt-4.1", "deepseek", "llama", "qwen", "mistral"}, new String[]{"gpt-4.1-nano-2025-04-14"}, false);
     static final Prov POLLINATIONS = new Prov("Pollinations", "https://text.pollinations.ai/openai", null, new String[0], new String[]{"openai"}, false);
     static { LLM7.key = "unused"; POLLINATIONS.key = "none"; }
+    /** Which service gave the last answer (for the Bolchi app screen). */
+    static volatile String lastBy = "";
     private static final Prov[] FAST = {GROQ, CEREBRAS, MISTRAL};
     private static final Prov[] LAST = {OPENROUTER, POLLINATIONS};       // LLM7 now wants a key (401 on her test): left out
 
@@ -541,7 +565,10 @@ final class Converter {
             for (String m : MODELS) {
                 if (System.currentTimeMillis() - t0 > 22000) break;
                 try {
-                    return gemini(m, key, instruction, text);
+                    String r = gemini(m, key, instruction, text);
+                    worked("Gemini");
+                    lastBy = "Gemini";
+                    return r;
                 } catch (ModelMissing mm) {
                     continue;
                 } catch (Busy b) {
@@ -555,7 +582,7 @@ final class Converter {
                     break;
                 }
             }
-            mark("Gemini", 5 * 60 * 1000L);
+            if (keyMsg != null) mark("Gemini", 5 * 60 * 1000L); else markSoft("Gemini", 3 * 1000L, 5 * 60 * 1000L);
             if (keyMsg != null) why.append("Gemini: ").append(keyMsg.getMessage()).append(". ");
             else if (net != null) why.append("Gemini: no connection (").append(net.getClass().getSimpleName().replace("Exception", "")).append("). ");
             else if (busyCode == 429) why.append("Gemini: free limit (429). ");
@@ -576,14 +603,14 @@ final class Converter {
         if (down(p.name)) { why.append(p.name).append(": skipped (failed lately). "); return null; }
         String last = "";
         for (String m : modelsFor(p)) {
-            try { stage = "asking " + p.name; return chatCompat(p.chatUrl, p.key, m, instruction, text); }
+            try { stage = "asking " + p.name; String r = chatCompat(p.chatUrl, p.key, m, instruction, text); worked(p.name); lastBy = p.name; return r; }
             catch (Exception e) {
                 last = shortWhy(e);
                 if (last.startsWith("key refused")) { mark(p.name, 30 * 60 * 1000L); break; }
-                if (last.startsWith("limit reached")) { mark(p.name, 10 * 60 * 1000L); break; }
+                if (last.startsWith("limit reached")) { markSoft(p.name, 60 * 1000L, 10 * 60 * 1000L); break; }
             }
         }
-        if (!down(p.name)) mark(p.name, 3 * 60 * 1000L);
+        if (!down(p.name)) markSoft(p.name, 3 * 1000L, 3 * 60 * 1000L);
         why.append(p.name).append(": ").append(last).append(". ");
         return null;
     }

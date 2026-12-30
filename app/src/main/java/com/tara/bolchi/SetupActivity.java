@@ -324,6 +324,23 @@ public class SetupActivity extends Activity {
         });
         col.addView(mixBtn);
 
+        // version 160: the punctuation the phone's own listener can put in (Android 13+)
+        final TextView markBtn = button("");
+        final Runnable paintMarks = new Runnable() { @Override public void run() {
+            int m = prefs.getInt("engineMarks", 1);
+            markBtn.setText("Phone's own punctuation when speaking: " + (m == 0 ? "OFF" : m == 1 ? "English tab" : "all tabs") + " (tap to change)");
+        } };
+        paintMarks.run();
+        markBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                int m = (prefs.getInt("engineMarks", 1) + 1) % 3;
+                prefs.edit().putInt("engineMarks", m).apply();
+                paintMarks.run();
+                if (m == 2) Toast.makeText(SetupActivity.this, "On for Bangla too. If Bengali listening gets worse, change it back here", Toast.LENGTH_LONG).show();
+            }
+        });
+        col.addView(markBtn);
+
         // what speaking writes on the Bangla / Hindi tabs: Banglish / Hinglish (English letters) or Bengali / Hindi letters
         final TextView bnOut = button("");
         final TextView hiOut = button("");
@@ -503,6 +520,7 @@ public class SetupActivity extends Activity {
                 + (p.getString("msgFix", "").isEmpty() ? "" : "\nLast whole-message fix (English tab): " + p.getString("msgFix", ""))
                 + (p.getString("learnLog", "").isEmpty() ? "" : "\nLearned lately (words before > word):\n" + p.getString("learnLog", ""))
                 + (p.getString("voiceWhy", "").isEmpty() ? "" : "\nLast voice error: " + p.getString("voiceWhy", ""))
+                + "\nLast spoken correction: " + (p.getString("tidyWhy", "").isEmpty() ? "nothing spoken yet since version 160" : p.getString("tidyWhy", ""))
                 + (p.getString("letterWhy", "").isEmpty() ? "" : "\nBengali letters came from (changed to English letters): " + p.getString("letterWhy", ""))
                 + "\nNext-word guesses: " + (next.isEmpty()
                     ? "nothing noted yet. Type a few words with spaces in any app (English keys), then open this app again. If this stays empty, the keyboard installed is older than version 120."
