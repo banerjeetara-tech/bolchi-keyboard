@@ -764,6 +764,15 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   (3) `Words.desiFix` uses a pool grouped by first letter, rebuilt at most once a minute (`desiPool`; reset in `forget`) instead of copying the Banglish list and scanning
   her whole word memory on every letter: same answers on 4000 test words, about half the time, much less garbage. NEXT: her diary screenshot after typing on 158 decides the real cause.
 
+- Branch `ccr-spoken-english` (Tara, 30 Dec, on 158: "while speaking in Bengali, if there are any English words, it should pick English words only"; "direct" comes "in Bengali letters only"; NOT released, waits for her OK).
+  Her Bolchi-app screenshot of the same morning showed "Speak on Bangla writes: Banglish" and mixed listening ON, so the way the Bengali letters got in is NOT proven. Ways found in the code of 158: (a) the বাংলা-letters setting
+  (a second tap on the Bangla tab) wrote the listener's text untouched; (b) on the English / Hindi tab Bengali letters from the listener went through untouched; (c) the AI clean-up's answer was never checked for its letters.
+  Now: with Speak set to English letters `latin()` lets no Bengali / Hindi letter through on any tab or from the AI (the Bolchi app notes where they came from: `letterWhy`, "Bengali letters came from ..."); with বাংলা letters the
+  Bengali stays and only English words are written in English (`SpokenEnglish.mixed`: "আমি direct office এ যাব").
+  `SpokenEnglish` + `assets/spoken.txt` (how it is made: tools/spoken/README.md) replace guessing by sound for about 16,000 English words with every likely Bengali spelling, and hold ~3,000 Bengali words that must never turn English.
+  Words that are both: "বুক / ডান / কাট / পে / মিট / টক" are English only before কর- / হয়-, "ফুল" is full only before টাইম / পেমেন্ট ..., "ওকে" is ok only as the first word (else "oke" = him / her).
+  PC test: human-labelled spoken-English words 272 of 291 right (158: 166); the labelled Bengali words unchanged. Not tested on a phone.
+
 ## Handover (18 Dec 2026)
 - Tara is moving to a NEW Claude account. Everything needed is in this file; read "How it ships", "Working with Tara" and the newest version blocks (147-152) first.
 - Latest: app version 152 = build-246. Open item: her Bolchi-app screenshot of "Wrong letters you fixed ..." and the space timing line after a day of typing (version 152 NEXT step).

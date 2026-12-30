@@ -16,6 +16,7 @@ public final class Translit {
     private static final Map<Character, String> SIGN = new HashMap<>();
     private static final Map<String, String> DICT = new HashMap<>();
     private static final java.util.Set<String> LOAN = new java.util.HashSet<>();
+    private static final java.util.Set<String> ENGLISH = new java.util.HashSet<>();     // the spellings of DICT that are English words
     private static final char HAS = '্';
     private static final char YY = 'য়';
     private static final Pattern BN = Pattern.compile("[ঀ-৿]+");
@@ -38,9 +39,15 @@ public final class Translit {
             "করল","korlo","বলল","bollo","গেল","gelo","এল","elo","হল","holo","দিল","dilo","নিল","nilo","ছিল","chilo","খেল","khelo","পেল","pelo","চলল","chollo","থাকল","thaklo","দেখল","dekhlo","জানল","janlo","পারল","parlo","লাগল","laglo","বসল","boslo","উঠল","uthlo","পড়ল","porlo","রইল","roilo",
             "করত","korto","হত","hoto","যেত","jeto","বলত","bolto","থাকত","thakto","পারত","parto","আসত","asto","দিত","dito","নিত","nito","খেত","kheto","চাইত","chaito",
             "হ্যাঁ","hyan","দুঃখ","dukkho","দুঃখিত","dukkhito","গতকাল","gotokal","ভালবাসা","bhalobasa","ভালবাসি","bhalobasi","সরাসরি","sorasori","কতটা","kotota","এতটা","etota","জনগণ","jonogon","সহ্য","sojjho",
-            "অফিস","office","অফিসে","office e","মিটিং","meeting","ফোন","phone","ক্লাস","class","স্কুল","school","কলেজ","college","রিপোর্ট","report","মেসেজ","message","ম্যাসেজ","message","কল","call","টাইম","time","প্লিজ","please","সরি","sorry","ওকে","ok","হ্যালো","hello","মেইল","mail","ইমেইল","email","ফাইল","file","লিংক","link","গ্রুপ","group","ভিডিও","video","ফটো","photo","ট্রেন","train","টিকিট","ticket","হোয়াটসঅ্যাপ","WhatsApp","গুড","good","মর্নিং","morning","নাইট","night","বাই","bye","লাঞ্চ","lunch","ডিনার","dinner","পার্টি","party","প্ল্যান","plan","প্রবলেম","problem","টেনশন","tension","স্যার","sir","ম্যাডাম","madam","ম্যাম","maam","ব্যাংক","bank","ব্যাঙ্ক","bank","থ্যাংক","thank","ইউ","you","স্মার্ট","smart","মোবাইল","mobile","নাম্বার","number","নম্বর","number","পেমেন্ট","payment","অনলাইন","online","অ্যাপ","app","ডকুমেন্ট","document","লেট","late","ফ্রি","free","বিজি","busy","শিওর","sure","থ্যাংকস","thanks","উইকেন্ড","weekend","অর্ডার","order","ডেলিভারি","delivery","ড্রাইভার","driver","ডাক্তার","daktar","হসপিটাল","hospital","সিনেমা","cinema","রেডি","ready","চেক","check","সেন্ড","send","শেয়ার","share","আপডেট","update","কনফার্ম","confirm","ক্যান্সেল","cancel","বুকিং","booking","লোকেশন","location","পিকআপ","pickup","ড্রপ","drop"
+            "অফিস","office","মিটিং","meeting","ফোন","phone","ক্লাস","class","স্কুল","school","কলেজ","college","রিপোর্ট","report","মেসেজ","message","ম্যাসেজ","message","কল","call","টাইম","time","প্লিজ","please","সরি","sorry","ওকে","ok","হ্যালো","hello","মেইল","mail","ইমেইল","email","ফাইল","file","লিংক","link","গ্রুপ","group","ভিডিও","video","ফটো","photo","ট্রেন","train","টিকিট","ticket","হোয়াটসঅ্যাপ","WhatsApp","গুড","good","মর্নিং","morning","নাইট","night","বাই","bye","লাঞ্চ","lunch","ডিনার","dinner","পার্টি","party","প্ল্যান","plan","প্রবলেম","problem","টেনশন","tension","স্যার","sir","ম্যাডাম","madam","ম্যাম","maam","ব্যাংক","bank","ব্যাঙ্ক","bank","থ্যাংক","thank","ইউ","you","স্মার্ট","smart","মোবাইল","mobile","নাম্বার","number","নম্বর","number","পেমেন্ট","payment","অনলাইন","online","অ্যাপ","app","ডকুমেন্ট","document","লেট","late","ফ্রি","free","বিজি","busy","শিওর","sure","থ্যাংকস","thanks","উইকেন্ড","weekend","অর্ডার","order","ডেলিভারি","delivery","ড্রাইভার","driver","ডাক্তার","daktar","হসপিটাল","hospital","সিনেমা","cinema","রেডি","ready","চেক","check","সেন্ড","send","শেয়ার","share","আপডেট","update","কনফার্ম","confirm","ক্যান্সেল","cancel","বুকিং","booking","লোকেশন","location","পিকআপ","pickup","ড্রপ","drop"
         };
-        for (int i = 0; i + 1 < d.length; i += 2) DICT.put(norm(d[i]), d[i + 1]);
+        boolean english = false;                      // from "অফিস" on, the pairs of this list are English words
+        for (int i = 0; i + 1 < d.length; i += 2) {
+            String k = norm(d[i]);
+            DICT.put(k, d[i + 1]);
+            if (d[i].equals("অফিস")) english = true;
+            if (english && !d[i + 1].equals("daktar") && !d[i].equals("ওকে")) ENGLISH.add(k);
+        }
         // English words as the Bengali speech engine writes them. With these the word comes out in English spelling, also with a Bengali ending
         // on it ("অফিসের" -> "office er", "মিটিংটা" -> "meeting ta").
         String[] e = {
@@ -79,7 +86,7 @@ public final class Translit {
             "ওপেনএআই","OpenAI","কোপাইলট","Copilot","এআই","AI","পেটিএম","Paytm","ফোনপে","PhonePe","লিংকডইন","LinkedIn","লিঙ্কডইন","LinkedIn","টেলিগ্রাম","Telegram","অ্যামাজন","Amazon","আমাজন","Amazon",
             "ফ্লিপকার্ট","Flipkart","সুইগি","Swiggy","জোম্যাটো","Zomato","উবার","Uber","নেটফ্লিক্স","Netflix","স্পটিফাই","Spotify","পাওয়ারপয়েন্ট","PowerPoint","এক্সেল","Excel","ওয়ার্ড","Word"
         };
-        for (int i = 0; i + 1 < e.length; i += 2) { String k = norm(e[i]); if (!DICT.containsKey(k)) DICT.put(k, e[i + 1]); LOAN.add(k); }
+        for (int i = 0; i + 1 < e.length; i += 2) { String k = norm(e[i]); if (!DICT.containsKey(k)) DICT.put(k, e[i + 1]); LOAN.add(k); ENGLISH.add(k); }
     }
 
     /** Bengali endings that are put on English words too, longest first, with how they are written in Banglish. */
@@ -225,17 +232,66 @@ public final class Translit {
         }
     }
 
+    /** Bengali words that are English only before "do" or "be" ("বুক করেছি" = booked, but "বুক" = chest; "ডান দিকে" = right side, "ডান হয়ে গেছে" = done). */
+    private static final String[][] BEFORE_DO = {{"বুক", "book"}, {"ডান", "done"}, {"কাট", "cut"}, {"পে", "pay"}, {"মিট", "meet"}, {"টক", "talk"}};
+    private static final Pattern DO = Pattern.compile("^[ ]+(কর|হয়|হবে|হচ্ছে|হলো|হল[ ।.]|হল$)".replace("\u09AF\u09BC", "\u09DF"));
+    private static final String[][] BESIDE = {{"আই", "I", ">"}, {"ইট", "it", ">"}, {"মেনি", "many", ">"}, {"মি", "me", "<"}};
+    private static final Pattern NEXT = Pattern.compile("^[ ]+([\u0980-\u09E3]+)"), LAST = Pattern.compile("([\u0980-\u09E3]+)[ ]+$");
+    /** "ফুল" is a flower, but full before these. */
+    private static final Pattern FULL = Pattern.compile("^[ ]+(টাইম|পেমেন্ট|সাইজ|চার্জ|ভার্সন|স্পিড|স্ক্রিন|নেম|ডিটেল|ডে|স্লিভ|ফর্ম|টিম|ব্যাটারি|ফাইনাল|স্টপ|মার্কস)");
+
+    /**
+     * The English word this Bengali-letter word stands for at this place of the text: {word} or {word, ending in Banglish, ending in Bengali letters};
+     * null when it is a Bengali word. Used by both ways Speak writes (Banglish and Bengali letters).
+     */
+    static String[] english(String word, String text, int from, int to) {
+        String w = norm(word);
+        String after = norm(text.substring(to, Math.min(text.length(), to + 24)));
+        for (String[] b : BEFORE_DO) if (w.equals(b[0])) return DO.matcher(after).find() ? new String[]{b[1]} : null;
+        if (w.equals("ফুল")) return FULL.matcher(after).find() ? new String[]{"full"} : null;
+        // "ওকে" is also "him / her": ok only as the first word of what was said
+        if (w.equals("ওকে")) return text.substring(0, from).trim().isEmpty() ? new String[]{"ok"} : null;
+        if (ENGLISH.contains(w)) return new String[]{DICT.get(w)};
+        // "আই উইল", "মেনি থ্যাংকস", "কল মি": small words that are English only beside an English word
+        for (String[] b : BESIDE) if (w.equals(b[0])) {
+            Matcher n = b[2].equals("<") ? LAST.matcher(text.substring(Math.max(0, from - 24), from)) : NEXT.matcher(after);
+            return n.find() && !w.equals(norm(n.group(1))) && english(n.group(1), n.group(1), 0, n.group(1).length()) != null ? new String[]{b[1]} : null;
+        }
+        if (DICT.containsKey(w)) return null;                 // a Bengali word of the list ("গত", "এত")
+        String[] e = SpokenEnglish.of(w);
+        if (e != null) return e;
+        if (SpokenEnglish.isBengali(w)) return null;
+        for (String[] en : ENDS) {
+            if (w.length() > en[0].length() + 1 && w.endsWith(norm(en[0]))) {
+                String stem = w.substring(0, w.length() - norm(en[0]).length());
+                if (LOAN.contains(stem)) return new String[]{DICT.get(stem), en[1], own(en[0])};
+            }
+        }
+        return null;
+    }
+
+    /** A Bengali ending written as a word of its own: the vowel sign becomes its letter ("ের" -> "এর"). */
+    private static String own(String end) { return end.charAt(0) == 'ে' ? "এ" + end.substring(1) : end; }
+
+    private static String word(String w, String text, int from, int to) {
+        String[] e = english(w, text, from, to);
+        if (e != null) return e.length == 1 ? e[0] : e[0] + " " + e[1];
+        return word(w);
+    }
+
     private static String word(String w) {
+        if (w.equals("ওকে")) return "oke";
         String hit = DICT.get(w);
         if (hit != null) return hit;
-        for (String[] en : ENDS) {
+        boolean bengali = SpokenEnglish.isBengali(w);
+        if (!bengali) for (String[] en : ENDS) {
             if (w.length() > en[0].length() + 1 && w.endsWith(en[0])) {
                 String stem = w.substring(0, w.length() - en[0].length());
                 if (LOAN.contains(stem)) return DICT.get(stem) + " " + en[1];
             }
         }
         // an English word the speech engine wrote in Bengali letters ("ম্যানেজমেন্ট"): give its real English spelling when the sound matches one clearly
-        if (looksLoan(w) && !endingOnly(w)) {
+        if (!bengali && looksLoan(w) && !endingOnly(w)) {
             String en = Words.soundAlike(plain(w));
             if (en != null) return en;
             for (String[] end : ENDS) {
@@ -326,7 +382,8 @@ public final class Translit {
         }
         Matcher m = BN.matcher(t);
         StringBuffer out = new StringBuffer();
-        while (m.find()) m.appendReplacement(out, Matcher.quoteReplacement(word(m.group())));
+        String all = t.toString();
+        while (m.find()) m.appendReplacement(out, Matcher.quoteReplacement(word(m.group(), all, m.start(), m.end())));
         m.appendTail(out);
         return out.toString();
     }
