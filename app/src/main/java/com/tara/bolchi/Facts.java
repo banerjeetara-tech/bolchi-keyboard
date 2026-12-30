@@ -26,33 +26,40 @@ final class Facts {
     private final List<List<String>> words = new ArrayList<>();        // of each fact, small letters
 
     private static final Pattern KEEP = Pattern.compile("^\\s*(?:please\\s+|ektu\\s+|eta\\s+|ye\\s+)?(?:mone\\s+(?:rakho|rekho|rakhbe|rakh|rakhis)|remember(?:\\s+that)?|yaad\\s+(?:rakho|rakhna)|note\\s+(?:rakho|koro|kore\\s+rakho))\\b[\\s,:-]*(?:je\\s+|ki\\s+|that\\s+)?(.+)$", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
-    private static final Set<String> ASKS = new HashSet<>(Arrays.asList(("kobe koto kota kothay kothai kon ki ke kar kab kahan kitna kitne kya kaun when where what which who whose how much many bolo janao").split(" ")));
+    private static final Set<String> ASKS = new HashSet<>(Arrays.asList(("kobe koto kota kothay kothai kon ki ke kar dao dio den kab kahan kitna kitne kya kaun when where what which who whose how much many bolo janao").split(" ")));
     private static final Set<String> SMALL = new HashSet<>(Arrays.asList(("is are was the a an of on at in to for er r ta ti te ke holo hocche hochhe chilo ache achhe hai hain ka ki ke my amar tar his her its and ar o == = - : , ? je that").split(" ")));
 
-    /** What she wants kept, or null. */
+    private static final Pattern PASSING = Pattern.compile("(?is).*\\b(aaj|aj|aajker|ajker|kal|kalke|kalker|porshu|porsu|parso|today|tomorrow|tonight|yesterday|next (week|month)|this (week|month)|ekhon|now|always|love)\\b.*");
+    private static final Pattern ANSWERS = Pattern.compile("(?is).*(\\d|\\b(" + Facts.MONTH + "|is|are|holo|hocche|number|address|naam|name|birthday|jonmodin|anniversary|size|code|colou?r|rong|brand|favou?rite|group|thake|thaken|rehta|rehti)\\b|[=:]).*");
+
+    /** What she wants kept, or null. Only something that can be looked up later: a number, a date, a name, "x is y". "mone rekho bajar theke dim ante hobe" is a message to somebody. */
     static String asked(String line) {
         if (line == null || line.length() > 400) return null;
         Matcher m = KEEP.matcher(line);
         if (!m.matches()) return null;
         String f = m.group(1).trim().replaceAll("[\\s.\u0964]+$", "");
-        // "remember me?", "mone rakho kintu": nothing to look up later
-        if (f.matches("(?is)(to|kintu|na|me|this|it|when|how)\\b.*") || f.matches("(?is).*\\b(aaj|aj|kal|kalke|porshu|porsu|parso|today|tomorrow|tonight|yesterday|next (week|month)|this (week|month)|ekhon|now)\\b.*")) return null;      // "kal" means nothing weeks later: the reminder takes those
-        return split(f).size() >= 2 && !f.endsWith("?") && content(split(f)).size() >= 2 ? f : null;
+        if (f.matches("(?is)(to|kintu|na|me|this|it|when|how|the time|the day|i|we|you|ami|tumi|amra)\\b.*") || PASSING.matcher(f).matches() || !ANSWERS.matcher(f).matches()) return null;      // "kal" means nothing weeks later: the reminder takes those
+        List<String> w = split(f);
+        return w.size() >= 2 && w.size() <= 25 && !f.endsWith("?") && content(w).size() >= 2 ? f : null;
     }
 
-    /** Passwords, codes, card, Aadhaar and account numbers are not kept: this is a notebook, not a safe. */
+    private static final Pattern SECRET = Pattern.compile("(?is).*\\b(passw\\w*|pasw\\w*|passcode|passphrase|pwd|otp|cvv|cvc|[mt]?pin(?! ?codes?\\b)|(atm|card|bank|sim|upi|phone|debit|credit)\\W+(\\w+\\W+)?pin\\w*|net ?banking|log ?in|a/?c|acct?|account|ifsc|(credit|debit|atm) card|card (no|number)"
+            + "|a+dha*r|aadhaar|pan (card|no|number)|passport|(security|locker|safe|door|gate|lock|unlock|recovery|backup|secret|access) (code|key|number|no)|locker|seed phrase|private key)\\b.*");
+
+    /** Passwords, codes, card, Aadhaar, PAN, passport and account numbers are not kept: this is a notebook, not a safe. */
     static boolean secret(String f) {
-        String l = f.toLowerCase(Locale.ROOT);
-        if (l.matches("(?s).*\\b(password|passcode|pwd|pin(?!\\s*code)|otp|cvv|cvc|upi pin|net ?banking|login|account (no|number)|a/c|ifsc|card (no|number)|credit card|debit card|aadhaar|aadhar|adhar)\\b.*")) return true;
-        Matcher m = Pattern.compile("(?<![\\d+])\\d(?:[ -]?\\d){11,18}(?!\\d)").matcher(f);
-        while (m.find()) { String d = m.group().replaceAll("\\D", ""); if (!(d.length() == 12 && d.startsWith("91"))) return true; }
+        if (SECRET.matcher(f).matches()) return true;
+        if (Pattern.compile("(?i)\\bpass\\b\\W*(?=\\S*[\\d@#$%&!_])\\S{5,}").matcher(f).find() || Pattern.compile("(?i)\\b([a-z]{5}\\d{4}[a-z]|[a-z]\\d{7})\\b").matcher(f).find()) return true;
+        if (Pattern.compile("(?i)\\bpin ?codes?\\b").matcher(f).find() && !Pattern.compile("(?<!\\d)[1-9]\\d{2} ?\\d{3}(?!\\d)").matcher(f).find()) return true;        // a postal pin code has six digits
+        Matcher m = Pattern.compile("(?<![\\d+])\\+?\\d(?:[ -]?\\d){8,18}(?!\\d)").matcher(f);
+        while (m.find()) if (WhomTo.number(m.group()) == null && !m.group().replaceAll("\\D", "").matches("0\\d{10}")) return true;             // nine digits and more: only a phone number
         return false;
     }
 
     synchronized void keep(String f, long now) {
         List<String> w = split(f);
-        // the same thing said again with another answer ("... 15 Feb"): the newer one counts
-        for (int i = list.size() - 1; i >= 0; i--) if (names(words.get(i)).equals(names(w)) && !names(w).isEmpty()) { list.remove(i); words.remove(i); }
+        // the same thing said again with another number or date ("... 15 Feb"): the newer one counts. Anything else that differs is another thing, both stay
+        for (int i = list.size() - 1; i >= 0; i--) if (fixed(words.get(i)).equals(fixed(w)) && (words.get(i).equals(w) || !counts(w))) { list.remove(i); words.remove(i); }
         Fact x = new Fact();
         x.text = f;
         x.at = now;
@@ -65,31 +72,40 @@ final class Facts {
     synchronized List<Fact> all() { return new ArrayList<>(list); }
     synchronized boolean isEmpty() { return list.isEmpty(); }
 
-    /** {answer, the whole fact, "?" when she asked with a question word} for a line she is writing, or null. All that she names must be in the fact, and the fact must say more than she wrote. */
-    synchronized String[] answer(String line) {
-        if (list.isEmpty() || line == null) return null;
+    /** {answer, the whole fact, "?" when she asked with a question word} for a line she is writing: one, or two or three when several facts fit. All that she names must be in the fact, and the fact must say more than she wrote. */
+    synchronized List<String[]> answers(String line) {
+        List<String[]> r = new ArrayList<>();
+        if (list.isEmpty() || line == null) return r;
         String q = line.trim();
-        if (q.length() < 4 || q.length() > 90) return null;
+        if (q.length() < 6 || q.length() > 90) return r;
         List<String> ws = split(q);
-        if (ws.size() < 2 || ws.size() > 9) return null;
+        if (ws.size() < 2 || ws.size() > 9) return r;
         boolean asks = q.endsWith("?");
-        List<String> want = new ArrayList<>();
-        for (String w : ws) if (ASKS.contains(w)) asks = true; else if (!SMALL.contains(w)) want.add(w);
-        if (want.size() < 2) return null;
-        int best = -1;
+        List<String> want = new ArrayList<>(), titles = new ArrayList<>();
+        for (String w : ws) if (ASKS.contains(w)) asks = true; else if (TITLES.contains(w)) titles.add(w); else if (!SMALL.contains(w)) want.add(w);
+        if (want.size() < 2) { if (want.size() + titles.size() < 2) return r; want.addAll(titles); titles.clear(); }
+        List<Integer> hit = new ArrayList<>();
         for (int i = 0; i < list.size(); i++) {
             List<String> have = words.get(i);
             boolean all = true;
-            for (String w : want) if (at(have, w) < 0 && !(want.size() > 1 && w.matches("number|nambar|no|phone|mobile") && have.toString().replaceAll("[^0-9]", "").length() >= 5)) { all = false; break; }
+            for (String w : want) if (at(have, w) < 0 && !(NUMBER.contains(w) && phone(have))) { all = false; break; }
             if (!all) continue;
-            if (!asks && names(have).size() != want.size()) continue;            // without a question word: only when she wrote all of its name ("Rina didi anniversary")
-            if (best >= 0) return null;                                          // two facts fit: no guess
-            best = i;
+            if (!asks && names(have).size() != want.size() + titles.size()) continue;            // without a question word: only when she wrote all of its name ("Rina didi anniversary")
+            hit.add(i);
         }
-        if (best < 0) return null;
-        String a = rest(list.get(best).text, want);
-        return a.isEmpty() ? null : new String[]{a, list.get(best).text, asks ? "?" : ""};
+        if (hit.size() > 3) return r;                                            // too many fit: no guess
+        want.addAll(titles);
+        for (int i : hit) { String a = rest(list.get(i).text, want); if (!a.isEmpty()) r.add(new String[]{a, list.get(i).text, asks ? "?" : ""}); }
+        return r;
     }
+
+    private static final Set<String> TITLES = new HashSet<>(Arrays.asList("didi di dada da bhai sir madam mam babu ji kaku kaki mama mami mashi pishi boudi uncle aunty".split(" "))), NUMBER = new HashSet<>(Arrays.asList("number nambar no phone mobile".split(" ")));
+    private static boolean phone(List<String> have) { int n = 0; for (String x : have) for (int i = 0; i < x.length(); i++) if (Character.isDigit(x.charAt(i))) n++; return n >= 5; }
+
+    /** A fact without its numbers and months. */
+    private static List<String> fixed(List<String> w) { List<String> l = new ArrayList<>(); for (String x : w) if (!digit(x) && !x.matches(MONTH)) l.add(x); return l; }
+    /** "Flat 302 Mithu thake": the number is no answer but part of the name (it does not stand at the end). */
+    private static boolean counts(List<String> w) { String e = w.get(w.size() - 1); return !digit(e) && !e.matches(MONTH); }
 
     /** The fact without the words she already wrote: "Rina didi anniversary 14 Feb" - "Rina didi anniversary" = "14 Feb". The first or the last piece that is left in one go; the whole fact when it falls apart. */
     static String rest(String fact, List<String> want) {
@@ -109,7 +125,7 @@ final class Facts {
     /** The naming words of a fact: what stands before its first number or date, else all but its last two words. */
     private static List<String> names(List<String> w) {
         List<String> c = content(w), out = new ArrayList<>();
-        for (String x : c) { if (x.matches(".*\\d.*") || x.matches(MONTH)) break; out.add(x); }
+        for (String x : c) { if (digit(x) || x.matches(MONTH)) break; out.add(x); }
         if (out.size() == c.size()) out = c.size() > 3 ? new ArrayList<>(c.subList(0, c.size() - 2)) : c.size() > 1 ? new ArrayList<>(c.subList(0, c.size() - 1)) : c;
         return out;
     }
@@ -154,12 +170,17 @@ final class Facts {
     private static int at(List<String> have, String w) { for (int i = 0; i < have.size(); i++) if (same(have.get(i), w)) return i; return -1; }
     private static boolean isIn(List<String> want, String w) { return at(want, w) >= 0; }
 
-    /** The same word, also with a Bengali ending: "Rinar", "anniversaryta", "didir". */
+    private static boolean digit(String x) { for (int i = 0; i < x.length(); i++) if (Character.isDigit(x.charAt(i))) return true; return false; }
+
+    private static final Set<String> ENDS = new HashSet<>(Arrays.asList("s er r ta ti te ke tar der ra o".split(" ")));
+
+    /** The same word, also with a Bengali ending: "Rinar", "anniversaryta", "didir". Quick: it runs while she types. */
     private static boolean same(String a, String b) {
         if (a.equals(b)) return true;
-        if (a.matches(".*\\d.*") || b.matches(".*\\d.*")) return false;
+        int n = Math.min(a.length(), b.length()), d = Math.abs(a.length() - b.length());
+        if (n < 3 || d > 3 || d == 0 || a.charAt(0) != b.charAt(0)) return false;
         String s = a.length() < b.length() ? a : b, l = s == a ? b : a;
-        return s.length() >= 3 && l.startsWith(s) && l.substring(s.length()).matches("s|er|r|ta|ti|te|ke|tar|der|ra|o");
+        return l.startsWith(s) && ENDS.contains(l.substring(n)) && !digit(l);
     }
 
     synchronized String save() {

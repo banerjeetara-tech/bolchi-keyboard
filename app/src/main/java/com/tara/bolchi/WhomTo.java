@@ -17,22 +17,27 @@ final class WhomTo {
     static final class Hit {
         final List<String> names = new ArrayList<>();       // the phone book names that fit, best first
         String say = "";                                    // what is to be said, in her words
+        boolean near;                                       // only the sound is alike: asked, not taken for granted
     }
 
-    private static final String TELL = "(?:bolo|bol|bole|boliye|bolun|bolte|janao|janie|janiye|janan|likho|lekho|likhe|message|msg|whatsapp|text|ping|khobor|batao|bata|bolna|kaho|likh)";
-    /** "Rahul ke bolo (je) ...", "Rahul ko bol do ki ..." */
-    private static final Pattern BN = Pattern.compile("^(?:(?:ektu|please|accha|achha|oi)\\s+)?([\\p{L}'.]+(?:\\s+[\\p{L}'.]+){0,3}?)[\\s-]*(?:ke|k|ko|re)\\s+(?:ektu\\s+|ekta\\s+)?" + TELL
-            + "(?:\\s+(?:dao|dio|deo|diyo|den|din|do|dena|dijiye|koro|kore|korun|pathao|pathiye|send|likho))*(?:\\s+(?:je|ki|that))?[\\s,:-]+(.+)$", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
-    /** "tell Rahul to ...", "message Rahul that ..." */
-    private static final Pattern EN = Pattern.compile("^(?:please\\s+)?(?:tell|ask|message|msg|text|whatsapp|inform|ping|write to|send a message to)\\s+([\\p{L}'.]+(?:\\s+[\\p{L}'.]+){0,3}?)(\\s+(?:to|that|about|not to|if|whether)\\b|\\s*[,:-])\\s*(.+)$", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
-    private static final java.util.Set<String> TITLE = new java.util.HashSet<>(java.util.Arrays.asList("didi di dada da bhai bhaiya sir madam maam mam ma'am babu mr mrs ms dr kaku kaki mama mami mashi pishi boudi ji uncle aunty auntie".split(" ")));
+    // ---- "Rahul ke bolo (je) ...", "Rahul ko bol do ki ...": only real orders. "Rahul ke bolechi", "bole diyechi", "message korechilam" tell what happened, "bolte hobe" is said to herself: no offer. ----
+    private static final String GIVE = "(?:dao|dio|diyo|deo|din|den|dien|diben|dibi|de|do|dena|dijiye|dijiyega)", DO = "(?:koro|korun|koren|kor|karo|kijiye|kore\\s+" + GIVE + "|kor\\s+" + GIVE + "|kar\\s+" + GIVE + "|pathao|pathan|pathiye\\s+" + GIVE + "|" + GIVE + "|bhejo|bhej\\s+" + GIVE + ")";
+    private static final String TELL = "(?:bole\\s*" + GIVE + "|bolo|bolun|bolben|bolio|boldio|boldao|bol\\s+" + GIVE + "|boliye|bolna(?!\\s+mat\\b)|bata\\s+" + GIVE + "|batao|bataiye|kaho|kah\\s+" + GIVE + "|janao|janan|janio|janiye\\s+" + GIVE + "|jana\\s+" + GIVE
+            + "|likho|likhun|likhe\\s+" + GIVE + "|likh\\s+" + GIVE + "|(?:message|msg|whatsapp|text|ping|jiggesh|jigges|jiggasa|jiges)\\s+" + DO + "|khobor\\s+" + GIVE + "|pucho|puchho|puch\\s+" + GIVE + ")";
+    private static final Pattern ORDER = Pattern.compile("^(?:(?:ektu|please|plz|accha|achha|oi|hi|hey|hello|bolchi)[\\s,]+){0,2}([\\p{L}'.]+(?:\\s+[\\p{L}'.]+){0,3}?)[\\s-]*(?<!\\p{L}{12})\\b(ke|k|ko|re)\\s+(?:ektu\\s+|ekta\\s+|ekbar\\s+)?(" + TELL + ")(?=[\\s,:-])(?:\\s+(?:je|that)\\b)?[\\s,:-]+(.+)$", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+    private static final Pattern ENGLISH = Pattern.compile("^(?:(?:please|pls|plz|hey|bolchi)[\\s,]+)?(tell|ask|message|msg|text|whatsapp|inform|ping|write to|write|send(?: a)? (?:message|msg|text)(?: to)?|send|let)\\s+(.+)$", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+    private static final java.util.Set<String> TITLE = set("didi di dada da bhai bhaiya sir madam maam mam ma'am babu mr mrs ms dr kaku kaki mama mami mashi pishi boudi ji uncle aunty auntie");
+    /** Nobody in particular: "sobai ke bolo", "tell me that ...". */
+    private static final java.util.Set<String> NOBODY = set("me us you him her them it that this the a an my your our their his everyone everybody all someone somebody anyone people sobai sobaike shobai sobar sabko sab ama amar amay ami amader toma tomar tumi tomader tui to ta tar tader ta o oder uni ei oi eta ota apna apnar apni"
+            + " apnader ke ki kake kau keu kono kichu mujhe mujh tum tujh aap us usko un unko is isko in inko hum koi kisi nije nijer");
+    private static java.util.Set<String> set(String s) { return new java.util.HashSet<>(java.util.Arrays.asList(s.split(" "))); }
 
     /** The phone book, taken apart once when it is read (off the typing thread): looking a name up is then quick, also with thousands of names. */
     static final class Book {
         final List<String> names;
         private final String[][] words, sounds;
-        private String askedFor;
-        private List<String> found;
+        private final java.util.HashMap<String, List<String>> found = new java.util.HashMap<>();
+        private final java.util.Set<String> near = new java.util.HashSet<>();
         Book(Collection<String> all) {
             names = new ArrayList<>(all);
             words = new String[names.size()][];
@@ -44,64 +49,93 @@ final class WhomTo {
             }
         }
         synchronized List<String> look(String spoken) {
-            if (!spoken.equals(askedFor)) { found = match(spoken, this); askedFor = spoken; }
-            return found;
+            List<String> l = found.get(spoken);
+            if (l == null) { if (found.size() > 60) { found.clear(); near.clear(); } l = match(spoken, this); found.put(spoken, l); }
+            return l;
         }
+        synchronized boolean near(String spoken) { return near.contains(spoken); }
     }
 
     /** A quick look first: nearly every message stops here. */
     private static boolean maybe(String l) {
         return l.contains("ke ") || l.contains("k ") || l.contains("ko ") || l.contains("re ") || l.startsWith("tell ") || l.startsWith("ask ") || l.startsWith("message ") || l.startsWith("msg ") || l.startsWith("text ") || l.startsWith("whatsapp ")
-                || l.startsWith("inform ") || l.startsWith("ping ") || l.startsWith("write to ") || l.startsWith("send a message ") || l.startsWith("please ");
+                || l.startsWith("inform ") || l.startsWith("ping ") || l.startsWith("write ") || l.startsWith("send ") || l.startsWith("let ") || l.startsWith("please ") || l.startsWith("pls ") || l.startsWith("plz ") || l.startsWith("hey ") || l.startsWith("bolchi ");
     }
 
     static Hit find(String said, Book book) {
-        if (said == null || book == null || book.names.isEmpty() || said.length() > 700 || !maybe(said.trim().toLowerCase(Locale.ROOT))) return null;
+        if (said == null || book == null || book.names.isEmpty() || said.length() > 700) return null;
         String t = said.trim().replaceAll("[\\s.?!\u0964]+$", "");
-        if (t.length() < 10 || t.length() > 600) return null;
-        Matcher m = BN.matcher(t);
-        // the shortest name that fits is tried first: "Rahul Das ke bolo" reads the longer one when "Rahul" is not followed by "ke"
+        if (t.length() < 10 || t.length() > 600 || !maybe((t.length() > 90 ? t.substring(0, 90) : t).toLowerCase(Locale.ROOT))) return null;
+        Matcher m = ORDER.matcher(t);
         String name = null, say = null;
-        if (m.matches()) { name = m.group(1); say = m.group(2); }
-        else {
-            m = EN.matcher(t);
-            if (m.matches()) { name = m.group(1); String link = m.group(2).trim(); say = link.matches("(?i)to|that|[,:-]") ? m.group(3) : link + " " + m.group(3); }
+        if (m.matches()) {
+            name = m.group(1);
+            say = m.group(4);
+            if (m.group(2).equalsIgnoreCase("ko")) say = say.replaceFirst("(?i)^ki\\s+", "");       // Hindi "ki" = that; Bengali "ki" = what: "bolo ki korte hobe" keeps it
+            if (say.matches("(?is)(mat|na|hobe|hoy|chai|lagbe)\\b\\s*")) return null;
+        } else {
+            m = ENGLISH.matcher(t);
+            if (!m.matches()) return null;
+            String verb = m.group(1).toLowerCase(Locale.ROOT);
+            String[] w = m.group(2).split("(?<=\\S)\\s+");
+            for (int n = Math.min(4, w.length - 1); n > 0 && name == null; n--) {              // the longest name that is in the phone book
+                StringBuilder b = new StringBuilder();
+                boolean cut = false;
+                for (int k = 0; k < n; k++) { b.append(k > 0 ? " " : "").append(w[k].replaceAll("[,:]+$", "")); if (k < n - 1 && w[k].matches(".*[,:]$")) cut = true; }
+                if (cut || look(b.toString(), book).isEmpty()) continue;
+                name = b.toString();
+                StringBuilder r = new StringBuilder();
+                for (int k = n; k < w.length; k++) r.append(k > n ? " " : "").append(w[k]);
+                say = r.toString();
+            }
+            if (name == null) return null;
+            if (verb.equals("let")) { if (!say.matches("(?is)know\\b.*")) return null; say = say.replaceFirst("(?is)^know[\\s,:]*", ""); }
+            if (verb.equals("send")) { if (!say.matches("(?is)(a )?(message|msg|text)\\b.*")) return null; say = say.replaceFirst("(?is)^(a )?(message|msg|text)[\\s,:]*", ""); }
+            if (verb.equals("write") && !say.matches("(?is)(that|to|saying)\\b.*")) return null;
+            say = say.replaceFirst("(?is)^(?:to(?! the\\b)|that|saying|[,:-])\\s+", "");
         }
-        if (name == null || say.trim().split("\\s+").length < 2) return null;
-        List<String> who = book.look(name.toLowerCase(Locale.ROOT));
+        if (say.trim().split("\\s+").length < 2) return null;
+        List<String> who = look(name, book);
         if (who.isEmpty()) return null;
         Hit h = new Hit();
         h.names.addAll(who);
+        h.near = book.near(name.toLowerCase(Locale.ROOT));
         h.say = say.trim();
         return h;
     }
 
-    /** Phone book names for a spoken name, best first, at most four. Every spoken word (a title like didi aside) must be a word of the name. */
+    private static List<String> look(String name, Book book) { return book.look(name.toLowerCase(Locale.ROOT)); }
+
+    static final int MOST = 12;
+
+    /** Phone book names for a spoken name, best first. Every spoken word (a title like didi aside) must be a word of the name. */
     private static List<String> match(String spoken, Book book) {
         List<String> want = new ArrayList<>();
-        for (String w : spoken.toLowerCase(Locale.ROOT).split("[^\\p{L}']+")) if (!w.isEmpty()) want.add(w);
-        List<String> plain = new ArrayList<>();
+        for (String w : spoken.split("[^\\p{L}']+")) { if (NOBODY.contains(w)) return new ArrayList<>(); if (!w.isEmpty()) want.add(w); }
+        List<String> plain = new ArrayList<>(), stem = new ArrayList<>();
         for (String w : want) if (!TITLE.contains(w)) plain.add(w);
+        for (String w : plain) { String x = w.length() > 5 ? w.replaceFirst("(di|da|ji|babu)$", "") : w; stem.add(x); }          // "Rinadi"
         List<String> out = new ArrayList<>();
-        for (int round = 0; round < 3 && out.isEmpty(); round++) {
-            List<String> need = round == 0 ? want : plain;           // "Rina didi" as she saved it, then Rina alone, then the way it sounds
-            if (need.isEmpty() || (need.size() == 1 && need.get(0).length() < (round == 0 ? 2 : 3))) continue;
+        for (int round = 0; round < 4 && out.isEmpty(); round++) {
+            List<String> need = round == 0 ? want : round == 2 ? stem : plain;      // "Rina didi" as she saved it, then Rina alone, "Rinadi", then the way it sounds
+            if (need.isEmpty() || need.size() == 1 && need.get(0).length() < (round == 0 ? 2 : round == 3 ? 4 : 3)) continue;
             List<int[]> found = new ArrayList<>();
-            List<String> names = book.names;
-            List<String> heard = new ArrayList<>();
+            List<String> names = book.names, heard = new ArrayList<>();
             for (String w : need) heard.add(sounds(w));
             for (int i = 0; i < names.size(); i++) {
-                String[] have = round < 2 ? book.words[i] : book.sounds[i];
+                String[] have = round < 3 ? book.words[i] : book.sounds[i];
                 boolean all = true;
-                for (String w : round < 2 ? need : heard) {
+                for (int q = 0; q < need.size(); q++) {
+                    String w = round < 3 ? need.get(q) : heard.get(q);
                     boolean one = false;
-                    for (String h : have) if (h.equals(w) && (round < 2 || w.length() > 2)) one = true;
+                    for (int k = 0; k < have.length; k++) if (have[k].equals(w) && (round < 3 || w.length() > 2 && book.words[i][k].charAt(0) == need.get(q).charAt(0))) one = true;
                     if (!one) { all = false; break; }
                 }
                 if (all) found.add(new int[]{i, have.length});
             }
             found.sort((a, b) -> a[1] != b[1] ? a[1] - b[1] : names.get(a[0]).compareToIgnoreCase(names.get(b[0])));
-            for (int[] f : found) if (out.size() < 4) out.add(names.get(f[0]));
+            for (int[] f : found) if (out.size() < MOST) out.add(names.get(f[0]));
+            if (round == 3 && !out.isEmpty()) book.near.add(spoken);
         }
         return out;
     }

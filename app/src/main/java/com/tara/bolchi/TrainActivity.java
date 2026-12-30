@@ -46,10 +46,7 @@ public class TrainActivity extends Sheet {
         body.setOrientation(LinearLayout.VERTICAL);
         col.addView(body);
         at = Math.min(prefs.getInt("trainAt", 0), lines.size());
-        new Thread(new Runnable() { @Override public void run() {
-            try { if (!SpokenEnglish.ready()) SpokenEnglish.load(getAssets().open("spoken.txt")); } catch (Throwable ignored) { /* fewer English words are recognised */ }
-            try { if (!Words.banglishReady()) Words.loadBanglish(getAssets().open("banglish.txt")); if (!Words.ready) Words.load(getAssets().open("words.txt")); } catch (Throwable ignored) { /* asked again when a line is judged */ }
-        } }).start();
+        loadWords(getApplicationContext());
         if (at >= lines.size()) review(); else reading();
     }
 
