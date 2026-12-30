@@ -104,8 +104,8 @@ public final class Remind {
 
     /** With a place abroad in the message the moment is worked out from that place's clock ("kal 3 pm London time" is 8:30 PM in India); when the clock is not clear, nothing. */
     public static Hit find(String msg, Calendar now) {
-        java.util.TimeZone z = More.zoneOf(msg);
-        if (z == null) return More.placeAbroad(msg) ? null : look(msg, now);
+        java.util.TimeZone z = Zones.of(msg);
+        if (z == null) return Zones.place(msg) ? null : look(msg, now);
         Hit h = look(msg, midnight(now));
         if (h == null || !h.time) return null;
         if (!h.day) {

@@ -78,6 +78,14 @@ public final class IdCheck {
                                 : "one digit looks wrong"
                     };
         }
+        // one digit or letter short, or one too many: only when the number is named, and never for a longer slip (she may still be typing)
+        m = Rx.of("(?i)\\b(?:aadh?aa?r|adhaa?r|uid)\\b[^0-9]{0,20}((?:\\d[ -]?){10,12}\\d)$").matcher(t);
+        if (m.find()) { int n = m.group(1).replaceAll("\\D", "").length(); if (n == 11 || n == 13) return new String[] {"Aadhaar", "bad", "it has " + n + " digits, not 12"}; }
+        m = Rx.of("(?i)\\b(pan|ifsc|gst|gstin|gstn)\\b(?: ?(?:card|code|no|number|num|is|:|-|\\.))* ?\\b([a-z0-9]+)$").matcher(t);
+        if (m.find() && m.group(2).matches("(?i)(?=(?:.*[a-z]){3})(?=(?:.*\\d){3}).*")) {
+            int full = m.group(1).equalsIgnoreCase("pan") ? 10 : m.group(1).equalsIgnoreCase("ifsc") ? 11 : 15, n = m.group(2).length();
+            if (Math.abs(n - full) == 1) return new String[] {m.group(1).equalsIgnoreCase("pan") ? "PAN" : full == 11 ? "IFSC" : "GST", "bad", "it has " + n + " letters and digits, not " + full};
+        }
         m = TOK.matcher(t);
         if (!m.find()) return null;
         String k = m.group(1) == null ? "" : m.group(1).toLowerCase(),

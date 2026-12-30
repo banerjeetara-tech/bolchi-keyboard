@@ -139,7 +139,7 @@ public final class DateMath {
                             - c.get(Calendar.MONTH);
             if (now.get(Calendar.DATE) < c.get(Calendar.DATE)) mo--;
             if (mo < 1) return null;
-            return new String[] {"service", mo / 12 + " years " + mo % 12 + " months"};
+            return new String[] {"service", (mo < 12 ? "" : mo / 12 + (mo / 12 == 1 ? " year" : " years")) + (mo > 11 && mo % 12 > 0 ? " " : "") + (mo % 12 == 0 ? "" : mo % 12 + (mo % 12 == 1 ? " month" : " months"))};
         }
         if ((m = BORN.matcher(t)).find()) {
             if (m.group(3) == null && m.group(6) == null && m.group(9) == null) return null; // no year, no age

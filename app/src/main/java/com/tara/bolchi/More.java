@@ -4,11 +4,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -152,14 +149,24 @@ public final class More {
     private static final Pattern GAP = Pattern.compile("(?<![\\d.:/,-])" + T + " ?(?:to|till|until|theke|-) ?" + T + "(?: porjonto)?$");
 
     public static String[] hours(String text) {
-        String t = low(text).replaceAll("\\b([ap])\\.m\\.?", "$1m");
+        int g = gap(low(text).replaceAll("\\b([ap])\\.m\\.?", "$1m"));
+        return g < 0 ? null : new String[] {"=", span(g)};
+    }
+
+    static String span(int g) {
+        int h = g / 60, mi = g % 60;
+        return (h > 0 ? h + (h == 1 ? " hour" : " hours") : "") + (h > 0 && mi > 0 ? " " : "") + (mi > 0 ? mi + " min" : "");
+    }
+
+    /** Minutes between the two clock times at the end of the text, or -1. */
+    static int gap(String t) {
         Matcher m = GAP.matcher(t);
-        if (!m.find()) return null;
+        if (!m.find()) return -1;
         String p = m.group(3), q = m.group(6);
         boolean colon = m.group().matches("\\d{1,2}:\\d{2}.*\\D\\d{1,2}:\\d{2}.*");
-        if (!(colon || q != null && (p != null || m.group(2) != null))) return null;           // "5 to 7", "5.30 to 6.15" can be anything
+        if (!(colon || q != null && (p != null || m.group(2) != null))) return -1;           // "5 to 7", "5.30 to 6.15" can be anything
         int a = Integer.parseInt(m.group(1)), b = Integer.parseInt(m.group(4)), am = m.group(2) == null ? 0 : Integer.parseInt(m.group(2)), bm = m.group(5) == null ? 0 : Integer.parseInt(m.group(5));
-        if (a > 23 || b > 23 || am > 59 || bm > 59 || (p != null && (a < 1 || a > 12)) || (q != null && (b < 1 || b > 12))) return null;
+        if (a > 23 || b > 23 || am > 59 || bm > 59 || (p != null && (a < 1 || a > 12)) || (q != null && (b < 1 || b > 12))) return -1;
         if (p != null) a = a % 12 + (p.equals("pm") ? 12 : 0);
         if (q != null) b = b % 12 + (q.equals("pm") ? 12 : 0);
         int x = a * 60 + am, y = b * 60 + bm;
@@ -167,71 +174,23 @@ public final class More {
         int g = y - x;
         if (g <= 0) g += p == null && q == null && a <= 12 && b <= 12 ? 720 : 1440;           // over noon, or over midnight
         if (g <= 0) g += 720;
-        if (g < 5 || g > 1080) return null;
-        int h = g / 60, mi = g % 60;
-        return new String[] {"=", (h > 0 ? h + (h == 1 ? " hour" : " hours") : "") + (h > 0 && mi > 0 ? " " : "") + (mi > 0 ? mi + " min" : "")};
-    }
-
-    // ---- "3 pm London time", "7 pm EST" ----
-    private static final Map<String, String> ZONE = new HashMap<>();
-    private static final Pattern ABROAD, ABROAD_IN, PLACE;
-    static {
-        String z = "london Europe/London uk Europe/London england Europe/London gmt UTC utc UTC est America/New_York edt America/New_York et America/New_York new_york America/New_York ny America/New_York us_eastern America/New_York eastern America/New_York "
-                + "toronto America/Toronto pst America/Los_Angeles pdt America/Los_Angeles california America/Los_Angeles us_pacific America/Los_Angeles chicago America/Chicago dubai Asia/Dubai uae Asia/Dubai abu_dhabi Asia/Dubai singapore Asia/Singapore sgt Asia/Singapore "
-                + "sydney Australia/Sydney melbourne Australia/Melbourne tokyo Asia/Tokyo japan Asia/Tokyo germany Europe/Berlin berlin Europe/Berlin paris Europe/Paris france Europe/Paris cet Europe/Paris dhaka Asia/Dhaka bangladesh Asia/Dhaka "
-                + "qatar Asia/Qatar doha Asia/Qatar saudi Asia/Riyadh riyadh Asia/Riyadh hong_kong Asia/Hong_Kong malaysia Asia/Kuala_Lumpur bangkok Asia/Bangkok thailand Asia/Bangkok nepal Asia/Kathmandu kathmandu Asia/Kathmandu ireland Europe/Dublin dublin Europe/Dublin";
-        String[] p = z.split(" ");
-        StringBuilder b = new StringBuilder();
-        for (int i = 0; i < p.length; i += 2) { String k = p[i].replace('_', ' '); ZONE.put(k, p[i + 1]); b.append(i == 0 ? "" : "|").append(k); }
-        ABROAD = Pattern.compile("(?<![\\d.:/])(\\d{1,2})(?:[:.](\\d{2}))? ?(am|pm) (?:in |at )?(" + b + ")(?:'?s)?( time| somoy)?$");
-        ABROAD_IN = Pattern.compile("(?<![\\d.:/])\\d{1,2}(?:[:.]\\d{2})? ?(?:am|pm) (?:in |at )?(?:(" + b + ")(?:'?s)? (?:time|somoy)|(gmt|utc|est|edt|et|pst|pdt|sgt|cet))\\b");
-        PLACE = Pattern.compile("\\b(" + b.toString().replace("|et|", "|").replace("|eastern|", "|") + "|bst|cst|aest|jst|gst time)\\b|(?:am|pm) (?!(?:india|indian|ist|kolkata|local|our|my|office|meeting|interview|call|lunch|dinner|class|start|end|the|some|any|good|this|same|that)\\b)[a-z]+ time\\b");
-    }
-    /** The zone of a clock time written with a place ("3 pm London time", "7 pm EST"), anywhere in the text. */
-    static TimeZone zoneOf(String text) {
-        Matcher m = ABROAD_IN.matcher(low(text).replaceAll("\\b([ap])\\.m\\.?", "$1m"));
-        return m.find() ? TimeZone.getTimeZone(ZONE.get(m.group(1) != null ? m.group(1) : m.group(2))) : null;
-    }
-
-    /** A place abroad stands somewhere in the text: whose clock is meant cannot be known. */
-    static boolean placeAbroad(String text) { return PLACE.matcher(low(text)).find(); }
-
-    private static final String SHORT = "gmt|utc|est|edt|et|pst|pdt|sgt|cet";
-
-    public static String[] abroad(String text, Calendar now) {
-        String t = low(text).replaceAll("\\b([ap])\\.m\\.?", "$1m");
-        Matcher m = ABROAD.matcher(t);
-        if (!m.find()) return null;
-        if (m.group(5) == null && !m.group(4).matches(SHORT)) return null;                     // "reaching 5 pm London": her own time or theirs?
-        int h = Integer.parseInt(m.group(1)), mi = m.group(2) == null ? 0 : Integer.parseInt(m.group(2));
-        if (h < 1 || h > 12 || mi > 59) return null;
-        TimeZone there = TimeZone.getTimeZone(ZONE.get(m.group(4))), here = now.getTimeZone();
-        Calendar c = Calendar.getInstance(there);
-        c.setTimeInMillis(now.getTimeInMillis());
-        Remind.Hit on = Remind.look(text, Remind.midnight(now));                // "5 April 3 pm London time": summer time there on that day
-        if (on != null && on.day) c.set(on.at.get(Calendar.YEAR), on.at.get(Calendar.MONTH), on.at.get(Calendar.DATE));
-        int d0 = c.get(Calendar.DAY_OF_YEAR);
-        c.get(Calendar.HOUR_OF_DAY);
-        c.set(Calendar.HOUR_OF_DAY, h % 12 + (m.group(3).equals("pm") ? 12 : 0));
-        c.set(Calendar.MINUTE, mi);
-        c.set(Calendar.SECOND, 0);
-        if (there.getOffset(c.getTimeInMillis()) == here.getOffset(c.getTimeInMillis())) return null;
-        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("h:mm a", Locale.ENGLISH);
-        f.setTimeZone(here);
-        Calendar mine = Calendar.getInstance(here);
-        mine.setTimeInMillis(c.getTimeInMillis());
-        int gone = mine.get(Calendar.DAY_OF_YEAR) - d0;
-        String day = gone == 0 ? "" : gone == 1 || gone < -300 ? " next day" : " the day before";
-        return new String[] {"=", f.format(c.getTime()) + (here.getID().matches("Asia/(Kolkata|Calcutta)") ? " India time" : " here") + day};
+        return g < 5 || g > 1080 ? -1 : g;
     }
 
     // ---- a mobile number with a digit missing or one too many ----
     private static final Pattern MOB = Pattern.compile("\\b(?:phone|mobile|mob|whatsapp|contact|call|cell|ph)\\b[^\\d\\n]{0,24}(?<!\\d)(\\+?91[ -]?)?([6-9]\\d(?:[ -]?\\d){5,11})$");
 
+    /** "my no is 983001234", "+91 98300 1234": her own words for a phone number, or the country code itself. */
+    private static final Pattern MOB2 = Pattern.compile("(?:\\b(?:my|amar|amr|new|notun|his|her|or|tar|ei|phone|mobile|contact) (?:no|number|num)\\b[^\\d\\n]{0,12}(\\+?91[ -]?)?|(?<!\\d)(\\+91[ -]?))([6-9]\\d(?:[ -]?\\d){5,11})$");
+
     public static String mobile(String text) {
-        Matcher m = MOB.matcher(low(text));
-        if (!m.find() || Rx.of("\\b(bill|otp|account|a/c|order|ref|id|amount|rs)\\b").matcher(m.group()).find()) return null;
-        int n = m.group(2).replaceAll("\\D", "").length();
+        String t = low(text);
+        Matcher m = MOB.matcher(t);
+        String d;
+        if (m.find()) d = m.group(2);
+        else { m = MOB2.matcher(t); if (!m.find()) return null; d = m.group(3); }
+        if (Rx.of("\\b(bill|otp|account|a/c|order|ref|id|amount|rs|policy|ticket|card|token)\\b").matcher(t.substring(Math.max(0, m.start() - 12))).find()) return null;
+        int n = d.replaceAll("\\D", "").length();
         return n == 9 ? "This mobile number has 9 digits, 1 is missing" : n == 11 ? "This mobile number has 11 digits, 1 too many" : null;
     }
 

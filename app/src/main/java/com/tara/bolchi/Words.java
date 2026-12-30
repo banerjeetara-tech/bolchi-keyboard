@@ -618,7 +618,7 @@ public final class Words {
             + "linkedin whatsapp instagram facebook youtube netflix spotify uber ola emami bolchi gemini chatgpt claude openai copilot microsoft apple samsung oneplus xiaomi oppo vivo kolkata mumbai delhi "
             + "timings reschedule rescheduled rescheduling finalise finalised finalising finalize finalized prepone preponed passcode timesheet timesheets needful payslip payslips onboarding offboarding "
             + "deliverable deliverables remittance backend frontend logout canteen invoice invoices auditor auditors revert reverted reverting upskill workflow workflows stakeholder stakeholders "
-            + "reimbursement reimbursements appraisal appraisals annexure addendum gratuity gratuities encashment encashments arrear arrears lpa esic epf uan hra perquisite perquisites conveyance headcount superannuation").split(" ")));
+            + "reimbursement reimbursements appraisal appraisals annexure addendum gratuity gratuities encashment encashments arrear arrears lpa esic epf uan hra perquisite perquisites conveyance headcount superannuation dob doj lwd lac lacs ppl").split(" ")));
 
     /** True for a word on the protected list (office short forms, brands): never changed, and not given a capital letter by itself. */
     public static boolean isProtected(String w) {

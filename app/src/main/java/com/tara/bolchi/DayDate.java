@@ -14,7 +14,7 @@ public final class DayDate {
             D2 = MON + " (\\d{1,2})(?:st|nd|rd|th)?" + YR,
             D3 = "(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{2,4})",
             D4 = "(\\d{1,2})(?:st|nd|rd|th)";
-    static final String SEP = "[ ,]*(?:\\(|the |on )?[ ]*";
+    static final String SEP = "[ ,]*(?:\\(|the |on |is |hocche |holo )?[ ]*";
     static final Pattern[] P = {
         Pattern.compile("\\b" + DAY + SEP + D1 + "\\b"),
         Pattern.compile("\\b" + DAY + SEP + D2 + "\\b"),

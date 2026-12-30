@@ -1344,7 +1344,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     /** Is the word at the cursor a whole one? "3 pm Lond" waits. */
     private static boolean wholeWord(String w) {
         String l = w.toLowerCase(java.util.Locale.ROOT);
-        return isUnit(w) || Words.ready && Words.known(l) || l.matches("lpa|pa|pm|am|yrs?|mins?|hrs?|jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec|ist|gmt|utc|est|pst|cet");
+        return isUnit(w) || l.matches("[a-z]*\\d[a-z0-9]*") || Words.ready && Words.known(l) || l.matches("lpa|pa|pm|am|yrs?|mins?|hrs?|jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec|ist|gmt|utc|est|pst|cet");
     }
 
     private void paintSugsSoon() {
@@ -2003,6 +2003,32 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         autoShift();
     }
 
+    /** The letters are the end of something that is no word: "2nd", "5kg", "me@gamil". They came out as "2and" and "me@tamil" (seen on the test phone, 31 Dec). */
+    private boolean glued(String w) {
+        int at = token.length() - w.length();
+        if (at <= 0 || !token.substring(at).equals(w)) return false;
+        char c = token.charAt(at - 1);
+        return Character.isDigit(c) || c == '@' || c == '_' || token.lastIndexOf("@", at) >= 0;
+    }
+
+    /** "riya.sen@": the full stop put a space and a capital in the middle of an address; the @ shows what it is and joins it again. */
+    private void joinAddress(InputConnection ic) {
+        if (uriBox || plainField || fontOn() || layout != 0) return;
+        CharSequence b = ic.getTextBeforeCursor(60, 0);
+        if (b == null) return;
+        java.util.regex.Matcher m = Rx.of("(?:^|(?<=\\s))([A-Za-z][A-Za-z0-9_]*)\\. ([A-Za-z0-9_]+)$").matcher(b);
+        if (!m.find()) return;
+        String one = m.group(1), before = b.subSequence(0, m.start()).toString().toLowerCase(java.util.Locale.ROOT);
+        if (one.length() > 1 && Words.inDictionary(one.toLowerCase(java.util.Locale.ROOT)) && !before.matches("(?s).*\\b(?:mail|email|id|at|to|gmail|address)(?: is| ta| id| address|:|-)* $")) return;       // "Call me. tara@": two sentences
+        String put = (one + "." + m.group(2)).toLowerCase(java.util.Locale.ROOT);
+        ic.beginBatchEdit();
+        ic.deleteSurroundingText(b.length() - m.start(), 0);
+        ic.commitText(put, 1);
+        ic.endBatchEdit();
+        token.setLength(0);
+        token.append(put);
+    }
+
     /** A word just ended (space or punctuation): fix it if it is a typing mistake. */
     private void endWord(InputConnection ic) {
         ctxLast = null;
@@ -2011,7 +2037,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         fixTyped = null;
         if (w.isEmpty()) return;
         String finalWord = w;
-        if (Words.ready && layout == 0 && !noFix && !plainField) {
+        if (Words.ready && layout == 0 && !noFix && !plainField && !glued(w)) {
             // Auto-correct is OFF: the capital letters still come by themselves (I, I'm, days, months, cities); no other letter is ever changed
             String capFix = !autoFix && !uriBox ? Words.capitalOnly(w) : null;
             boolean capDone = false;
@@ -2170,6 +2196,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (word.length() > 0 && jumped) {
             word.setLength(0);
             computeRepair();
+            if (newSelStart == newSelEnd) computeMeaning();             // the tapped word's meaning also comes when her last word had no space after it
             paintSugs();
             paintCands();
         } else if (jumped && newSelStart == newSelEnd) {
@@ -5025,6 +5052,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         flushPhon(true);
         boolean digit = s.length() == 1 && Character.isDigit(s.charAt(0));
         if (digit) numTyped.append(s); else numTyped.setLength(0);
+        if (digit && shift && shiftAuto && !capsLock) { shift = false; if (page == PAGE_ABC) updateShift(); }       // "10% Hike", "3Pm", "1St": the sentence has begun with the digit
+        if ("@".equals(s)) joinAddress(ic);
         if (" ".equals(s)) { spaceEnd = true; endWord(ic); spaceEnd = false; tokenEnd(); }
         else { resetWord(); lastWord = ""; if (s.length() == 1) token.append(s); else token.setLength(0); }
         ic.commitText(s, 1);
@@ -5071,6 +5100,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         CharSequence before = ic.getTextBeforeCursor(1, 0);
         if (before != null && before.length() == 1 && before.charAt(0) == ' ') ic.deleteSurroundingText(1, 0);
         ic.commitText(m + " ", 1);
+        pickedSpace = true;                    // the space bar after a mark adds no second space ("lunch 250,  tea 40" on the test phone, 31 Dec)
         // the symbol pages stay open (like Gboard and Samsung) until she taps ABC, so "???" or "!!!" can be typed in a row;
         // before, ? ! , . jumped back to the letters after one mark (Tara, 22 Dec)
         autoShift();

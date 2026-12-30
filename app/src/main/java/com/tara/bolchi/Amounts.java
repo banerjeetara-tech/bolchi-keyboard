@@ -87,7 +87,7 @@ public final class Amounts {
 
     // ---------- finding the amount at the end of the text ----------
     private static final String SIGN = "(\\brs\\b\\.?|\\binr\\b|₹|\\brupees\\b|\\btaka\\b)";
-    private static final Pattern DIGITS = Pattern.compile("(?:" + SIGN + "( ?))?(?<![\\w.,/@#+-])(\\d[\\d,]*)( ?(?:/-|rs|taka|rupees))?( ?)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern DIGITS = Pattern.compile("(?:" + SIGN + "( ?))?(?<![\\w,/@#+-]|(?<!\\brs)\\.)(\\d[\\d,]*)( ?(?:/-|rs|taka|rupees))?( ?)$", Pattern.CASE_INSENSITIVE);
     private static final Map<String, String> SAID = new HashMap<>();
     static {
         String[] p = ("one 1 two 2 three 3 four 4 five 5 six 6 seven 7 eight 8 nine 9 ten 10 eleven 11 twelve 12 fifteen 15 twenty 20 thirty 30 forty 40 fifty 50 sixty 60 seventy 70 eighty 80 ninety 90 "
@@ -95,7 +95,7 @@ public final class Amounts {
                 + "der 1.5 deri 1.5 arai 2.5 aarai 2.5 dhai 2.5 adhai 2.5 sowa 1.25 soya 1.25 shoya 1.25").split(" ");
         for (int i = 0; i < p.length; i += 2) SAID.put(p[i], p[i + 1]);
     }
-    private static final String UNIT = "(k|thousand|hazar|hajar|hazaar|hajaar|lakhs?|lacs?|lokkho|lokho|crores?|crs?|koti|l)";
+    private static final String UNIT = "(k|thousand|hazar|hajar|hazaar|hajaar|lakhs?|lacs?|lokkho|lokho|crores?|crs?|koti|millions?|billions?|l)";
     private static final String BIG = "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety", PART = "sare|saare|shaare|sowa|soya|shoya|poune|pouna|pone";
     /** A number word right before the one that was read: "one hundred fifty crore" is not 50 crore. */
     private static final Pattern MORE_BEFORE;
@@ -138,7 +138,9 @@ public final class Amounts {
     }
 
     private static String sentence(String t) {
-        int c = Math.max(t.lastIndexOf('\n'), Math.max(t.lastIndexOf(". "), Math.max(t.lastIndexOf("? "), t.lastIndexOf("! "))));
+        int dot = t.lastIndexOf(". ");
+        while (dot >= 0 && Rx.of("(?i)(^|[\\s(])(rs|no|mr|mrs|dr)$").matcher(t.substring(0, dot)).find()) dot = dot == 0 ? -1 : t.lastIndexOf(". ", dot - 1);          // "Rs. 25" is no new sentence
+        int c = Math.max(t.lastIndexOf('\n'), Math.max(dot, Math.max(t.lastIndexOf("? "), t.lastIndexOf("! "))));
         return c >= 0 ? t.substring(c + 1) : t;
     }
 
@@ -153,6 +155,16 @@ public final class Amounts {
         if (!numberBox) { Help j = joined(t); if (j != null) return j; }
         Matcher m = SPOKEN.matcher(t);
         if (!numberBox && m.find()) return said(t, m);
+        if (!numberBox) {                                                       // "bonus hobe rs 2.5": lakh or crore, nobody pays 2 rupees 50
+            Matcher p = Rx.of("(?i)(?:\\brs\\b\\.? ?|\\binr\\b ?|\u20B9 ?)(\\d{1,3}\\.\\d{1,2})( ?)$").matcher(t);
+            if (p.find() && new BigDecimal(p.group(1)).compareTo(BigDecimal.ONE) >= 0) {
+                Help h = new Help();
+                h.cut = p.group(1).length() + p.group(2).length();
+                BigDecimal v = new BigDecimal(p.group(1));
+                for (int i = 0; i < 2; i++) { long n = v.multiply(i == 0 ? LAKH : CRORE).longValueExact(); h.choices.add(new String[]{plain(v) + (i == 0 ? " lakh = " : " crore = ") + commas(n), commas(n) + " "}); }
+                return h;
+            }
+        }
         m = DIGITS.matcher(t);
         if (!m.find()) return null;
         boolean sign = m.group(1) != null || m.group(4) != null;
@@ -190,7 +202,7 @@ public final class Amounts {
     private static Help said(String t, Matcher m) {
         String num = m.group(2).toLowerCase(Locale.ROOT), unit = m.group(3).toLowerCase(Locale.ROOT);
         boolean k = unit.equals("k");
-        if (k && (!Character.isDigit(num.charAt(0)) || m.group(4).isEmpty() && m.group(1) == null)) return null;
+        if (k && (!Character.isDigit(num.charAt(0)) || m.group(4).isEmpty() && m.group(1) == null && num.length() < 2)) return null;
         if (unit.equals("l") && (!m.group(3).equals("L") || !Character.isDigit(num.charAt(0)) || num.indexOf('.') < 0 && !MONEY.matcher(t.substring(0, m.start(2))).find())) return null;       // "5 l water"
         if (MORE_BEFORE.matcher(t.substring(0, m.start(2))).find()) return null;
         BigDecimal add = BigDecimal.ZERO;
@@ -207,7 +219,7 @@ public final class Amounts {
         BigDecimal v;
         try { v = new BigDecimal(SAID.containsKey(num) ? SAID.get(num) : num.replace(",", "")).add(add); } catch (Exception e) { return null; }
         char u = unit.charAt(0);
-        v = v.multiply(u == 'l' ? LAKH : unit.startsWith("c") || unit.equals("koti") ? CRORE : new BigDecimal(1000));
+        v = v.multiply(u == 'm' ? new BigDecimal(1000000) : u == 'b' ? new BigDecimal(1000000000) : u == 'l' ? LAKH : unit.startsWith("c") || unit.equals("koti") ? CRORE : new BigDecimal(1000));
         if (v.signum() <= 0 || v.compareTo(MOST) > 0 || v.stripTrailingZeros().scale() > 0) return null;
         long n = v.longValueExact();
         Help h = new Help();
@@ -215,7 +227,7 @@ public final class Amounts {
         h.read = zeros(n);
         h.choices.add(new String[]{commas(n), commas(n) + " "});
         String size = size(n), o = otherUnit(n);
-        String was = plain(new BigDecimal(SAID.containsKey(num) ? SAID.get(num) : num.replace(",", "")).add(add)) + (u == 'l' ? " lakh" : unit.startsWith("c") || unit.equals("koti") ? " crore" : " thousand");
+        String was = plain(new BigDecimal(SAID.containsKey(num) ? SAID.get(num) : num.replace(",", "")).add(add)) + (u == 'l' ? " lakh" : unit.startsWith("c") || unit.equals("koti") ? " crore" : u == 'm' ? " million" : u == 'b' ? " billion" : " thousand");
         for (String s : new String[]{size, o}) if (s != null && !s.startsWith("about") && !s.equals(was)) h.choices.add(new String[]{s, s + " "});
         return h;
     }
