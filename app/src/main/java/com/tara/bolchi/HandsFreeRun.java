@@ -142,28 +142,29 @@ public class HandsFreeRun extends Service implements HandsFree.World {
 
     @Override
     public void say(final String bengali, final String text, final Runnable then) {
-        final int t = ++turn;
         stayAwake();
-        speak(bengali, "bn", t, new Runnable() { @Override public void run() {
+        speak(bengali, "bn", new Runnable() { @Override public void run() {
             if (text.isEmpty() || !spoken) { then.run(); return; }
             boolean words = false;
             for (int i = 0; i < text.length() && !words; i++) words = Character.isLetterOrDigit(text.charAt(i));
-            aloud(words ? text : "\u098F\u0995\u099F\u09BE \u0987\u09AE\u09CB\u099C\u09BF", t, then);
+            aloud(words ? text : "\u098F\u0995\u099F\u09BE \u0987\u09AE\u09CB\u099C\u09BF", then);
         } });
     }
 
-    private void aloud(final String text, final int t, final Runnable then) {
+    private void aloud(final String text, final Runnable then) {
         final String kind = Speaker.letters(text);
-        if (!kind.equals("roman") || !Converter.looksBanglishText(text)) { speak(text, kind.equals("roman") ? "en" : kind, t, then); return; }
+        if (!kind.equals("roman") || !Converter.looksBanglishText(text)) { speak(text, kind.equals("roman") ? "en" : kind, then); return; }
+        final int t = ++turn;
         new Thread(new Runnable() { @Override public void run() {
             String s = null;
             try { s = Converter.romanToScript(text.length() > 600 ? text.substring(0, 600) : text, false); } catch (Throwable e) { /* no internet: read with the English voice */ }
             final String script = s;
-            handler.post(new Runnable() { @Override public void run() { if (t == turn) speak(script == null ? text : script, script == null ? "en" : "bn", t, then); } });
+            handler.post(new Runnable() { @Override public void run() { if (t == turn) speak(script == null ? text : script, script == null ? "en" : "bn", then); } });
         } }).start();
     }
 
-    private void speak(String text, String lang, final int t, final Runnable then) {
+    private void speak(String text, String lang, final Runnable then) {
+        final int t = ++turn;                       // what an earlier step still waits for is over
         spoken = false;
         handler.postDelayed(new Runnable() { @Override public void run() { if (t == turn) { speaker.stop(); last = "The phone's voice did not answer"; then.run(); } } }, 15000 + text.length() * 150L);       // a voice that never comes back
         speaker.read(this, text, lang, new Speaker.Say() { @Override public void now(final String note, final boolean over) {
