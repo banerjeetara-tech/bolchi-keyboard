@@ -7,12 +7,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Texts that were left in a box and never seen sent ("if an app closes while you're typing, one tap brings your message back"). Kept on the phone only (a file that is not backed up), at most five, for six
+ * Texts that were left in a box and not seen to be sent (the keyboard cannot tell when an app's own button saved them) ("if an app closes while you're typing, one tap brings your message back"). Kept on the phone only (a file that is not backed up), at most five, for six
  * hours. The keyboard never hands over password, private, number, search or address boxes. Pure Java: BolchiIME decides when to call it.
  */
 final class Lost {
     static final long KEEP = 6 * 3600 * 1000L, SOON = 5 * 60 * 1000L;
-    static final int MOST = 5;
+    static final int MOST = 5, MOST_LETTERS = 6000;
 
     static final class Text { String app, box, text; long at; boolean offered; }
 
@@ -24,25 +24,35 @@ final class Lost {
         return s.length() >= 20 && s.split("\\s+").length >= 4;
     }
 
-    /** The box holds this text now. True when something changed. An empty or short text means that it was sent or cleared: forgotten. */
-    synchronized boolean holds(String app, String box, String text, long now) {
-        old(now);
-        Text t = find(app, box);
-        if (!worth(text)) { if (t == null) return false; list.remove(t); return true; }
-        if (text.length() > 6000) text = text.substring(0, 6000);
-        if (t != null && t.text.equals(text)) { t.at = now; return false; }
-        if (t == null) { t = new Text(); t.app = app; t.box = box; } else list.remove(t);
-        t.text = text;
-        t.at = now;
-        t.offered = false;
-        list.add(0, t);
+    private Text now;               // the text of the box that is open: only this one can be known to be sent or cleared
+
+    /** Another box is open now. */
+    synchronized void newBox() { now = null; }
+
+    /** The keyboard leaves the box and its text still stands there: the five minutes count from here. */
+    synchronized boolean left(long at) { if (now == null) return false; now.at = at; return true; }
+
+    /** The box holds this text now. True when something changed. A text that was seen in this box and is gone was sent or cleared: forgotten. A short new text never removes an older one. */
+    synchronized boolean holds(String app, String box, String text, long at) {
+        old(at);
+        if (!worth(text)) { if (now == null) return false; list.remove(now); now = null; return true; }
+        if (text.length() > MOST_LETTERS) text = text.substring(0, MOST_LETTERS);
+        if (now == null) for (Text t : list) if (now == null && t.app.equals(app) && t.box.equals(box) && text.startsWith(t.text)) now = t;      // she brought it back, or the app kept it itself
+        if (now != null && now.text.equals(text)) { now.at = at; return false; }
+        if (now == null) { now = new Text(); now.app = app; now.box = box; } else list.remove(now);
+        now.text = text;
+        now.at = at;
+        now.offered = false;
+        list.add(0, now);
         while (list.size() > MOST) list.remove(list.size() - 1);
         return true;
     }
 
-    synchronized void drop(Text t) { list.remove(t); }
+    synchronized boolean has(String app, String box) { return find(app, box) != null; }
 
-    synchronized void clear() { list.clear(); }
+    synchronized void drop(Text t) { list.remove(t); if (t == now) now = null; }
+
+    synchronized void clear() { list.clear(); now = null; }
 
     /** The box was opened again and is empty: its text of a few minutes ago, once. */
     synchronized Text back(String app, String box, long now) {

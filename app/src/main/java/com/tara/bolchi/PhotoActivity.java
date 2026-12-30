@@ -27,6 +27,7 @@ public class PhotoActivity extends Sheet {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (b == null) try { ShotProvider.file(this).delete(); } catch (Throwable ignored) { /* a picture an earlier visit left behind */ }
         col.addView(text("Words from a photo", 22, INK));
         if (off(Smart.PHOTO)) { col.addView(text("This is switched off in the Bolchi app.", 15, MUTED)); return; }
         col.addView(button("\uD83D\uDCF7  Take a picture", true, new View.OnClickListener() { @Override public void onClick(View v) { shoot(); } }));

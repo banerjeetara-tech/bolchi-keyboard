@@ -2875,7 +2875,11 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     // right moment uses the word row's place. Text goes to her AI service only after a tap on a line that says so.
     private static final Lost lost = new Lost();
     private static volatile boolean lostReady;
-    private static final java.util.Set<String> KEEPS_DRAFTS = new java.util.HashSet<>(java.util.Arrays.asList("com.google.android.gm", "com.microsoft.office.outlook", "com.samsung.android.email.provider", "com.yahoo.mobile.client.android.mail"));
+    /** Mail, team chat, AI chat and browsers: one box there serves many people or pages, so a text is only listed on the tools page, never offered by itself (chat apps too). */
+    private static final java.util.Set<String> LIST_ONLY = new java.util.HashSet<>(java.util.Arrays.asList("com.google.android.gm", "com.microsoft.office.outlook", "com.samsung.android.email.provider", "com.yahoo.mobile.client.android.mail",
+            "com.microsoft.teams", "com.Slack", "com.google.android.apps.dynamite", "com.linkedin.android", "com.discord", "com.skype.raider", "us.zoom.videomeetings", "com.twitter.android", "com.reddit.frontpage", "com.anthropic.claude", "com.openai.chatgpt",
+            "com.google.android.apps.bard", "com.google.android.googlequicksearchbox", "com.android.chrome", "com.chrome.beta", "com.sec.android.app.sbrowser", "org.mozilla.firefox", "com.microsoft.emmx", "com.brave.browser", "com.opera.browser",
+            "com.opera.mini.native", "com.UCMobile.intl", "com.vivaldi.browser", "com.duckduckgo.mobile.android"));
     private String lostKey = "";                   // app and box a text is kept under; "" = nothing is kept here (password, private, number, search, code boxes)
     private String lostApp = "";
     private Lost.Text lostOffer;
@@ -2889,17 +2893,20 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private File lostFile() { return new File(getNoBackupFilesDir(), "lost.json"); }
 
     private void lostBox(EditorInfo info, boolean restarting, String hint) {
-        lostOffer = null;
+        if (!restarting) { lostOffer = null; lost.newBox(); }
         boolean on = Smart.on(smartOff, Smart.LOST);
         if (!lostReady) {
             lostReady = true;
             try (java.io.InputStream in = new java.io.FileInputStream(lostFile())) { byte[] d = Sheet.bytes(in, 200000); if (d != null) lost.load(new String(d, "UTF-8"), System.currentTimeMillis()); } catch (java.io.FileNotFoundException ignored) { /* nothing kept */ } catch (Throwable t) { saveProblem(t); }
         }
         if (!on && !lost.all(System.currentTimeMillis()).isEmpty()) { lost.clear(); saveLost(); }
-        boolean secret = noFix || privateBox || plainBox || hint.matches("(?s).*\\b(otp|pin|password|passcode|cvv|card|account number|a/c|aadhaar|aadhar|pan|upi|search|caption)\\b.*");
+        boolean secret = noFix || privateBox || plainBox || hint.matches("(?s).*\\b(otp|pin|password|passcode|cvv|card|account number|account no|a/c|aadhaar|aadhar|pan|upi|search|caption|passphrase|phrase|recovery|code|cvc|secret|seed|licen[cs]e|passport)\\b.*");
         lostApp = curApp;
         lostKey = !on || secret ? "" : info.fieldId + "/" + info.inputType + "/" + hint.trim();
-        if (lostKey.isEmpty() || restarting || CHAT_APPS.contains(curApp) || KEEPS_DRAFTS.contains(curApp)) return;       // chat and mail apps keep an unsent text themselves, and the same box serves every chat
+        if (lostKey.isEmpty() || restarting) return;
+        if (lost.has(lostApp, lostKey)) keepTextSoon();          // is that text in the box again?
+        // a box without a number of its own (web pages), or one for messages to somebody: it may be another page or another person now
+        if (CHAT_APPS.contains(curApp) || LIST_ONLY.contains(curApp) || info.fieldId <= 0 || hint.matches("(?s).*\\b(message|chat|reply|comment)\\b.*")) return;
         Lost.Text t = lost.back(lostApp, lostKey, System.currentTimeMillis());
         if (t == null) return;
         InputConnection ic = getCurrentInputConnection();
@@ -2915,14 +2922,18 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     }
 
     private void keepTextNow() {
-        if (lostKey.isEmpty() || listening && composing) return;
+        if (lostKey.isEmpty()) return;
         try {
             InputConnection ic = getCurrentInputConnection();
             if (ic == null) return;
-            CharSequence b = ic.getTextBeforeCursor(3000, 0), a = ic.getTextAfterCursor(3000, 0);
-            if (b == null || a == null) return;                 // the app does not answer (it may have closed): what is kept stays
-            if (lostOffer != null && b.length() + a.length() == 0) return;          // the empty box a lost text is just being offered for
-            if (lost.holds(lostApp, lostKey, b.toString() + a, System.currentTimeMillis())) saveLost();
+            ExtractedText et = ic.getExtractedText(new ExtractedTextRequest(), 0);
+            String all = et != null && et.text != null && et.startOffset == 0 ? et.text.toString() : "";
+            if (all.isEmpty()) {
+                CharSequence b = ic.getTextBeforeCursor(Lost.MOST_LETTERS, 0), a = b == null ? null : ic.getTextAfterCursor(Lost.MOST_LETTERS, 0);
+                if (b == null || a == null) return;             // the app does not answer (it may have closed): what is kept stays
+                all = b.toString() + a;
+            }
+            if (lost.holds(lostApp, lostKey, all, System.currentTimeMillis())) saveLost();
         } catch (Throwable t) { saveProblem(t); }
     }
 
@@ -2948,7 +2959,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     /** Offers that wait for the right box: a lost message, words from a photo. */
     private Smart.Offer waitingOffer(String t) {
         final String[] h = Handoff.waiting();
-        if (h != null) {
+        if (h != null && lastTypeAt < Handoff.since()) {            // once she types it waits on the tools page instead
             Smart.Offer o = new Smart.Offer(Smart.PHOTO, t).read(h[0]);
             o.chips.add(Smart.Chip.run("Put in \u201C" + start(h[1], 18) + "\u201D", new Runnable() { @Override public void run() { if (putIn(h[1])) Handoff.done(); } }));
             o.chips.add(Smart.Chip.run("\u2715", new Runnable() { @Override public void run() { Handoff.done(); paintSugs(); } }));
@@ -2957,7 +2968,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (lostOffer == null) return null;
         if (!t.isEmpty()) { lostOffer = null; return null; }
         final Lost.Text l = lostOffer;
-        Smart.Offer o = new Smart.Offer(Smart.LOST, t);
+        Smart.Offer o = new Smart.Offer(Smart.LOST, t).read("Left here:");
         o.chips.add(Smart.Chip.run("Bring back \u201C" + start(l.text, 24) + "\u201D", new Runnable() { @Override public void run() { if (putIn(l.text)) lostOffer = null; paintSugs(); } }));
         o.chips.add(Smart.Chip.run("\u2715", new Runnable() { @Override public void run() { lostOffer = null; paintSugs(); } }));
         return o;
@@ -2979,6 +2990,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (sel != null && sel.length() > 0) { flashSpace("Tap beside the marked text first"); return false; }
         String old = boxText(ic, cur);
         String put = old != null && cur[0] > 0 && !Character.isWhitespace(old.charAt(cur[0] - 1)) ? " " + text : text;
+        if (old != null && cur[0] < old.length() && !Character.isWhitespace(old.charAt(cur[0]))) put += " ";
         ic.commitText(put, 1);
         afterOffer(old, old == null ? null : old.substring(0, cur[0]) + put + old.substring(cur[0]), cur[0], cur[0] + put.length());
         return true;
@@ -3013,7 +3025,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             if (w.length() < 6 || Character.isUpperCase(w.charAt(0)) || !Words.uncommon(w)) return;
             final String ask = w;
             meaningOffer = new Smart.Offer(Smart.MEAN, "");
-            meaningOffer.chips.add(Smart.Chip.run("\u201C" + w + "\u201D in Bengali?", new Runnable() { @Override public void run() { askMeaning(ask); } }));
+            meaningOffer.chips.add(Smart.Chip.run("Ask AI: \u201C" + w + "\u201D in Bengali?", new Runnable() { @Override public void run() { askMeaning(ask); } }));
         } catch (Throwable t) { saveProblem(t); }
     }
 
@@ -3026,7 +3038,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             String r;
             try {
                 String p = Converter.phoneTranslate(w, "bn");
-                r = p != null && hasBengali(p) ? p : Converter.translateToBengali(w, key);
+                r = p != null && hasBengali(p) ? p : Converter.own(key, "Give the everyday Bengali meaning of this English word in Bengali script, at most five words, nothing else.", w);
                 r = r != null && hasBengali(r) ? w + " = " + r.trim().replaceAll("[\\s\u0964.]+$", "") : "No meaning found";
             } catch (Throwable t) { r = "\u26A0 " + AiHelp.why(t); }
             final String show = r;
@@ -3064,18 +3076,15 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private void buildTools(LinearLayout into) {
         if (noFix || privateBox) { listHint(into, "Smart tools rest in password and private boxes."); return; }
         if (toolsNote != null && !toolsNote.isEmpty()) listHint(into, toolsNote);
+        final String[] h = Handoff.waiting();
+        if (h != null) tool(into, "\uD83D\uDCF7", "Put in the words from your photo", start(h[1], 60), new Runnable() { @Override public void run() { if (putIn(h[1])) { Handoff.done(); page = PAGE_ABC; buildKeysSoon(); } else toolsSay("\u26A0 Tap beside the marked text first"); } });
         if (toolsOut != null) {
             toolText(into, toolsOut);
             LinearLayout r = row();
             if (toolsKind.equals(Smart.ASK)) r.addView(listButton("Write it in place of my question", true, new Runnable() { @Override public void run() {
-                String a = toolsOut;
-                InputConnection ic = getCurrentInputConnection();
-                int[] cur = new int[1];
-                String old = ic == null ? null : boxText(ic, cur);
+                if (!writeAnswer(toolsOut)) { toolsSay("\u26A0 Your question is not in the box any more. Close this, or put the question back"); return; }
                 toolsOut = null; toolsNote = null;
                 page = PAGE_ABC;
-                replaceText(a);
-                afterOffer(old, old == null ? null : a, cur[0], a.length());
                 buildKeysSoon(); } }));
             r.addView(listButton("Close", false, new Runnable() { @Override public void run() { toolsOut = null; toolsNote = null; buildKeysSoon(); } }));
             into.addView(r);
@@ -3090,8 +3099,12 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (!Smart.on(smartOff, Smart.LOST)) return;
         List<Lost.Text> l = lost.all(System.currentTimeMillis());
         if (l.isEmpty()) return;
-        listHint(into, "Messages left unsent, on this phone only, for 6 hours \u2014 tap to write");
-        for (final Lost.Text x : l) listLine(into, x.text, null, null, new Runnable() { @Override public void run() { lost.drop(x); saveLost(); buildKeysSoon(); } }, false);
+        String here = "";
+        try { here = currentText(new boolean[1]); } catch (Throwable ignored) { /* the app would not show its text */ }
+        for (int i = l.size() - 1; i >= 0; i--) if (here.contains(l.get(i).text)) l.remove(i);              // it stands in the box now
+        if (l.isEmpty()) return;
+        listHint(into, "Left in a box in the last 6 hours, kept on this phone only \u2014 tap to write");
+        for (final Lost.Text x : l) listLine(into, x.text, null, null, new Runnable() { @Override public void run() { if (putIn(x.text)) { page = PAGE_ABC; buildKeysSoon(); } else toolsSay("\u26A0 Tap beside the marked text first"); } }, new Runnable() { @Override public void run() { lost.drop(x); saveLost(); buildKeysSoon(); } }, false);
     }
 
     /** One tool: a picture, its name and a small line on what it does. */
@@ -3168,7 +3181,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (got.length() < 60) { toolsOut = null; toolsSay(got.isEmpty() ? "\u26A0 Copy the long message first, then tap again" : "\u26A0 That is already short: \u201C" + start(got, 50) + "\u201D"); return; }
         if (got.length() > 20000) { toolsOut = null; toolsSay("\u26A0 Too long to sum up (over 20,000 letters)"); return; }
         final String key = prefs().getString("aikey", "");
-        askAi(Smart.GIST, "Reading \u201C" + start(got, 40) + "\u201D", new Ask() { @Override public String now() throws Exception { return AiHelp.gist(got, key); } }, "\u201C" + start(got, 40) + "\u201D in two lines, by AI:");
+        askAi(Smart.GIST, "Reading \u201C" + start(got, 40) + "\u201D", new Ask() { @Override public String now() throws Exception { return AiHelp.gist(got, key); } }, "\u201C" + start(got, 40) + "\u201D in two lines, by AI. It can be wrong:");
     }
 
     private void ask() {
@@ -3176,8 +3189,28 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         try { q = currentText(new boolean[1]).trim(); } catch (Throwable ignored) { /* the app would not show its text */ }
         if (q.length() < 4) { toolsOut = null; toolsSay("\u26A0 Type your question in the box first, then tap again"); return; }
         if (q.length() > 2000) { toolsOut = null; toolsSay("\u26A0 Too long for a question (over 2000 letters)"); return; }
+        asked = q;
         final String question = q, key = prefs().getString("aikey", "");
         askAi(Smart.ASK, "Asking: \u201C" + start(q, 40) + "\u201D", new Ask() { @Override public String now() throws Exception { return AiHelp.answer(question, key); } }, "AI answer. It can be wrong, so check anything important:");
+    }
+
+    private String asked = "";
+
+    /** The answer takes the place of the question, and of nothing else: only while the question still stands there. Backspace right after it brings the question back. */
+    private boolean writeAnswer(String a) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return false;
+        int[] cur = new int[1];
+        String old = boxText(ic, cur);
+        if (old == null) return false;
+        int at = old.trim().equals(asked) ? 0 : old.indexOf(asked), end = old.trim().equals(asked) ? old.length() : at + asked.length();
+        if (at < 0 || asked.isEmpty()) return false;
+        ic.beginBatchEdit();
+        ic.setSelection(at, end);
+        ic.commitText(a, 1);
+        ic.endBatchEdit();
+        afterOffer(old, old.substring(0, at) + a + old.substring(end), cur[0], at + a.length());
+        return true;
     }
 
     private void aloud() {
@@ -3187,11 +3220,13 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (t.isEmpty()) t = copiedText();
         if (t == null) { toolsSay("\u26A0 What you copied is marked as a password. It is not read"); return; }
         if (t.isEmpty()) { toolsSay("\u26A0 Type or copy a message first, then tap again"); return; }
-        if (t.length() > 12000) t = t.substring(0, 12000);
-        final String text = t, kind = Speaker.letters(t);
+        final String kind = Speaker.letters(t);
+        final boolean roman = kind.equals("roman") && Converter.looksBanglishText(t);
+        if (t.length() > (roman ? 1500 : 12000)) { toolsSay(roman ? "\u26A0 Too long to read Banglish aloud (over 1,500 letters)" : "\u26A0 Too long to read aloud (over 12,000 letters)"); return; }
+        final String text = t;
         final int j = ++toolsJob;
         final Speaker.Say say = new Speaker.Say() { @Override public void now(final String note, boolean over) { handler.post(new Runnable() { @Override public void run() { if (j == toolsJob) toolsSay(note.isEmpty() ? null : note); } }); } };
-        if (!kind.equals("roman") || !Converter.looksBanglishText(t)) { speaker.read(this, t, kind.equals("roman") ? "en" : kind, say); return; }
+        if (!roman) { speaker.read(this, t, kind.equals("roman") ? "en" : kind, say); return; }
         toolsSay("Getting it ready\u2026");
         final boolean hindi = mode == MODE_HI;
         new Thread(new Runnable() { @Override public void run() {
@@ -4846,7 +4881,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     }
 
     /** One line of a list tab: an optional small button on the left, the text (tap to write it), a cross to remove it. */
-    private void listLine(LinearLayout into, final String text, String left, final Runnable onLeft, final Runnable onX, boolean strong) {
+    private void listLine(LinearLayout into, final String text, String left, final Runnable onLeft, final Runnable onX, boolean strong) { listLine(into, text, left, onLeft, null, onX, strong); }
+
+    private void listLine(LinearLayout into, final String text, String left, final Runnable onLeft, final Runnable onTap, final Runnable onX, boolean strong) {
         LinearLayout r = row();
         r.setBackground(box(cKey, 10));
         r.setGravity(Gravity.CENTER_VERTICAL);
@@ -4870,6 +4907,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         t.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 tick(v);
+                if (onTap != null) { try { onTap.run(); } catch (Throwable ex) { saveProblem(ex); } return; }
                 if (text.startsWith("\u26A0") || text.startsWith("Writing replies")) return;      // a note, not a message to send
                 try { commit(text); page = PAGE_ABC; buildKeysSoon(); } catch (Exception ex) { saveProblem(ex); }
             }
@@ -5274,6 +5312,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         numTyped.setLength(0);
         smartOff = prefs().getString("smartOff", "");
         meaningOffer = null;
+        if (!restarting) { toolsOut = toolsNote = null; toolsJob++; }
+        if (!restarting && layout != 0 && Handoff.waiting() != null) flashSpace("Photo words: emoji key, then \u2728");
         if (!restarting) { dropSpokenOffer(); remindKept = null; smartWhat = null; smartShows = 0; smartDone = null; }      // (a restart is the same box: apps do it while she speaks)
         learnOffer = null;
         mend.forgetNow();
@@ -6225,8 +6265,11 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     private void leaveBox() {
         if (keepDue) { handler.removeCallbacks(keepText); keepDue = false; keepTextNow(); }        // what she typed in the last second
+        if (lost.left(System.currentTimeMillis())) saveLost();
         meaningOffer = null;
         speaker.stop();
+        toolsOut = toolsNote = null;                 // an answer belongs to the box it was asked in
+        toolsJob++;
         if (usageEdits > 0) saveUsage();
         noteSpeedReport();
         flushNotes();

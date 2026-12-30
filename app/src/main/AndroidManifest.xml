@@ -38,7 +38,7 @@
 
         <activity
             android:name=".PhotoActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|fontScale|density|locale|layoutDirection"
             android:excludeFromRecents="true"
             android:exported="false"
             android:label="Words from a photo"
@@ -46,7 +46,7 @@
 
         <activity
             android:name=".VoiceNoteActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|fontScale|density|locale|layoutDirection"
             android:excludeFromRecents="true"
             android:exported="true"
             android:label="Bolchi: voice note to text"

@@ -24,7 +24,7 @@ public class VoiceNoteActivity extends Sheet {
         if (u == null) { col.addView(text("Hold a voice note in WhatsApp, tap Share and choose Bolchi.", 15, MUTED)); return; }
         final String google = pref("aikey"), groq = pref("groqKey");
         if (!AiHelp.canVoice(google, groq)) { col.addView(text("This needs a Google or Groq AI key. Save one in the Bolchi app, then share the voice note again.", 15, MUTED)); return; }
-        String who = google.trim().isEmpty() ? "Groq's AI" : "Google's AI";
+        String who = google.trim().isEmpty() ? "Groq's AI" : groq.trim().isEmpty() ? "Google's AI" : "Google's AI (or Groq's, if Google's does not answer)";
         note = text("This sends the voice note to " + who + " with your own key. It is the other person's voice too, so do it only when that is fine.", 15, MUTED);
         col.addView(note);
         go = button("Send it and show the words", true, new View.OnClickListener() { @Override public void onClick(View v) { write(u, google, groq); } });
@@ -39,7 +39,7 @@ public class VoiceNoteActivity extends Sheet {
 
     static Uri sound(Intent i) {
         if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return null;
-        try { Object o = i.getParcelableExtra(Intent.EXTRA_STREAM); return o instanceof Uri && "content".equals(((Uri) o).getScheme()) ? (Uri) o : null; } catch (Throwable t) { return null; }
+        try { Object o = i.getParcelableExtra(Intent.EXTRA_STREAM); return o instanceof Uri && "content".equals(((Uri) o).getScheme()) && !String.valueOf(((Uri) o).getAuthority()).contains("com.tara.bolchi") ? (Uri) o : null; } catch (Throwable t) { return null; }
     }
 
     private void write(final Uri u, final String google, final String groq) {
