@@ -481,8 +481,10 @@ final class Converter {
     private static final ThreadLocal<Boolean> OWN_ONLY = new ThreadLocal<>();
 
     /** One question to her own AI service (Smart tools): never the open services that need no key. */
+    static boolean hasOwn(String key) { return key != null && !key.trim().isEmpty() || !GROQ.key.isEmpty() || !CEREBRAS.key.isEmpty() || !MISTRAL.key.isEmpty() || !OPENROUTER.key.isEmpty(); }
+
     static String own(String key, String instruction, String text) throws Exception {
-        if ((key == null || key.trim().isEmpty()) && GROQ.key.isEmpty() && CEREBRAS.key.isEmpty() && MISTRAL.key.isEmpty() && OPENROUTER.key.isEmpty()) throw new UserMessage(AiHelp.NO_KEY);
+        if (!hasOwn(key)) throw new UserMessage(AiHelp.NO_KEY);
         OWN_ONLY.set(true);
         try { return gemini(key, instruction, text); } finally { OWN_ONLY.remove(); }
     }

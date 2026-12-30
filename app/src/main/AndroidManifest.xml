@@ -17,6 +17,8 @@
         tools:node="remove" />
 
     <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
         <package android:name="com.google.android.googlequicksearchbox" />
         <intent>
             <action android:name="android.speech.RecognitionService" />
@@ -45,6 +47,31 @@
             android:name=".GuideActivity"
             android:exported="false"
             android:label="How to use Bolchi" />
+
+        <activity
+            android:name=".TrainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|fontScale|density|locale|layoutDirection"
+            android:exported="false"
+            android:label="Teach Bolchi my voice" />
+
+        <activity
+            android:name=".FactsActivity"
+            android:exported="false"
+            android:label="What Bolchi remembers" />
+
+        <activity
+            android:name=".LikeActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|fontScale|density|locale|layoutDirection"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="Bolchi: reply as me"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name=".PhotoActivity"
