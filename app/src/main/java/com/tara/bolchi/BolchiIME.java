@@ -182,6 +182,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private String[] myWords = new String[0];   // her own entries (email, name) from the Bolchi app
     private boolean autoFix = true;
     private boolean noFix;        // password box: no suggestions at all
+    private boolean privateBox;   // the app asked the keyboard not to learn here (incognito tab, secret chat)
     private boolean plainField;   // email / web address / number box: only her own saved words are offered
     private final StringBuilder token = new StringBuilder();   // everything typed since the last space (to spot an email)
     private String fixTyped, fixDone;
@@ -228,11 +229,12 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 if (a == MotionEvent.ACTION_DOWN || a == MotionEvent.ACTION_POINTER_DOWN) {
                     View k = keyUnderThumb(ev.getX(idx), ev.getY(idx));
                     if (swId != -1) { swId = -1; swiping = false; invalidate(); }   // a second finger: plain typing
-                    else if (a == MotionEvent.ACTION_DOWN && k != null && wordsOn() && !emoSearch && letterKeys.contains(k)) {
+                    else if (a == MotionEvent.ACTION_DOWN && k != null && wordsOn() && !emoSearch && word.length() == 0 && letterKeys.contains(k)) {
                         swId = id; swN = 0; swiping = false; swKeyW = k.getWidth();
                         swFirst = ((TextView) k).getText().toString();
                         swAdd(ev.getX(idx), ev.getY(idx));
                     }
+                    if (k != null && k != spaceKey) finishHeldSpace();      // fast typing: the next key goes down before the thumb leaves the space bar: the space comes first
                     if (k != null) { heldKeys.put(id, k); sendTo(k, MotionEvent.ACTION_DOWN, ev); }
                     if (k != null && k == delKeyView) { delId = id; delX = ev.getX(idx); delSteps = 0; }
                 } else if (a == MotionEvent.ACTION_MOVE) {
@@ -250,7 +252,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                     if (pi >= 0) {
                         for (int h = 0; h < ev.getHistorySize(); h++) swAdd(ev.getHistoricalX(pi, h), ev.getHistoricalY(pi, h));
                         swAdd(ev.getX(pi), ev.getY(pi));
-                        if (!swiping && Math.hypot(ev.getX(pi) - swX[0], ev.getY(pi) - swY[0]) > swKeyW * 0.75f) swiping = true;
+                        if (!swiping && Math.hypot(ev.getX(pi) - swX[0], ev.getY(pi) - swY[0]) > swKeyW * 1.5f) swiping = true;
                         if (swiping) invalidate();
                     }
                 } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_POINTER_UP) {
@@ -272,6 +274,23 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             } catch (Exception ex) { saveProblem(ex); }
             return true;
         }
+    }
+
+    private boolean spaceHeld;         // the thumb is on the space bar and its space is not written yet
+    private Runnable spaceHold;        // opens the keyboard picker when the space bar is held
+
+    private void finishHeldSpace() {
+        if (!spaceHeld) return;
+        spaceHeld = false;
+        if (spaceHold != null) handler.removeCallbacks(spaceHold);
+        typeSpaceTimed();
+    }
+
+    private void typeSpaceTimed() {
+        long s0 = android.os.SystemClock.uptimeMillis();
+        try { typeSpace(); refreshVowelRow(); } catch (Exception ex) { saveProblem(ex); }
+        long sp = android.os.SystemClock.uptimeMillis() - s0;
+        spaceN++; spaceSum += sp; if (sp > spaceMax) spaceMax = sp;
     }
 
     // ---------- gesture typing: slide over the letters of a word ----------
@@ -1661,6 +1680,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     }
 
     private void learn(String w) {
+        if (privateBox) return;
         Words.addOwn(w);
         prefs().edit().putString("ownWords", Words.ownAsText()).apply();
     }
@@ -1729,6 +1749,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     /** `finalWord` (one word, or two after a split like "thankyou") has just been written before the cursor: learn it with the words before it, read from the text. */
     private void learnFinished(InputConnection ic, String finalWord) {
+        if (privateBox) return;
         try {
             String[] parts = finalWord.trim().split(" ");
             String last = parts[parts.length - 1].toLowerCase(java.util.Locale.ROOT);
@@ -1755,7 +1776,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private void notePendingWord() {
         try {
             String w = word.toString();
-            if (w.length() < 2 || !Words.ready || layout != 0 || noFix || plainField || uriBox) return;
+            if (privateBox || w.length() < 2 || !Words.ready || layout != 0 || noFix || plainField || uriBox) return;
             if (Words.fix(w, wordAutoCap) != null && !Words.isDesi(w) && !Words.known(w)) return;      // a likely slip: not remembered
             Words.record(lastWord, w);
             lastWord = w.toLowerCase();
@@ -2143,27 +2164,24 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         spaceKey = makeKey("", letters ? 5f : 6f, cKey, cMuted, 13);
         spaceKey.setEllipsize(TextUtils.TruncateAt.START);
         spaceKey.setOnTouchListener(new View.OnTouchListener() {
-            private boolean held;
             private final Runnable longHold = new Runnable() {
-                @Override public void run() { held = true; showPicker(); }
+                @Override public void run() { spaceHeld = false; showPicker(); }
             };
             @Override public boolean onTouch(View v, MotionEvent e) {
                 int a = e.getActionMasked();
                 if (a == MotionEvent.ACTION_DOWN) {
                     lastKeyAt = android.os.SystemClock.uptimeMillis();
-                    held = false;
+                    spaceHeld = true;
+                    spaceHold = longHold;
                     face(v, pressedOf(cKey));
                     tick(v);
                     handler.postDelayed(longHold, 600);
                 } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
                     handler.removeCallbacks(longHold);
                     face(v, cKey);
-                    if (a == MotionEvent.ACTION_UP && !held) {
-                        long s0 = android.os.SystemClock.uptimeMillis();
-                        try { typeSpace(); refreshVowelRow(); } catch (Exception ex) { saveProblem(ex); }
-                        long sp = android.os.SystemClock.uptimeMillis() - s0;
-                        spaceN++; spaceSum += sp; if (sp > spaceMax) spaceMax = sp;
-                    }
+                    boolean due = spaceHeld;
+                    spaceHeld = false;
+                    if (a == MotionEvent.ACTION_UP && due) typeSpaceTimed();
                 }
                 return true;
             }
@@ -2980,7 +2998,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     /** A word was written on the ab->Bangla / Hindi keys: remember which word follows which (phrases), and keep it as the word before the next one. */
     private void noteScriptWord(String w) {
         try {
-            if (noFix || plainField) return;                // not in password / email / address boxes
+            if (noFix || plainField || privateBox) return;                // not in password / email / address boxes
             Words.recordSeq(lastWord, w);
             lastWord = w.toLowerCase(java.util.Locale.ROOT);
             if (++usageEdits >= 25) saveUsage();
@@ -3953,7 +3971,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             return;
         }
         deletedBuf.setLength(0);
-        if (phonetic() && s.length() == 1 && Character.isLetter(s.charAt(0)) && s.charAt(0) < 128) {
+        if (phonetic() && !noFix && s.length() == 1 && Character.isLetter(s.charAt(0)) && s.charAt(0) < 128) {
             typePhon(s); return;
         }
         if (composing) { ic.finishComposingText(); composing = false; }
@@ -4585,6 +4603,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         noFix = text && (var == EditorInfo.TYPE_TEXT_VARIATION_PASSWORD
                 || var == EditorInfo.TYPE_TEXT_VARIATION_WEB_PASSWORD || var == EditorInfo.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
         uriBox = text && var == EditorInfo.TYPE_TEXT_VARIATION_URI;
+        privateBox = (info.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0;
         plainField = !text || var == EditorInfo.TYPE_TEXT_VARIATION_EMAIL_ADDRESS;
         int act = info.imeOptions & EditorInfo.IME_MASK_ACTION;
         plainBox = plainField || uriBox || noFix || var == EditorInfo.TYPE_TEXT_VARIATION_FILTER
@@ -4747,7 +4766,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     /** The words she speaks go into the same memory as the words she types: used 2+ times they are offered first while typing, and the next word is predicted from them. */
     private void learnFromSpeech(String said) {
         try {
-            if (said == null || noFix) return;
+            if (said == null || noFix || privateBox) return;
             String prev = "";
             int n = 0;
             for (String tok : said.trim().split("\\s+")) {
@@ -5317,6 +5336,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     @Override
     public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        unhush.run();               // the voice beep was being hushed: the phone's sound comes back now (it stayed muted when she switched keyboards while speaking)
         if (recognizer != null) {
             try { recognizer.destroy(); } catch (Exception e) { /* already gone */ }
             recognizer = null;
