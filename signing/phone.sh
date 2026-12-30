@@ -23,29 +23,35 @@ start)
   echo "Android $($ADB shell getprop ro.build.version.release | tr -d '\r'), chips $($ADB shell getprop ro.product.cpu.abilist | tr -d '\r')";;
 update)
   $ADB uninstall $P >/dev/null 2>&1 || true
-  $ADB install "$2" || die "the old Bolchi does not install at all"; echo "installed: $(ver)"
+  $ADB install "$2" || die "the old Bolchi does not install at all"; B=$(ver); echo "installed: $B"
   U=$($ADB shell stat -c %U /data/data/$P | tr -d '\r')
-  $ADB shell "mkdir -p /data/data/$P/shared_prefs && echo '<map><string name=\"ownWords\">kemonacho</string></map>' > /data/data/$P/shared_prefs/bolchi.xml && chown -R $U:$U /data/data/$P/shared_prefs && restorecon -R /data/data/$P"
-  $ADB shell ime enable $P/.BolchiIME; $ADB shell ime set $P/.BolchiIME; B=$(ver)
+  $ADB shell "mkdir -p /data/data/$P/shared_prefs && echo '<map><string name=\"ownWords\">kemonacho</string></map>' > /data/data/$P/shared_prefs/bolchi.xml && chown -R $U:$U /data/data/$P/shared_prefs && restorecon -R /data/data/$P" 2>/dev/null
+  $ADB shell ime enable $P/.BolchiIME; $ADB shell ime set $P/.BolchiIME; $ADB shell settings put secure show_ime_with_hard_keyboard 1
   $ADB install -r "$3" || die "Android refuses the update"
   A=$(ver); echo "updated: $B to $A"; [ "$A" -gt "$B" ] || die "the version did not go up"
-  $ADB shell cat /data/data/$P/shared_prefs/bolchi.xml | grep -q kemonacho || die "the learned words are gone"
-  $ADB shell settings get secure default_input_method | grep -q $P || die "Bolchi is no longer the chosen keyboard"
-  $ADB logcat -c; $ADB shell am start -W -n $P/.SetupActivity | grep -E 'Status|Error' || true; sleep 8
-  $ADB logcat -d -b crash | grep -q "$P" && { $ADB logcat -d -b crash | head -30; die "the Bolchi app crashes"; }
-  $ADB shell pidof $P >/dev/null || die "the Bolchi app does not stay open"
-  $ADB shell cat /data/data/$P/shared_prefs/bolchi.xml | grep -q kemonacho || die "the learned words are gone after opening"
-  # the keyboard itself: tap the first text box of the Bolchi app and see whether Bolchi comes up
-  K=no; for i in 1 2 3 4; do
-    XY=$($ADB exec-out uiautomator dump /dev/tty 2>/dev/null | grep -oE 'class="android.widget.EditText"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/') || true
-    if [ -n "$XY" ]; then set -- $XY; $ADB shell input tap $((($1+$3)/2)) $((($2+$4)/2)); else $ADB shell input swipe 500 1500 500 700; fi; sleep 5
-    if $ADB shell dumpsys input_method | grep -q 'mInputShown=true'; then K=yes; break; fi
+  words(){ local W; W=$($ADB shell cat /data/data/$P/shared_prefs/bolchi.xml); [[ "$W" == *kemonacho* ]] || die "the learned words are gone $1"; }
+  crash(){ local C; C=$($ADB logcat -d -b crash); if [[ "$C" == *"$P"* ]]; then head -40 <<<"$C"; die "$1 crashes"; fi; }
+  words "after the update"
+  C=$($ADB shell settings get secure default_input_method); [[ "$C" == $P/* ]] || die "Bolchi is no longer the chosen keyboard"
+  $ADB logcat -b all -c || true
+  S=$($ADB shell am start -W -n $P/.SetupActivity 2>&1); [[ "$S" == *"Status: ok"* ]] || { echo "$S"; die "the Bolchi app does not open"; }
+  sleep 8; crash "the Bolchi app"
+  S=$($ADB shell dumpsys activity activities); [[ "$S" =~ ResumedActivity[^$'\n']*$P/.SetupActivity ]] || die "the Bolchi app does not stay open"
+  words "after opening"
+  # the keyboard itself: tap the first text box of the Bolchi app; Bolchi's keys must come up
+  K=no; for i in 1 2 3 4 5 6; do
+    $ADB shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; X=$($ADB shell cat /sdcard/u.xml 2>/dev/null) || X=
+    if [[ "$X" =~ class=\"android.widget.EditText\"[^\>]*bounds=\"\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]\" ]]; then R=("${BASH_REMATCH[@]}"); echo "text box at ${R[*]:1}"
+      $ADB shell input tap $(((R[1]+R[3])/2)) $(((R[2]+R[4])/2))
+    else echo "no text box in sight, scrolling"; $ADB shell input swipe 160 400 160 150 300; fi
+    sleep 5; S=$($ADB shell dumpsys input_method); if [[ "$S" == *mInputShown=true* ]]; then K=yes; break; fi
   done
-  [ $K = yes ] || die "the keyboard does not come up"
-  if [ -n "${SHOW:-}" ]; then $ADB exec-out screencap -p > shot.png; (command -v convert >/dev/null && convert shot.png -resize 540x -quality 60 shot.jpg && echo "PICTURE $(base64 -w0 shot.jpg)") || ls -l shot.png; fi
-  $ADB logcat -d -b crash | grep -q "$P" && { $ADB logcat -d -b crash | head -30; die "the keyboard crashes"; }
+  if [ -n "${SHOW:-}" ]; then $ADB exec-out screencap -p > shot.png; echo "PICTURE $(base64 -w0 shot.png)"; fi
+  crash "the keyboard"
+  [ $K = yes ] || { grep -iE 'inputshown|mCurMethodId|mShowRequested' <<<"$S" | head; die "the keyboard does not come up"; }
   echo "PASS: the update goes in; words, keyboard choice, the app and the keyboard are fine";;
 refuse)
-  if O=$($ADB install -r -d "$2" 2>&1); then die "it takes an app signed with the old key"; fi
-  echo "refused as it should be: $(echo "$O" | grep -oE 'INSTALL_[A-Z_]+[^]]{0,120}' | head -1)";;
+  O=$($ADB install -r -d "$2" 2>&1) && die "it takes an app signed with the old key"
+  [[ "$O" == *INSTALL_FAILED_UPDATE_INCOMPATIBLE* ]] || { echo "$O"; die "not installed, but for another reason than the key"; }
+  echo "refused as it should be: signed with the old key";;
 esac
