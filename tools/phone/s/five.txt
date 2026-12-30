@@ -39,6 +39,7 @@ key	✨
 wait	900
 pic	tools page
 #like	reply as me
+scrollime	Reply as me
 key	Reply as me
 wait	2500
 page	reply as me

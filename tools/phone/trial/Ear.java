@@ -5,6 +5,8 @@ public class Ear extends RecognitionService {
   static final List<String> SAY = Collections.synchronizedList(new ArrayList<>());
   final Handler h = new Handler(Looper.getMainLooper());
   @Override protected void onStartListening(Intent i, Callback c) {
+    // a listener that uses no microphone tells the phone whose sound it is by itself; without this the phone stops it at once
+    try { createContext(new android.content.ContextParams.Builder().setNextAttributionSource(c.getCallingAttributionSource()).build()); } catch (Throwable t) { android.util.Log.e("TRIAL", "ear context", t); }
     final String s = !SAY.isEmpty() ? SAY.remove(0) : "";
     android.util.Log.i("TRIAL", "ear: lang " + i.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE) + " says " + s);
     try { c.readyForSpeech(new Bundle()); c.beginningOfSpeech(); } catch (Throwable t) { android.util.Log.e("TRIAL", "ear start", t); }

@@ -1,25 +1,8 @@
-shell	am force-stop com.android.chrome
-shell	am start -a android.intent.action.VIEW -d https://www.google.com com.android.chrome
-wait	15000
-#chrome	first look
-page	chrome
-key	Use without an account
-wait	3000
-page	chrome two
-key	Got it
-wait	2000
-key	No thanks
-wait	2000
-appkey	Search or type
-wait	3000
-pic	keys in Chrome
-type	1 lakh
-pic	one lakh
-type	{space}rs 25
-pic	rs 25
 #gsearch	the Google app
 shell	am start -a android.search.action.GLOBAL_SEARCH
 wait	9000
 page	google app
 type	10 lakh
 pic	ten lakh in Google
+type	{space}theke 5 crore
+pic	longer

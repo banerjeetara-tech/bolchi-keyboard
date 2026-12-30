@@ -1,0 +1,653 @@
+speed	45 55
+#v	open
+open	chat
+#1	amounts :: total payout this month 128600000 :: Rs. 12,86,00,000 / 12.86 crore
+type	total payout this month 128600000
+see	typed
+key	Send
+wait	300
+#2	amounts :: flat er dam bolche 78 lakh :: Rs. 78,00,000 / 78 lakh
+type	flat er dam bolche 78 lakh
+see	typed
+key	Send
+wait	300
+#3	amounts :: mediclaim premium 1 lakh 85 thousand :: Rs. 1,85,000 / 1.85 lakh
+type	mediclaim premium 1 lakh 85 thousand
+see	typed
+key	Send
+wait	300
+#4	amounts :: pls approve rs 35 :: 35 thousand = Rs. 35,000 / 35 lakh = Rs. 35,00,000 / 35 crore = Rs. 35,00,00,000
+type	pls approve rs 35
+see	typed
+key	Send
+wait	300
+#5	amounts :: cheque e likhbo 246750 in words :: two lakh forty six thousand seven hundred fifty rupees only (Rs. 2,46,750)
+type	cheque e likhbo 246750 in words
+see	typed
+key	Send
+wait	300
+#6	amounts :: 1.4 crore mane koto lakh :: 140 lakh / Rs. 1,40,00,000
+type	1.4 crore mane koto lakh
+see	typed
+key	Send
+wait	300
+#7	amounts :: 435 lakh in cr :: 4.35 crore / Rs. 4,35,00,000
+type	435 lakh in cr
+see	typed
+key	Send
+wait	300
+#8	hike :: current 72500 increment 12 percent :: Rs. 81,200 (increase Rs. 8,700)
+type	current 72500 increment 12 percent
+see	typed
+key	Send
+wait	300
+#9	hike :: 58k to 66k is what % hike :: 13.79% increase (difference Rs. 8,000) / 13.8%
+type	58k to 66k is what % hike
+see	typed
+key	Send
+wait	300
+#10	hike :: if we do 15% on 32,400 :: Rs. 37,260 (increase Rs. 4,860)
+type	if we do 15% on 32,400
+see	typed
+key	Send
+wait	300
+#11	hike :: hi rina, for the grade M2 case pls check 83000 + 7.5% :: Rs. 89,225 (increase Rs. 6,225)
+type	hi rina, for the grade M2 case pls check 83000 + 7.5%
+see	typed
+key	Send
+wait	300
+#12	hike :: 27500 basic 10% barle :: Rs. 30,250 (increase Rs. 2,750)
+type	27500 basic 10% barle
+see	typed
+key	Send
+wait	300
+#13	hike :: 9 lpa with 22% hike :: Rs. 10,98,000 (increase Rs. 1,98,000)
+type	9 lpa with 22% hike
+see	typed
+key	Send
+wait	300
+#14	hike :: 40 % of 96500 :: Rs. 38,600
+type	40 % of 96500
+see	typed
+key	Send
+wait	300
+#15	ctc_month :: ctc 9 lakh monthly :: Rs. 75,000 a month
+type	ctc 9 lakh monthly
+see	typed
+key	Send
+wait	300
+#16	ctc_month :: mashe 62500 hole bochore :: Rs. 7,50,000 a year / 7.5 lakh
+type	mashe 62500 hole bochore
+see	typed
+key	Send
+wait	300
+#17	ctc_month :: 7.2 LPA mane mashe :: Rs. 60,000 a month
+type	7.2 LPA mane mashe
+see	typed
+key	Send
+wait	300
+#18	ctc_month :: ctc 1650000 p.a. in a month :: Rs. 1,37,500 a month
+type	ctc 1650000 p.a. in a month
+see	typed
+key	Send
+wait	300
+#19	ctc_month :: their head hr gets 1.2 cr a year, per month :: Rs. 10,00,000 a month
+type	their head hr gets 1.2 cr a year, per month
+see	typed
+key	Send
+wait	300
+#20	ctc_month :: ok let me tell him 5.4 lakh annual = per month :: Rs. 45,000 a month
+type	ok let me tell him 5.4 lakh annual = per month
+see	typed
+key	Send
+wait	300
+#21	ctc_month :: 2,10,000/month to lpa :: Rs. 25,20,000 a year / 25.2 lakh
+type	2,10,000/month to lpa
+see	typed
+key	Send
+wait	300
+#22	part_salary :: gross 36500 lop 3 days :: loss of pay 3 days: deduct Rs. 3,532.26, payable Rs. 32,967.74 (on 31 days) / on 30 days: deduct Rs. 3,650, payable Rs. 32,850 / on 26 days: deduct Rs. 4,211.54, payable Rs. 32,288.46
+type	gross 36500 lop 3 days
+see	typed
+key	Send
+wait	300
+#23	part_salary :: last working day 18 feb salary 70000 feb payable :: payable for 18 days: Rs. 45,000 (on 28 days) / on 30 days: Rs. 42,000 / on 26 days: Rs. 48,461.54
+type	last working day 18 feb salary 70000 feb payable
+see	typed
+key	Send
+wait	300
+#24	part_salary :: she joins 21st april monthly 90k first month salary :: payable for 10 days: Rs. 30,000 (on 30 days) / on 26 days: Rs. 34,615.38
+type	she joins 21st april monthly 90k first month salary
+see	typed
+key	Send
+wait	300
+#25	part_salary :: absent 4 days nov salary 27000 :: loss of pay 4 days: deduct Rs. 3,600, payable Rs. 23,400 (on 30 days) / on 26 days: deduct Rs. 4,153.85, payable Rs. 22,846.15
+type	absent 4 days nov salary 27000
+see	typed
+key	Send
+wait	300
+#26	part_salary :: lop half day on 39000 :: loss of pay 0.5 days: deduct Rs. 629.03, payable Rs. 38,370.97 (on 31 days) / on 30 days: deduct Rs. 650, payable Rs. 38,350 / on 26 days: deduct Rs. 750, payable Rs. 38,250
+type	lop half day on 39000
+see	typed
+key	Send
+wait	300
+#27	part_salary :: contract guy 24000/month worked 22 days :: payable for 22 days: Rs. 17,032.26 (on 31 days) / on 30 days: Rs. 17,600 / on 26 days: Rs. 20,307.69
+type	contract guy 24000/month worked 22 days
+see	typed
+key	Send
+wait	300
+#28	part_salary :: payroll te lwp 5 days dhoro, gross 1.2 lakh :: loss of pay 5 days: deduct Rs. 19,354.84, payable Rs. 1,00,645.16 (on 31 days) / on 30 days: deduct Rs. 20,000, payable Rs. 1,00,000 / on 26 days: deduct Rs. 23,076.92, payable Rs. 96,923.08
+type	payroll te lwp 5 days dhoro, gross 1.2 lakh
+see	typed
+key	Send
+wait	300
+#29	gratuity :: basic 45500 service 8 yrs gratuity koto :: Rs. 2,10,000 (15/26 x 45,500 x 8)
+type	basic 45500 service 8 yrs gratuity koto
+see	typed
+key	Send
+wait	300
+#30	gratuity :: gratuity for 6 yrs 26000 basic :: Rs. 90,000 (15/26 x 26,000 x 6)
+type	gratuity for 6 yrs 26000 basic
+see	typed
+key	Send
+wait	300
+#31	gratuity :: basic+da 28,600, 19 yr, gratuity amt :: Rs. 3,13,500 (15/26 x 28,600 x 19)
+type	basic+da 28,600, 19 yr, gratuity amt
+see	typed
+key	Send
+wait	300
+#32	gratuity :: gratuity 12 yrs 4 months 35000 basic :: Rs. 2,42,307.69 / rounded Rs. 2,42,308 (15/26 x 35,000 x 12) / 4 months dropped, 12 years
+type	gratuity 12 yrs 4 months 35000 basic
+see	typed
+key	Send
+wait	300
+#33	gratuity :: pls tell mithun da gratuity on 21000 basic for 16 years is :: Rs. 1,93,846.15 / rounded Rs. 1,93,846 (15/26 x 21,000 x 16)
+type	pls tell mithun da gratuity on 21000 basic for 16 years is
+see	typed
+key	Send
+wait	300
+#34	gratuity :: full n final - gratuity @ basic 60k x 7 yrs :: Rs. 2,42,307.69 / rounded Rs. 2,42,308 (15/26 x 60,000 x 7)
+type	full n final - gratuity @ basic 60k x 7 yrs
+see	typed
+key	Send
+wait	300
+#35	gratuity :: gratuity 22 years, last drawn basic 74,250 :: Rs. 9,42,403.85 / rounded Rs. 9,42,404 (15/26 x 74,250 x 22)
+type	gratuity 22 years, last drawn basic 74,250
+see	typed
+key	Send
+wait	300
+#36	emi :: car loan 7 lakh 5 yrs 9.2% emi koto :: EMI Rs. 14,599 a month (Rs. 14,598.89); 60 months, total interest about Rs. 1,75,933
+type	car loan 7 lakh 5 yrs 9.2% emi koto
+see	typed
+key	Send
+wait	300
+#37	emi :: 42 lakh home loan 15 bochor 8.35% emi :: EMI Rs. 40,991 a month (Rs. 40,990.60); 180 months, total interest about Rs. 31,78,309
+type	42 lakh home loan 15 bochor 8.35% emi
+see	typed
+key	Send
+wait	300
+#38	emi :: emi for 1000000 at 10% for 7 yr :: EMI Rs. 16,601 a month (Rs. 16,601.18); 84 months, total interest about Rs. 3,94,499
+type	emi for 1000000 at 10% for 7 yr
+see	typed
+key	Send
+wait	300
+#39	emi :: 60L 25 years 8.75% monthly emi :: EMI Rs. 49,329 a month (Rs. 49,328.62); 300 months, total interest about Rs. 87,98,585
+type	60L 25 years 8.75% monthly emi
+see	typed
+key	Send
+wait	300
+#40	emi :: scooty 95000 2 bochor 12.5% emi :: EMI Rs. 4,494 a month (Rs. 4,494.19); 24 months, total interest about Rs. 12,861
+type	scooty 95000 2 bochor 12.5% emi
+see	typed
+key	Send
+wait	300
+#41	emi :: education loan 8 lakh 9.75% 6 years emi hobe :: EMI Rs. 14,720 a month (Rs. 14,720.01); 72 months, total interest about Rs. 2,59,841
+type	education loan 8 lakh 9.75% 6 years emi hobe
+see	typed
+key	Send
+wait	300
+#42	emi :: emi 15 lakh 8.9% 84 months :: EMI Rs. 24,058 a month (Rs. 24,057.56); 84 months, total interest about Rs. 5,20,835
+type	emi 15 lakh 8.9% 84 months
+see	typed
+key	Send
+wait	300
+#43	total :: mach 640 sobji 215 dim 84 chal 390 mot koto :: Rs. 1,329 (640 + 215 + 84 + 390)
+type	mach 640 sobji 215 dim 84 chal 390 mot koto
+see	typed
+key	Send
+wait	300
+#44	total :: rent 22k maid 3500 electricity 2840 wifi 999 total :: Rs. 29,339 (22,000 + 3,500 + 2,840 + 999)
+type	rent 22k maid 3500 electricity 2840 wifi 999 total
+see	typed
+key	Send
+wait	300
+#45	total :: 3 ta kurti 750 kore ar ekta dupatta 320 total :: Rs. 2,570 (2,250 + 320)
+type	3 ta kurti 750 kore ar ekta dupatta 320 total
+see	typed
+key	Send
+wait	300
+#46	total :: training cost - venue 45000 trainer 60000 lunch 18500 kits 7250 total comes to :: Rs. 1,30,750 (45,000 + 60,000 + 18,500 + 7,250)
+type	training cost - venue 45000 trainer 60000 lunch 18500 kits 7250 total comes to
+see	typed
+key	Send
+wait	300
+#47	total :: school fees 14500 bus 2200 books 3875 total koto holo :: Rs. 20,575 (14,500 + 2,200 + 3,875)
+type	school fees 14500 bus 2200 books 3875 total koto holo
+see	typed
+key	Send
+wait	300
+#48	total :: 12 lunch box 180 each and 2 water crate 240 each total :: Rs. 2,640 (2,160 + 480)
+type	12 lunch box 180 each and 2 water crate 240 each total
+see	typed
+key	Send
+wait	300
+#49	total :: milk 68 bread 55 butter 285 paneer 110 biscuit 40 total :: Rs. 558 (68 + 55 + 285 + 110 + 40)
+type	milk 68 bread 55 butter 285 paneer 110 biscuit 40 total
+see	typed
+key	Send
+wait	300
+#50	split :: bill 3480 6 jon :: Rs. 580 each (3,480 / 6)
+type	bill 3480 6 jon
+see	typed
+key	Send
+wait	300
+#51	split :: 8400 amra 7 jon per head :: Rs. 1,200 each (8,400 / 7)
+type	8400 amra 7 jon per head
+see	typed
+key	Send
+wait	300
+#52	split :: gift for soma di 6000 among 16 of us :: Rs. 375 each (6,000 / 16)
+type	gift for soma di 6000 among 16 of us
+see	typed
+key	Send
+wait	300
+#53	split :: picnic 27500 22 people each pays :: Rs. 1,250 each (27,500 / 22)
+type	picnic 27500 22 people each pays
+see	typed
+key	Send
+wait	300
+#54	split :: 9 jon er bill 7,650 mathapichu :: Rs. 850 each (7,650 / 9)
+type	9 jon er bill 7,650 mathapichu
+see	typed
+key	Send
+wait	300
+#55	split :: ok bill came to 4,326 we r 6, per head :: Rs. 721 each (4,326 / 6)
+type	ok bill came to 4,326 we r 6, per head
+see	typed
+key	Send
+wait	300
+#56	split :: chanda 11000 25 jon koto kore :: Rs. 440 each (11,000 / 25)
+type	chanda 11000 25 jon koto kore
+see	typed
+key	Send
+wait	300
+#57	dates :: 45 days from today :: Sunday 14 February 2027
+type	45 days from today
+see	typed
+key	Send
+wait	300
+#58	dates :: aaj theke 3 week por :: Thursday 21 January 2027
+type	aaj theke 3 week por
+see	typed
+key	Send
+wait	300
+#59	dates :: days between 14 jan and 3 march :: 48 days / 49 days counting both days
+type	days between 14 jan and 3 march
+see	typed
+key	Send
+wait	300
+#60	dates :: working days 4 jan to 29 jan :: 20 working days (Mon to Fri) / 23 (Mon to Sat), both dates counted, holidays not removed
+type	working days 4 jan to 29 jan
+see	typed
+key	Send
+wait	300
+#61	dates :: doj 17 aug 2014 total service :: 12 years 4 months 14 days / 12 years (as of 31 December 2026)
+type	doj 17 aug 2014 total service
+see	typed
+key	Send
+wait	300
+#62	dates :: dob 22.09.1991 age :: 35 years 3 months 9 days / 35 years (as of 31 December 2026)
+type	dob 22.09.1991 age
+see	typed
+key	Send
+wait	300
+#63	dates :: 10 days before 20 january :: Sunday 10 January 2027
+type	10 days before 20 january
+see	typed
+key	Send
+wait	300
+#64	dates :: fd 1 dec 2026 te korechi 18 months por mature :: Thursday 1 June 2028
+type	fd 1 dec 2026 te korechi 18 months por mature
+see	typed
+key	Send
+wait	300
+#65	hours :: 9.30 am to 6.15 pm hours :: 8 hours 45 minutes / 8.75 hours
+type	9.30 am to 6.15 pm hours
+see	typed
+key	Send
+wait	300
+#66	hours :: night shift 10 pm to 6 am how many hrs :: 8 hours / 8 hours
+type	night shift 10 pm to 6 am how many hrs
+see	typed
+key	Send
+wait	300
+#67	hours :: sokal 11 ta theke bikel 4.30 koto ghonta :: 5 hours 30 minutes / 5.5 hours
+type	sokal 11 ta theke bikel 4.30 koto ghonta
+see	typed
+key	Send
+wait	300
+#68	hours :: ot 6.30pm to 9.45pm hrs :: 3 hours 15 minutes / 3.25 hours
+type	ot 6.30pm to 9.45pm hrs
+see	typed
+key	Send
+wait	300
+#69	hours :: 9 to 6 with 1 hr lunch working hours :: 8 hours / 8 hours (after 60 minutes break; 9 hours in all)
+type	9 to 6 with 1 hr lunch working hours
+see	typed
+key	Send
+wait	300
+#70	hours :: punch in 09:12 punch out 18:03 duration :: 8 hours 51 minutes / 8.85 hours
+type	punch in 09:12 punch out 18:03 duration
+see	typed
+key	Send
+wait	300
+#71	hours :: ghumiyechi 12.40 am to 6.10 am koto ghonta :: 5 hours 30 minutes / 5.5 hours
+type	ghumiyechi 12.40 am to 6.10 am koto ghonta
+see	typed
+key	Send
+wait	300
+#72	timezone :: 4pm georgia :: Georgia, USA: 2:30 AM India time next day / Georgia, the country: 5:30 PM India time same day
+type	4pm georgia
+see	typed
+key	Send
+wait	300
+#73	timezone :: call with singapore team 3 pm sgt :: 12:30 PM India time same day
+type	call with singapore team 3 pm sgt
+see	typed
+key	Send
+wait	300
+#74	timezone :: dubai te 6 pm hole ekhane :: 7:30 PM India time same day
+type	dubai te 6 pm hole ekhane
+see	typed
+key	Send
+wait	300
+#75	timezone :: 8.45 pm sydney india time :: 3:15 PM India time same day
+type	8.45 pm sydney india time
+see	typed
+key	Send
+wait	300
+#76	timezone :: interview on 14 july 10am new york time :: 7:30 PM India time, Wednesday 14 July 2027
+type	interview on 14 july 10am new york time
+see	typed
+key	Send
+wait	300
+#77	timezone :: tokyo 9am :: 5:30 AM India time same day
+type	tokyo 9am
+see	typed
+key	Send
+wait	300
+#78	timezone :: noon in johannesburg ist :: 3:30 PM India time same day
+type	noon in johannesburg ist
+see	typed
+key	Send
+wait	300
+#79	timezone :: dhaka 8 pm e program :: 7:30 PM India time same day
+type	dhaka 8 pm e program
+see	typed
+key	Send
+wait	300
+#80	weekday :: lets meet fri 9 jan :: 9 January 2027 is a Saturday, not Friday / Friday is 8 January or 15 January
+type	lets meet fri 9 jan
+see	typed
+key	Send
+wait	300
+#81	weekday :: wedding is on sunday, 13th march 2027 :: 13 March 2027 is a Saturday, not Sunday / Sunday is 7 March or 14 March
+type	wedding is on sunday, 13th march 2027
+see	typed
+key	Send
+wait	300
+#82	weekday :: 22 feb tuesday theke training :: 22 February 2027 is a Monday, not Tuesday / Tuesday is 16 February or 23 February
+type	22 feb tuesday theke training
+see	typed
+key	Send
+wait	300
+#83	weekday :: interview wed, jan 14 :: 14 January 2027 is a Thursday, not Wednesday / Wednesday is 13 January or 20 January
+type	interview wed, jan 14
+see	typed
+key	Send
+wait	300
+#84	weekday :: new joiner asbe tuesday 13/1 :: 13 January 2027 is a Wednesday, not Tuesday / Tuesday is 12 January or 19 January
+type	new joiner asbe tuesday 13/1
+see	typed
+key	Send
+wait	300
+#85	weekday :: doctor er appointment sombar 3 jan :: 3 January 2027 is a Sunday, not Monday / Monday is 28 December or 4 January
+type	doctor er appointment sombar 3 jan
+see	typed
+key	Send
+wait	300
+#86	weekday :: kal shukrobar 2 jan :: 2 January 2027 is a Saturday, not Friday / Friday is 1 January or 8 January
+type	kal shukrobar 2 jan
+see	typed
+key	Send
+wait	300
+#87	contact_id :: amar mail id priyanka88@gmail.con :: priyanka88@gmail.com
+type	amar mail id priyanka88@gmail.con
+see	typed
+key	Send
+wait	300
+#88	contact_id :: cc him also d.mitra@outlok.com :: d.mitra@outlook.com
+type	cc him also d.mitra@outlok.com
+see	typed
+key	Send
+wait	300
+#89	contact_id :: her email is ananya.d@redifmail.com :: ananya.d@rediffmail.com
+type	her email is ananya.d@redifmail.com
+see	typed
+key	Send
+wait	300
+#90	contact_id :: driver er number 98740561237 :: Mobile number has 11 digits, one extra (needs 10)
+type	driver er number 98740561237
+see	typed
+key	Send
+wait	300
+#91	contact_id :: aadhaar 5482 1093 677 :: Aadhaar has 11 digits, one missing (needs 12)
+type	aadhaar 5482 1093 677
+see	typed
+key	Send
+wait	300
+#92	contact_id :: pan ABCPK123L :: PAN has 9 characters, one digit missing (needs 5 letters, 4 digits, 1 letter)
+type	pan ABCPK123L
+see	typed
+key	Send
+wait	300
+#93	contact_id :: ifsc HDFC000123 :: IFSC has 10 characters, one missing (needs 11: 4 letters, 0, then 6)
+type	ifsc HDFC000123
+see	typed
+key	Send
+wait	300
+#94	reminder :: kal sokal 11 tay finance er sathe meeting :: Reminder: meeting with finance, Friday 1 January 2027, 11:00 AM
+type	kal sokal 11 tay finance er sathe meeting
+see	typed
+key	Send
+wait	300
+#95	reminder :: ok done, lets have the zoom call on monday 10.30 am :: Reminder: zoom call, Monday 4 January 2027, 10:30 AM
+type	ok done, lets have the zoom call on monday 10.30 am
+see	typed
+key	Send
+wait	300
+#96	reminder :: porshu dupur 2 to te vendor meeting ache :: Reminder: vendor meeting, Saturday 2 January 2027, 2:00 PM
+type	porshu dupur 2 to te vendor meeting ache
+see	typed
+key	Send
+wait	300
+#97	reminder :: interview with candidate tues 9.45 am :: Reminder: interview with candidate, Tuesday 5 January 2027, 9:45 AM
+type	interview with candidate tues 9.45 am
+see	typed
+key	Send
+wait	300
+#98	reminder :: rishi ke call korte hobe shonibar sondhe 7 tay :: Reminder: call Rishi, Saturday 2 January 2027, 7:00 PM
+type	rishi ke call korte hobe shonibar sondhe 7 tay
+see	typed
+key	Send
+wait	300
+#99	reminder :: school ptm 9th jan 8.30 am :: Reminder: school PTM (parent teacher meeting), Saturday 9 January 2027, 8:30 AM
+type	school ptm 9th jan 8.30 am
+see	typed
+key	Send
+wait	300
+#100	reminder :: board presentation 19 jan at 11 am sharp :: Reminder: board presentation, Tuesday 19 January 2027, 11:00 AM
+type	board presentation 19 jan at 11 am sharp
+see	typed
+key	Send
+wait	300
+#101	nuisance :: india won by 7 wickets :: NOTHING
+type	india won by 7 wickets
+see	typed
+key	Send
+wait	300
+#102	nuisance :: met him last monday at 3 pm :: NOTHING
+type	met him last monday at 3 pm
+see	typed
+key	Send
+wait	300
+#103	nuisance :: paid 450 already :: NOTHING
+type	paid 450 already
+see	typed
+key	Send
+wait	300
+#104	nuisance :: otp is 482913 :: NOTHING
+type	otp is 482913
+see	typed
+key	Send
+wait	300
+#105	nuisance :: pin code 700019 :: NOTHING
+type	pin code 700019
+see	typed
+key	Send
+wait	300
+#106	nuisance :: london trip was so good :: NOTHING
+type	london trip was so good
+see	typed
+key	Send
+wait	300
+#107	nuisance :: 2 minute e aschi :: NOTHING
+type	2 minute e aschi
+see	typed
+key	Send
+wait	300
+#108	nuisance :: happy new year 2027 :: NOTHING
+type	happy new year 2027
+see	typed
+key	Send
+wait	300
+#109	nuisance :: kal raat 11 tay ghumiyechi :: NOTHING
+type	kal raat 11 tay ghumiyechi
+see	typed
+key	Send
+wait	300
+#110	nuisance :: bus 45 dhore eso :: NOTHING
+type	bus 45 dhore eso
+see	typed
+key	Send
+wait	300
+#111	nuisance :: 99% sure he wont come :: NOTHING
+type	99% sure he wont come
+see	typed
+key	Send
+wait	300
+#112	nuisance :: chapter 12 ta poro :: NOTHING
+type	chapter 12 ta poro
+see	typed
+key	Send
+wait	300
+#113	nuisance :: hike in the mountains was tiring :: NOTHING
+type	hike in the mountains was tiring
+see	typed
+key	Send
+wait	300
+#114	nuisance :: size 38 lagbe na 40 :: NOTHING
+type	size 38 lagbe na 40
+see	typed
+key	Send
+wait	300
+#115	nuisance :: order no 40817265 :: NOTHING
+type	order no 40817265
+see	typed
+key	Send
+wait	300
+#116	nuisance :: meeting was good, 2 hours cholche :: NOTHING
+type	meeting was good, 2 hours cholche
+see	typed
+key	Send
+wait	300
+#117	nuisance :: phone er battery 15% left :: NOTHING
+type	phone er battery 15% left
+see	typed
+key	Send
+wait	300
+#118	nuisance :: dubai theke chocolate eneche :: NOTHING
+type	dubai theke chocolate eneche
+see	typed
+key	Send
+wait	300
+#119	nuisance :: score 3-2, penalty te jitlo :: NOTHING
+type	score 3-2, penalty te jitlo
+see	typed
+key	Send
+wait	300
+#120	nuisance :: table 9 is ours :: NOTHING
+type	table 9 is ours
+see	typed
+key	Send
+wait	300
+#121	nuisance :: paracetamol 650 khao :: NOTHING
+type	paracetamol 650 khao
+see	typed
+key	Send
+wait	300
+#122	nuisance :: class 10 er result beriyeche :: NOTHING
+type	class 10 er result beriyeche
+see	typed
+key	Send
+wait	300
+#123	nuisance :: seat 22A window :: NOTHING
+type	seat 22A window
+see	typed
+key	Send
+wait	300
+#124	nuisance :: covid was in 2020 :: NOTHING
+type	covid was in 2020
+see	typed
+key	Send
+wait	300
+#125	nuisance :: 24x7 khola thake :: NOTHING
+type	24x7 khola thake
+see	typed
+key	Send
+wait	300
+#126	nuisance :: durga puja 2025 er photo :: NOTHING
+type	durga puja 2025 er photo
+see	typed
+key	Send
+wait	300
+#127	nuisance :: form 16 peyechi :: NOTHING
+type	form 16 peyechi
+see	typed
+key	Send
+wait	300
+#128	nuisance :: version 163 install korechi :: NOTHING
+type	version 163 install korechi
+see	typed
+key	Send
+wait	300
+#129	nuisance :: got the 500 back, thanks :: NOTHING
+type	got the 500 back, thanks
+see	typed
+key	Send
+wait	300
+#130	nuisance :: 7 up na coke khabe :: NOTHING
+type	7 up na coke khabe
+see	typed
+key	Send
+wait	300
