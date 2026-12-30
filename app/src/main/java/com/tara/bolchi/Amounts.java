@@ -110,6 +110,33 @@ public final class Amounts {
             + "order|ticket|token|policy|folio|card|vehicle|room|roll|esic?|challan|utr|txn|transaction|docket|awb|tracking|serial|sr|application|case|employee|staff|year|month|period|meter|consumer|cheque|chq|dd|pnr|flight|train|kolkata|howrah|delhi|mumbai|kmph|km)\\b|\\b(no|nos|number|num|nombor|nomor)\\b\\.? ?:?-? ?$)",
             Pattern.CASE_INSENSITIVE);
 
+    private static final String W = "(\\d{1,3}|" + "one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|ek|dui|tin|char|panch|choy|sat|aat|noy|dosh|kuri|ponchash" + ")", J = " ?(?:and |ar |aar )?";
+    /** "1 lakh 20 thousand", "5 crore 30 lakh", "ek lakh ponchash hajar" */
+    private static final Pattern JOINED = Pattern.compile("(?<![\\w.,/-])(?:" + W + " ?(?:crores?|cr|koti)" + J + ")?(?:" + W + " ?(?:lakhs?|lacs?|lokkho|lokho)" + J + ")?(?:" + W + " ?(?:thousand|hazar|hajar|hazaar|hajaar|k))?( ?)$", Pattern.CASE_INSENSITIVE);
+
+    private static Help joined(String t) {
+        Matcher m = JOINED.matcher(t);
+        if (!m.find()) return null;
+        long n = 0;
+        int parts = 0;
+        long[] by = {10000000, 100000, 1000};
+        for (int i = 0; i < 3; i++) {
+            String g = m.group(i + 1);
+            if (g == null) continue;
+            long v = Character.isDigit(g.charAt(0)) ? Long.parseLong(g) : Long.parseLong(SAID.get(g.toLowerCase(Locale.ROOT)));
+            if (i > 0 && parts > 0 && v > 99) return null;             // "1 lakh 200 thousand": said wrongly, not guessed at
+            n += v * by[i];
+            parts++;
+        }
+        if (parts < 2 || MORE_BEFORE.matcher(t.substring(0, m.start())).find()) return null;
+        Help h = new Help();
+        h.cut = t.length() - m.start();
+        h.read = zeros(n);
+        h.choices.add(new String[]{commas(n), commas(n) + " "});
+        for (String x : new String[]{size(n), otherUnit(n)}) if (x != null && !x.startsWith("about")) h.choices.add(new String[]{x, x + " "});
+        return h;
+    }
+
     private static String sentence(String t) {
         int c = Math.max(t.lastIndexOf('\n'), Math.max(t.lastIndexOf(". "), Math.max(t.lastIndexOf("? "), t.lastIndexOf("! "))));
         return c >= 0 ? t.substring(c + 1) : t;
@@ -123,6 +150,7 @@ public final class Amounts {
         if (text == null || text.isEmpty()) return null;
         if (text.length() > 160) text = text.substring(text.length() - 160);
         String t = sentence(text);
+        if (!numberBox) { Help j = joined(t); if (j != null) return j; }
         Matcher m = SPOKEN.matcher(t);
         if (!numberBox && m.find()) return said(t, m);
         m = DIGITS.matcher(t);
