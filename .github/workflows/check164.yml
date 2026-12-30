@@ -1,0 +1,18 @@
+name: Try the public 164 over the public 163
+on:
+  push:
+    branches: [ccr-check-164]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          R=https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download
+          curl -sSfLo 163.apk $R/build-293/bolchi-keyboard.apk; curl -sSfLo 164.apk $R/build-301/bolchi-keyboard.apk
+          echo "b34c29886fc61081caa1d06118fb2378250003fdde0ed00397d0406c98a86c86  164.apk" | sha256sum -c
+      - run: bash signing/phone.sh start
+      - run: bash signing/phone.sh update 163.apk 164.apk
