@@ -1,0 +1,20 @@
+#a1	keyboard as it opens in the chat
+open	chat
+tree
+pic	open
+type	1 lakh
+pic	without space
+type	{space}
+pic	with space
+#a2	notes
+open	notes
+pic	open
+type	10% hike on 45000
+pic	typed
+type	{space}
+pic	space
+tree
+#a3	speak
+open	chat
+say	আমি আজ অফিসে যাব
+pic	spoken
