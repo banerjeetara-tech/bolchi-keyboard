@@ -2,15 +2,17 @@
 # phone.sh start | update <old app> <new app> | refuse <app>: tries an update on a pretend phone (Android emulator) on GitHub, with Android's own installer.
 # Why: 162 passed every signature check on a computer and was still refused by Tara's phone (30 Dec 2026). Only a real install shows that.
 set -euo pipefail
+export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME
 P=com.tara.bolchi; SDK=$ANDROID_HOME; ADB=$SDK/platform-tools/adb; T=$SDK/cmdline-tools/latest/bin
 die(){ echo "STOP (pretend phone): $1"; exit 1; }
 ver(){ $ADB shell dumpsys package $P | grep -m1 versionCode | sed 's/.*versionCode=\([0-9]*\).*/\1/'; }
 case $1 in
 start)
   sudo sh -c "echo 'KERNEL==\"kvm\", GROUP=\"kvm\", MODE=\"0666\", OPTIONS+=\"static_node=kvm\"' > /etc/udev/rules.d/99-kvm.rules; udevadm control --reload-rules; udevadm trigger --name-match=kvm"
+  # Android 17, like her phone
   L=$($T/sdkmanager --list 2>/dev/null | grep -oE 'system-images;android-[0-9.]+;google_apis;x86_64' | sort -t- -k3 -V | uniq); echo "$L" | tail -4
-  I=${IMAGE:-$(echo "$L" | tail -1)}; echo "Pretend phone: $I"
-  (yes || true) | $T/sdkmanager --install emulator platform-tools "$I" >/dev/null 2>&1 || die "no pretend phone to download"
+  I=${IMAGE:-system-images;android-37.0;google_apis;x86_64}; echo "Pretend phone: $I"
+  (yes 2>/dev/null || true) | $T/sdkmanager --install emulator platform-tools "$I" >/dev/null 2>&1 || die "no pretend phone to download"
   echo no | $T/avdmanager create avd -n bolchi -k "$I" --force >/dev/null
   nohup $SDK/emulator/emulator -avd bolchi -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -partition-size 6000 > "$RUNNER_TEMP/emu.log" 2>&1 &
   timeout 420 $ADB wait-for-device || { tail -20 "$RUNNER_TEMP/emu.log"; die "it did not start"; }
