@@ -25,7 +25,7 @@ public final class More {
     }
 
     // ---- "auto 80, lunch 250, medicine 430 total" ----
-    private static final Pattern END_TOTAL = Pattern.compile("(?:^|[\\s,.=:;+-])(?:in total|total|totally|mot|moth|altogether|sob miliye|all together)(?: (?:is|holo|hoy|hoyeche|comes to|koto))?[\\s:=?-]*$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern END_TOTAL = Pattern.compile("(?:^|[\\s,.=:;+-])(?:in total|total|totally|mot|moth|altogether|sob miliye|all together|add korle|jog korle)(?: (?:is|holo|hoy|hobe|hoyeche|comes to|koto|how much|khoroch|bill|cost))*[\\s:=?-]*$", Pattern.CASE_INSENSITIVE);
     private static final Pattern NUM = Pattern.compile("(?<![\\p{L}\\d.,/:-])(?:rs\\.? ?|inr |\u20B9 ?)?(\\d[\\d,]*(?:\\.\\d{1,2})?)(?: ?(k|lakhs?|lacs?|crores?|cr)\\b)?(?:/-)?(?![\\d:/%-]|\\.\\d)", Pattern.CASE_INSENSITIVE);
     private static final Pattern NOT_COST = Pattern.compile("^ ?(?:am|pm|st|nd|rd|th|ta|tay|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|kg|gm?|gram|ml|ltr|litres?|km|days?|din|jon|people|persons?|hours?|hrs?|mins?|minutes?|years?|months?|pcs?|pieces?|percent|x)\\b|^ ?\\*", Pattern.CASE_INSENSITIVE);
 
@@ -40,7 +40,7 @@ public final class More {
         while (old.find()) from = old.end();
         t = t.substring(from);
         t = Rx.of("(?m)^\\s*\\d{1,2}[.)] ").matcher(t).replaceAll("");                                          // "1. auto 80"
-        if (Rx.of("(?i)\\b(less|minus|baad|bad|kete|deduct\\w*|discount|out of|of(?= ?\\d)|flat|room|house|floor|age|marks?|score|got|roll|km|refund\\w*|return\\w*|cashback|income|earn\\w*|spent|achiev\\w*|target|gross|net|pf|pt|tds|esi|emp\\w*|headcount|staff|invoice|inv|no|id|code|ref|order)\\b|\\d\\s*[-\u2013]\\s*\\d").matcher(t).find()) return null;      // something is taken off, or a number is no cost
+        if (Rx.of("(?i)\\b(less|minus|baad|bad|kete|deduct\\w*|discount|out of|of(?= ?\\d)|flat|room|house|floor|age|marks?|score|got|roll|km|refund\\w*|return\\w*(?! gifts?)|cashback|income|earn\\w*|spent|achiev\\w*|target|gross|net|pf|pt|tds|esi|emp\\w*|headcount|staff|invoice|inv|no|id|code|ref|order)\\b|\\d\\s*[-\u2013]\\s*\\d").matcher(t).find()) return null;      // something is taken off, or a number is no cost
         // "25 samosa 500": 25 pieces, or Rs 25? No answer when a small number stands before a larger one with only a word between them
         for (String part : t.split("[,;\\n+&]| and | ar | aar ")) {
             Matcher q = NUM.matcher(part);
@@ -126,7 +126,7 @@ public final class More {
     public static String[] emi(String text) {
         String t = low(text);
         if (!Rx.of("\\bemi\\b").matcher(t).find()) return null;
-        t = t.substring(Math.max(0, t.lastIndexOf('.', t.length() - 40) + 1));
+        t = t.substring(Math.max(0, t.lastIndexOf(". ", t.length() - 40) + 1));                  // a new sentence, never the dot of "5.5 lakh" (that gave the EMI of 5 lakh)
         Matcher r = Rx.of("(?<![\\d.])(\\d{1,2}(?:\\.\\d{1,2})?) ?(?:%|percent|per cent|pct)").matcher(t), y = Rx.of("(?<![\\d.])(\\d{1,3}(?:\\.5)?) ?(years?|yrs?|bochor|bochhor|months?|mash|maas)\\b").matcher(t);
         if (!r.find() || !y.find()) return null;
         String rate = r.group(1), num = y.group(1), unit = y.group(2);
@@ -181,10 +181,11 @@ public final class More {
     private static final Pattern MOB = Pattern.compile("\\b(?:phone|mobile|mob|whatsapp|contact|call|cell|ph)\\b[^\\d\\n]{0,24}(?<!\\d)(\\+?91[ -]?)?([6-9]\\d(?:[ -]?\\d){5,11})$");
 
     /** "my no is 983001234", "+91 98300 1234": her own words for a phone number, or the country code itself. */
-    private static final Pattern MOB2 = Pattern.compile("(?:\\b(?:my|amar|amr|new|notun|his|her|or|tar|ei|phone|mobile|contact) (?:no|number|num)\\b[^\\d\\n]{0,12}(\\+?91[ -]?)?|(?<!\\d)(\\+91[ -]?))([6-9]\\d(?:[ -]?\\d){5,11})$");
+    private static final Pattern MOB2 = Pattern.compile("(?:\\b(?:(?:my|amar|amr|new|notun|his|her|or|tar|ei|phone|mobile|contact)|(?!order|bill|policy|account|card|ticket|room|flat|seat|roll)[a-z]+ er) (?:no|number|num)\\b[^\\d\\n]{0,12}(\\+?91[ -]?)?|(?<!\\d)(\\+91[ -]?))([6-9]\\d(?:[ -]?\\d){5,11})$");
 
     public static String mobile(String text) {
         String t = low(text);
+        if (Rx.of("\\b(?:mobile|mob|whatsapp|cell)(?: no| number| num| ta| is|:|\\.)* ?(?:\\+?91[ -]?)?[1-5]\\d{9}$").matcher(t).find()) return "An Indian mobile number starts with 6, 7, 8 or 9";
         Matcher m = MOB.matcher(t);
         String d;
         if (m.find()) d = m.group(2);

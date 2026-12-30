@@ -60,6 +60,8 @@ public final class DayDate {
      */
     public static String[] check(String msg, Calendar now) {
         String t = msg.toLowerCase(Locale.ROOT);
+        Matcher sl = Rx.of("\\b" + DAY + "[ ,]+(\\d{1,2})/(\\d{1,2})(?![\\d/])").matcher(t);         // "tuesday 13/1"
+        if (sl.find() && I(sl.group(3)) >= 1 && I(sl.group(3)) <= 12) t = t.substring(0, sl.start(2)) + sl.group(2) + " " + new String[] {"jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"}[I(sl.group(3)) - 1] + t.substring(sl.end());
         for (int i = 0; i < P.length; i++) {
             Matcher m = P[i].matcher(t);
             while (m.find()) {

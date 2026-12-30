@@ -98,6 +98,7 @@ final class Zones {
             "Africa/Nairobi kenya nairobi;" +
             "Africa/Lagos nigeria lagos;" +
             "Indian/Mauritius mauritius";
+    private static final String SHORT = "gmt|utc|est|edt|et|cst|pst|pdt|sgt|cet|cest|cdt|mst|mdt|jst|aest|aedt";
     /** One name, two clocks: {what the chip says, zone, ...}. */
     private static final String[][] TWO = {
         {"georgia", "Georgia US", "America/New_York", "Georgia country", "Asia/Tbilisi"},
@@ -105,9 +106,9 @@ final class Zones {
         {"america", "New York", "America/New_York", "California", "America/Los_Angeles"}, {"canada", "Toronto", "America/Toronto", "Vancouver", "America/Vancouver"},
         {"australia", "Sydney", "Australia/Sydney", "Perth", "Australia/Perth"}, {"bst", "UK", "Europe/London", "Bangladesh", "Asia/Dhaka"}};
     /** Also a person's name, an everyday word or an Indian one: only with "time" after it. */
-    private static final String RISKY = "jordan|austin|virginia|charlotte|charlotte|florence|rio|et|eastern|us|kl|ny|hk|turkey|wales|leeds|china|cst|bst|portland|phoenix|houston|dallas|denver|perth|milan|colombo|paris hilton";
+    private static final String RISKY = "jordan|austin|virginia|charlotte|florence|rio|et|eastern|us|kl|ny|hk|turkey|wales|leeds|china|cst|bst|portland|phoenix|houston|dallas|denver|perth|milan|colombo";
     private static final Map<String, String[]> AT = new HashMap<>();                 // name -> {label, zone, label, zone}
-    private static final Pattern END, BACK, NAMED, PLACE;
+    private static final Pattern END, FIRST, BACK, NAMED, PLACE;
     static {
         for (String l : LIST.split(";")) { String[] w = l.trim().split(" "); for (int i = 1; i < w.length; i++) { String k = w[i].replace('_', ' '); AT.put(k, new String[] {name(k), w[0]}); } }
         for (String[] t : TWO) AT.put(t[0], new String[] {t[1], t[2], t[3], t[4]});
@@ -117,8 +118,9 @@ final class Zones {
         for (String s : k) { String q = s.replace(".", "\\."); all.append(all.length() == 0 ? "" : "|").append(q); if (!s.matches(RISKY)) sure.append(sure.length() == 0 ? "" : "|").append(q); }
         String T = "(?<![\\d.:/])(\\d{1,2})(?:[:.](\\d{2}))? ?(am|pm) ";
         END = Pattern.compile(T + "(?:in |at |of )?(?:the )?(" + all + ")(?:'?s)?((?: local| standard)? time| somoy| er somoy| te| e)?$");
+        FIRST = Pattern.compile("\\b(" + all + ")(?:'?s)?(?: te| e| time| is| at| in|:|-)* (\\d{1,2})(?:[:.](\\d{2}))? ?(am|pm)$");
         BACK = Pattern.compile(T + "(?:ist|india time|indian time|india|kolkata time|kolkata)(?: is| mane| means| =|,)* (?:what time )?(?:in |at |to |on )(?:the )?(" + all + ")(?: time| somoy| e| te)?$");
-        NAMED = Pattern.compile("(?<![\\d.:/])\\d{1,2}(?:[:.]\\d{2})? ?(?:am|pm) (?:in |at )?(?:(" + all + ")(?:'?s)? (?:time|somoy)|(gmt|utc|est|edt|et|pst|pdt|sgt|cet))\\b");
+        NAMED = Pattern.compile("(?<![\\d.:/])\\d{1,2}(?:[:.]\\d{2})? ?(?:am|pm) (?:in |at )?(?:(" + all + ")(?:'?s)? (?:time|somoy)|(" + SHORT.replace("|et|", "|") + "|et(?= |$)))\\b");
         PLACE = Pattern.compile("\\b(" + sure + "|gst time)\\b|(?:am|pm) (?!(?:india|indian|ist|kolkata|local|our|my|office|meeting|interview|call|lunch|dinner|class|start|end|the|some|any|good|this|same|that)\\b)[a-z]+ time\\b");
     }
 
@@ -129,12 +131,12 @@ final class Zones {
         return b.toString();
     }
 
-    private static final String SHORT = "gmt|utc|est|edt|et|pst|pdt|sgt|cet|cest|cdt|mst|mdt|jst|aest|aedt";
 
     private static String clean(String text) {
-        String s = text.toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").trim();
+        String s = text.toLowerCase(Locale.ROOT).replaceAll("[,;]", " ").replaceAll("\\s+", " ").trim().replaceAll("\\b(?:12 )?noon\\b", "12 pm").replaceAll("\\bmidnight\\b", "12 am");
         if (s.length() > 110) s = s.substring(s.length() - 110);
-        s = s.replaceAll("\\b([ap])\\.m\\.?", "$1m").replaceAll("[?.!]+$", "").replaceAll("(?: (?:mane|means))?(?: (?:ekhane|india te|in india|in ist|india time|ist|amader))?(?: (?:koto|kotota|kota|ki|hobe|hoy|what time|how much))*$", "");
+        s = s.replaceAll("\\b([ap])\\.m\\.?", "$1m").replaceAll("[?.!]+$", "").replaceAll("(?: (?:mane|means|hole|so|thats|that is))*(?: (?:ekhane|here|india te|india|in india|in ist|india time|indian time|to ist|ist|our time|amader|amader time|amader somoy))?(?: (?:tokhon|koto|kotota|kota|ki|hobe|hoy|bajbe|baje|what time|when|how much))*$", "")
+                .replaceAll("(?: (?:tomorrow|tmrw|today|tonight|kal|kalke|aaj|aj|ajke))+$", "");
         return s.replaceAll(" (?:mane|means|=)$", "").trim();
     }
 
@@ -154,7 +156,7 @@ final class Zones {
         String t = clean(text);
         Matcher m = BACK.matcher(t);
         boolean back = m.find();
-        if (!back) { m = END.matcher(t); if (!m.find()) return null; }
+        if (!back) { m = END.matcher(t); if (!m.find()) { Matcher q = FIRST.matcher(t); if (!q.find()) return null; m = END.matcher(q.group(2) + (q.group(3) == null ? "" : ":" + q.group(3)) + " " + q.group(4) + " " + q.group(1)); if (!m.find()) return null; } }      // "tokyo 9am"
         String p = m.group(4), after = back ? "" : m.group(5);
         boolean said = back || after != null && after.matches(".*(?:time|somoy)") || p.matches(SHORT);
         if (!said && p.matches(RISKY)) return null;

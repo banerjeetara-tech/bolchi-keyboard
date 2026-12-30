@@ -1338,7 +1338,16 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     // She stops typing for a moment: a sum, a date, a reminder that ends in a word ("gratuity 45000 7 years", "3 pm London time") is offered without a space (Tara, 31 Dec, on 163: "I tested all the new
     // features, but it is not working"; the offers waited for a space that no guide mentioned). Nothing is looked up at a key: only this one look, half a second after the last one.
     private long restedAt;
-    private final Runnable restJob = new Runnable() { @Override public void run() { restedAt = lastTypeAt; if (layout == 0 && page != PAGE_EMOJI && sugRow != null) paintSugs(); } };
+    private final Runnable restJob = new Runnable() { @Override public void run() {
+        restedAt = lastTypeAt;
+        handler.removeCallbacks(restMore);
+        if (layout == 0 && word.length() > 1 && !wholeWord(word.toString())) handler.postDelayed(restMore, 900);
+        if (layout == 0 && page != PAGE_EMOJI && sugRow != null) paintSugs();
+        else if (layout != 0 && page != PAGE_EMOJI && phon.length() == 0 && numTyped.length() > 0) paintCands();       // "Rs 25" on the Bangla keys
+    } };
+    /** The last word is not in any list ("... report ta pathate"): after a longer pause it counts as finished all the same. */
+    private long settledAt;
+    private final Runnable restMore = new Runnable() { @Override public void run() { if (!resting()) return; settledAt = lastTypeAt; if (layout == 0 && page != PAGE_EMOJI && sugRow != null) paintSugs(); } };
     private boolean resting() { return restedAt != 0 && restedAt == lastTypeAt; }
 
     /** Is the word at the cursor a whole one? "3 pm Lond" waits. */
@@ -1667,7 +1676,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         // version 161: one smart offer (a sum, an amount, a reminder ...) in the word row's own place, only when nothing above it is showing
         boolean smart = false;
         if (meaningOffer != null && w.isEmpty() && contactScroll != null && contactScroll.getVisibility() != View.VISIBLE) { showOffer(meaningOffer); smart = true; }
-        else if ((w.isEmpty() || resting() && wholeWord(w)) && !plainField && !uriBox && layout == 0 && !fontOn() && !slotFix[1] && !slotUndo[0] && !slotCalc[1] && !slotMoney
+        else if ((w.isEmpty() || resting() && (wholeWord(w) || glued(w) || settledAt == lastTypeAt)) && !plainField && !uriBox && layout == 0 && !fontOn() && !slotFix[1] && !slotUndo[0] && !slotCalc[1] && !slotMoney
                 && !slotNumFill[0] && !slotNumFill[1] && !slotNumFill[2] && contactScroll != null && contactScroll.getVisibility() != View.VISIBLE) {
             if (textSeen == null && !w.isEmpty()) { InputConnection ic = getCurrentInputConnection(); CharSequence b = ic == null ? null : ic.getTextBeforeCursor(160, 0); textSeen = b == null ? null : b.toString(); }
             Smart.Offer o = smartFor(textSeen);
@@ -2714,7 +2723,31 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         CharSequence b = ic == null ? null : ic.getTextBeforeCursor(160, 0);
         if (b == null || b.length() < 3) return null;
         Smart.Offer o = smartFor(b.toString());
-        return o != null ? o : Smart.on(smartOff, Smart.AMOUNT) ? amountOffer() : null;
+        if (o == null && Smart.on(smartOff, Smart.AMOUNT)) o = amountOffer();
+        return o != null ? o : asTyped(b.toString());
+    }
+
+    /** Bengali or Hindi word -> the English letters she typed for it, so that "10% hike on 45000" is understood on the Bangla keys as well, where it stands as Bengali letters. In memory only. */
+    private final java.util.LinkedHashMap<String, String> typedAs = new java.util.LinkedHashMap<String, String>() { @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, String> e) { return size() > 200; } };
+
+    /** The offers for the line as she typed it. Only those that add something at the end, or change digits that stand the same in both. */
+    private Smart.Offer asTyped(String t) {
+        if (typedAs.isEmpty() || t.trim().equals(smartDone)) return null;
+        String line = t.substring(t.lastIndexOf('\n') + 1);
+        if (!hasBengali(line) && !hasDevanagari(line)) return null;
+        StringBuilder b = new StringBuilder();
+        for (String w : line.split("(?<= )|(?= )")) { String l = typedAs.get(w); b.append(l == null ? w : l); }
+        String read = b.toString();
+        if (read.equals(line)) return null;
+        Smart.Offer o = smartFor(read);
+        if (o == null || o.base != null) return null;
+        Smart.Offer n = new Smart.Offer(o.kind, t).read(o.read);
+        n.warn = o.warn;
+        for (Smart.Chip c : o.chips) {
+            if (c.whole != null || c.cut > t.length() || c.cut > read.length() || !t.endsWith(read.substring(read.length() - c.cut))) return null;
+            n.add(c);
+        }
+        return n;
     }
 
     /** The amount that ends right at the cursor; also written with Bengali or Hindi letters and digits. */
@@ -2753,8 +2786,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             }
             if (learnOffer != null) {
                 String own = learnOffer, wrong = learnWrong;
+                String e = t.replaceAll("\\s+$", "");              // the row is painted again after the space and once more at rest: the offer stays until she types on (it never showed before, seen 31 Dec)
+                if (e.endsWith(wrong) && t.length() - e.length() < 2) return new Smart.Offer(Smart.LEARN, t).read("Learned from you:").add(Smart.Chip.write(own, wrong.length() + t.length() - e.length(), own + " "));
                 learnOffer = null;
-                if (t.endsWith(wrong)) return new Smart.Offer(Smart.LEARN, t).read("Learned from you:").add(Smart.Chip.write(own, wrong.length(), own + " "));
             }
             if (t.trim().isEmpty()) {
                 if (remindKept == null || System.currentTimeMillis() - remindAt > 30000) return null;
@@ -3984,6 +4018,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         candFor = "";
         candJob++;
         if (ic != null) ic.commitText(shown(out), 1);      // English letters kept as typed follow the font too
+        if (!out.equals(word)) { typedAs.remove(out); typedAs.put(out, word); }
         if (useSuggestion && !out.isEmpty()) noteScriptWord(out);
         paintCands();
     }

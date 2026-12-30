@@ -176,7 +176,7 @@ public final class Amounts {
         if (d.length() < 5) return null;
         if (!sign) {
             String before = t.substring(0, m.start(3));
-            if (NOT_MONEY.matcher(before).find()) return null;
+            if (NOT_MONEY.matcher(d.length() > 6 && d.endsWith("000") ? before.replaceAll("(?i)\\b(month|year|staff|employee|period)\\b", "") : before).find()) return null;          // "total payout this month 128600000"
             if (d.length() == 10 && d.charAt(0) >= '6' && d.charAt(0) <= '9' && !d.endsWith("000")) return null;         // a phone number
             boolean money = amountBox || MONEY.matcher(before).find();
             if (d.length() >= 10 && !money) return null;                                                                  // an account or phone number that happens to end in zeros

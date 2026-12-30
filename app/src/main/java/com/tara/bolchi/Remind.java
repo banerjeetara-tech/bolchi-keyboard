@@ -345,6 +345,7 @@ public final class Remind {
                             || t.matches(".*(tay|tai|tar) .*"))) {
                 String z = m.group().trim();
                 if (z.endsWith("ta") && !day && part == null) return null;
+                if (z.endsWith("te") && !day && part == null && !fut) return null;                  // "raj er 3 te bachcha": three, not three o'clock
                 if (z.endsWith("ta")
                         && Rx.of(
                                         "\\bta (interview|meeting"
@@ -355,8 +356,8 @@ public final class Remind {
                 } else hh = num(m.group(1));
             } else if ((m =
                             Rx.of(
-                                            "\\b(?:at|by|before|around|after|till) (\\d{1,2})\\b(?!"
-                                                + " ?(?:%|rs|lakh|st|nd|rd|th|jan|feb|mar|apr|dec|people|days?|weeks?|months?|years?|hours?|hrs?|mins?|minutes?|files?|k\\b))")
+                                            "\\b(?:at|by|before|around|after|till) (\\d{1,2})\\b(?!\\.\\d)(?!"
+                                                + " ?(?:%|percent|wickets?|goals?|runs?|points?|marks?|km|kms|kg|cm|inch|lpa|persons?|ppl|jon|floors?|lacs?|cr|crores?|members?|rs|lakhs?|st|nd|rd|th|jan|feb|mar|apr|dec|people|days?|weeks?|months?|years?|hours?|hrs?|mins?|minutes?|files?|k\\b))")
                                     .matcher(t))
                     .find()) hh = Integer.parseInt(m.group(1));
             else if (day
