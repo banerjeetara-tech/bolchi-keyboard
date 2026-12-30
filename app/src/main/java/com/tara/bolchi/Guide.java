@@ -6,7 +6,7 @@ final class Guide {
 
     static final String FIRST = "Bolchi shows a small offer above the keys, where the word suggestions are. Tap it to use it, or just go on typing and it goes away. Backspace right after a tap brings your old text back.";
 
-    static final String TOOLS = "Where the last group is: tap the emoji key, then the \u2728 at the bottom of the emoji page.";
+    static final String TOOLS = "To open \u2728: tap the emoji key, then \u2728 in the bottom line of the emoji page.";
 
     /** One group: its name, then {what it is for, you do, Bolchi shows}. */
     static final class Group {
@@ -56,11 +56,11 @@ final class Guide {
             new Group("The new smart tools", TOOLS, new String[][]{
                     {"Long message in two lines", "Copy the message, open \u2728, tap Sum up the message I copied", "What it says, and what is wanted from you. Needs your AI key"},
                     {"Ask a question", "Type the question in the box, open \u2728, tap Answer my question", "A short answer, which can be wrong. One tap writes it in the box. Needs your AI key"},
-                    {"Read aloud", "Open \u2728, tap Read my message aloud", "You hear it before you send it. It can also read a copied message"},
+                    {"Read aloud", "Open \u2728, tap Read aloud", "You hear your message before you send it. With an empty box it reads the message you copied"},
                     {"Words from a photo", "Open \u2728, tap Take words from a photo, then a picture", "The words, ready to put in your message. English is read on the phone, Bengali and Hindi need your Google AI key"},
                     {"Voice note to text", "In WhatsApp hold the voice note, tap Share, choose Bolchi", "The words of the voice note, to read or copy. Needs your AI key"},
                     {"Lost message back", "Open the same box again after an app closed on you", "Bring back, with the start of your message. Kept on your phone only, for 6 hours"},
-                    {"Bengali meaning", "Tap in the middle of an English word you typed or pasted, like provision", "provision = \u09B8\u0982\u09B8\u09CD\u09A5\u09BE\u09A8"},
+                    {"Bengali meaning", "Tap in the middle of an English word you typed or pasted, like postpone", "postpone = \u09AA\u09BF\u099B\u09BF\u09AF\u09BC\u09C7 \u09A6\u09C7\u0993\u09AF\u09BC\u09BE"},
             }),
     };
 

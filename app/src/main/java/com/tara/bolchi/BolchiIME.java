@@ -2965,7 +2965,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     private static String start(String t, int most) {
         String s = t.trim().replaceAll("\\s+", " ");
-        return s.length() <= most ? s : s.substring(0, most).trim() + "\u2026";
+        if (s.length() <= most) return s;
+        int cut = s.lastIndexOf(' ', most);
+        return s.substring(0, cut > most / 2 ? cut : most).trim() + "\u2026";
     }
 
     /** Writes a text at the cursor (nothing that stands there is lost); backspace right after it takes it out again. */
@@ -3082,10 +3084,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (talking) { LinearLayout r = row(); r.addView(listButton("\u25A0  Stop reading", true, new Runnable() { @Override public void run() { speaker.stop(); toolsSay(null); } })); into.addView(r); }
         if (Smart.on(smartOff, Smart.GIST)) tool(into, "\uD83D\uDCC4", "Sum up the message I copied", "Two lines. It goes to your AI service when you tap.", new Runnable() { @Override public void run() { gist(); } });
         if (Smart.on(smartOff, Smart.ASK)) tool(into, "\u2753", "Answer my question", "Type it in the box first. It goes to your AI service when you tap.", new Runnable() { @Override public void run() { ask(); } });
-        if (Smart.on(smartOff, Smart.READ) && !talking) {
-            tool(into, "\uD83D\uDD0A", "Read my message aloud", "Hear it before you send it.", new Runnable() { @Override public void run() { aloud(false); } });
-            tool(into, "\uD83D\uDD0A", "Read the copied message aloud", "Banglish is first turned into Bengali by Google.", new Runnable() { @Override public void run() { aloud(true); } });
-        }
+        if (Smart.on(smartOff, Smart.READ) && !talking) tool(into, "\uD83D\uDD0A", "Read aloud", "Your message, or the copied one when the box is empty. Banglish goes to Google first.", new Runnable() { @Override public void run() { aloud(); } });
         if (Smart.on(smartOff, Smart.PHOTO)) tool(into, "\uD83D\uDCF7", "Take words from a photo", "A bill, a notice, a visiting card.", new Runnable() { @Override public void run() { open(PhotoActivity.class); } });
         tool(into, "\uD83D\uDCD6", "How to use Bolchi", "Every smart feature with one example.", new Runnable() { @Override public void run() { open(GuideActivity.class); } });
         if (!Smart.on(smartOff, Smart.LOST)) return;
@@ -3181,12 +3180,13 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         askAi(Smart.ASK, "Asking: \u201C" + start(q, 40) + "\u201D", new Ask() { @Override public String now() throws Exception { return AiHelp.answer(question, key); } }, "AI answer. It can be wrong, so check anything important:");
     }
 
-    private void aloud(boolean copied) {
+    private void aloud() {
         toolsOut = null;
         String t = "";
-        if (copied) t = copiedText(); else try { t = currentText(new boolean[1]).trim(); } catch (Throwable ignored) { /* the app would not show its text */ }
+        try { t = currentText(new boolean[1]).trim(); } catch (Throwable ignored) { /* the app would not show its text */ }
+        if (t.isEmpty()) t = copiedText();
         if (t == null) { toolsSay("\u26A0 What you copied is marked as a password. It is not read"); return; }
-        if (t.isEmpty()) { toolsSay(copied ? "\u26A0 Copy a message first, then tap again" : "\u26A0 There is no text in the box yet"); return; }
+        if (t.isEmpty()) { toolsSay("\u26A0 Type or copy a message first, then tap again"); return; }
         if (t.length() > 12000) t = t.substring(0, 12000);
         final String text = t, kind = Speaker.letters(t);
         final int j = ++toolsJob;
