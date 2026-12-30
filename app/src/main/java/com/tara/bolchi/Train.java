@@ -87,13 +87,17 @@ final class Train {
             if (!h.endsWith(e) || h.length() - e.length() < 3) continue;
             String s = h.substring(0, h.length() - e.length()).trim();
             double d = far(w, s.replace(" ", ""));
-            if (d < best) { best = d; r = s; }
+            if (d < best - (r.equals(h) ? 0.1 : 0)) { best = d; r = s; }
         }
         return r;
     }
 
+    /** Bengali words the word list lacks and an English word can be misheard as. */
+    private static final java.util.Set<String> REAL = new java.util.HashSet<>(java.util.Arrays.asList("kola kolar kolate mela melar khela khelar bela belar mala chela kela tala tola thela paka phata pata kata kaka kalo bhalo dola dala gola gala nola nala cheke seke".split(" ")));
+
     private static boolean safe(String h, String w, Known known) {
         if (h.length() < 4 || h.matches(".*\\d.*") || h.startsWith(w.toLowerCase(Locale.ROOT))) return false;
+        if (REAL.contains(h)) return false;
         String[] p = h.split(" ");
         if (p.length == 1) return !known.word(h);
         if (h.replace(" ", "").equalsIgnoreCase(w.replace(" ", ""))) return true;          // "pay roll"
@@ -159,7 +163,7 @@ final class Train {
                 if (whole) { r = m.get(k.toString()); n = x; }
                 if (whole && r == null) for (String e : ENDS) {                       // "perole", "daktarer": the ending is written on its own
                     int c = k.length() - e.length();
-                    if (c < 4 || !k.toString().endsWith(e)) continue;
+                    if (c < 4 || !k.toString().endsWith(e) || x == 1 && (REAL.contains(k.toString()) || Words.ready && Words.known(k.toString()))) continue;
                     String y = m.get(k.substring(0, c));
                     if (y != null) { r = y + " " + e; break; }
                 }

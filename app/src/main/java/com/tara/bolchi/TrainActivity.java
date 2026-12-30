@@ -82,6 +82,7 @@ public class TrainActivity extends Sheet {
     private void start() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1); return; }
         on = true;
+        HandsFreeRun.giveWay(true);
         misses = 0;
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         paint();
@@ -96,6 +97,7 @@ public class TrainActivity extends Sheet {
 
     private void rest(String why) {
         on = false;
+        HandsFreeRun.giveWay(false);
         turn++;
         handler.removeCallbacksAndMessages(null);
         getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);

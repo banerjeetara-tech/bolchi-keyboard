@@ -1662,6 +1662,11 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             Amounts.Help nh = Amounts.find(numTyped.toString(), amountBox, true);      // a box for digits only: the size of the number, to read
             if (nh != null) { showOffer(new Smart.Offer(Smart.AMOUNT, "").read(nh.read)); smart = true; }
         }
+        // "1 lakh" shows its number as soon as the word is complete, not only after a space (Tara, 31 Dec: "I just typed 1 lakh but it is not showing me the number")
+        if (!smart && !plainField && !uriBox && !slotMoney && contactScroll != null && contactScroll.getVisibility() != View.VISIBLE && Smart.on(smartOff, Smart.AMOUNT) && layout == 0 && isUnit(w)) {
+            Smart.Offer o = amountOffer();
+            if (o != null) { showOffer(o); smart = true; }
+        }
         textSeen = null;
         for (int i = 0; i < 3; i++) {
             sugVal[i] = v[i];
@@ -2657,6 +2662,37 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private String remindText = "";
     private long remindAt;
 
+    private static boolean isUnit(String w) {
+        switch (w.toLowerCase(java.util.Locale.ROOT)) { case "lakh": case "lakhs": case "lac": case "lacs": case "crore": case "crores": case "cr": case "koti": case "lokkho": case "hazar": case "hajar": case "thousand": return true; default: return false; }
+    }
+
+    private static final java.util.regex.Pattern OWN_UNIT = java.util.regex.Pattern.compile("([0-9\u09E6-\u09EF\u0966-\u096F][0-9\u09E6-\u09EF\u0966-\u096F,]*(?:\\.[0-9\u09E6-\u09EF\u0966-\u096F]+)?) ?(\u09B2\u09BE\u0996|\u09B2\u0995\u09CD\u09B7|\u0995\u09CB\u099F\u09BF|\u09B9\u09BE\u099C\u09BE\u09B0|\u0932\u093E\u0916|\u0915\u0930\u094B\u0921\u093C|\u0915\u0930\u094B\u095C|\u0915\u0930\u094B\u0921|\u0939\u091C\u093E\u0930|\u0939\u091C\u093C\u093E\u0930)?( ?)$");
+
+    /** The amount that ends right at the cursor; also written with Bengali or Hindi letters and digits. */
+    private Smart.Offer amountOffer() {
+        try {
+            InputConnection ic = getCurrentInputConnection();
+            CharSequence b = ic == null ? null : ic.getTextBeforeCursor(160, 0);
+            if (b == null || b.length() < 3) return null;
+            String t = b.toString();
+            if (t.trim().equals(smartDone)) return null;
+            java.util.regex.Matcher m = OWN_UNIT.matcher(t);
+            String read = t;
+            if (m.find() && (m.group(2) != null || hasBengali(m.group(1)) || hasDevanagari(m.group(1)))) {
+                StringBuilder n = new StringBuilder(t.substring(0, m.start()));
+                for (char c : m.group(1).toCharArray()) n.append(Character.isDigit(c) ? (char) ('0' + Character.digit(c, 10)) : c);
+                String u = m.group(2);
+                if (u != null) n.append(' ').append("\u09B2\u0932".indexOf(u.charAt(0)) >= 0 ? "lakh" : "\u0995\u0915".indexOf(u.charAt(0)) >= 0 ? "crore" : "hajar");
+                read = n.append(m.group(3)).toString();
+            }
+            Amounts.Help h = Amounts.find(read, amountBox, false);
+            if (h == null) return null;
+            Smart.Offer o = new Smart.Offer(Smart.AMOUNT, t).read(h.read);
+            for (String[] c : h.choices) o.add(Smart.Chip.write(c[0], Math.max(0, h.cut + t.length() - read.length()), c[1]));       // the same place in the text as it stands
+            return o;
+        } catch (Throwable e) { saveProblem(e); return null; }
+    }
+
     private Smart.Offer smartFor(String t) {
         if (t == null) return null;
         try {
@@ -2982,16 +3018,16 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         return s;
     }
 
-    /** Where an order to write to somebody starts: the last sentence, or one of the two before it ("Rahul ke bolo kal meeting ache. Report ta niye aste": Speak puts full stops in by itself). -1 = none. */
+    /** Where an order to write to somebody starts: the last sentence, or one before it on the same line ("Rahul ke bolo kal meeting ache. Report ta niye aste": Speak puts full stops in by itself). -1 = none. */
     private int orderStart(String t) {
         int from = lastSentence(t);
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 8; i++) {
             String s = t.substring(from).trim();
             if (WhomTo.find(hasBengali(s) || hasDevanagari(s) ? Train.letters(s) : s, contactBook) != null) return from;
             if (from == 0) return -1;
             String b = t.substring(0, from).trim();
             int n = lastSentence(b);
-            if (n >= from) return -1;
+            if (n >= from || t.substring(n, from).indexOf('\n') >= 0) return -1;             // another line is another message
             from = n;
         }
         return -1;
@@ -3033,7 +3069,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     private Smart.Offer whomOffer(String t, final String s, WhomTo.Hit h) {
         final boolean ai = Converter.hasOwn(prefs().getString("aikey", ""));
-        Smart.Offer o = new Smart.Offer(Smart.WHOM, t).read((h.near ? "Do you mean? " : "") + (ai ? "AI writes it to:" : "Write it to:"));
+        int many = h.say.split("[.?!\u0964]+\\s+(?=\\S)").length;
+        Smart.Offer o = new Smart.Offer(Smart.WHOM, t).read((h.near ? "Do you mean? " : "") + (many > 1 ? (ai ? "AI writes all " : "Write all ") + many + " sentences to:" : ai ? "AI writes it to:" : "Write it to:"));
         for (final String name : h.names) o.chips.add(Smart.Chip.run(name, new Runnable() { @Override public void run() { whichNumber(name, s, ai); } }));
         if (ai && h.names.size() == 1) o.chips.add(Smart.Chip.run("In my words, no AI", new Runnable() { @Override public void run() { whichNumber(h.names.get(0), s, false); } }));
         o.chips.add(toldCross(s));
@@ -4107,6 +4144,24 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private void paintCands0() {
         if (candRow == null) return;
         candRow.removeAllViews();
+        // an amount on the ab -> Bangla / Hindi keys too: "1 lakh" there is written with Bengali letters (Tara, 31 Dec)
+        final Smart.Offer amount = phon.length() == 0 && repairList.isEmpty() && !plainField && !uriBox && !noFix && Smart.on(smartOff, Smart.AMOUNT) ? amountOffer() : null;
+        if (amount != null) {
+            for (int i = 0; i < amount.chips.size() && i < 3; i++) {
+                final Smart.Chip c = amount.chips.get(i);
+                TextView t = makeKey(c.show, 1f, i == 0 ? cFn : cKey, cInk, 16);
+                onPress(t, i == 0 ? cFn : cKey, new Runnable() { @Override public void run() { takeOffer(amount, c); paintCands(); } });
+                candRow.addView(t);
+                if (i > 0 || amount.read.isEmpty()) continue;
+                TextView lab = new TextView(this);
+                lab.setText(amount.read);
+                lab.setTextColor(cMuted);
+                lab.setTextSize(13);
+                lab.setGravity(Gravity.CENTER);
+                candRow.addView(lab, new LinearLayout.LayoutParams(0, dp(KEY_H + 4), 0.8f));
+            }
+            return;
+        }
         if (phon.length() == 0 && !repairList.isEmpty()) {
             TextView lab = new TextView(this);
             lab.setText(repairAutoWord != null ? repairAutoWord + " ?" : "English?");

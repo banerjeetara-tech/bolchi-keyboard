@@ -25,7 +25,7 @@ final class HandsFree {
         void off();
     }
 
-    private static final int IDLE = 0, READING = 1, ANSWER = 2, SURE = 3, HELD = 4;
+    private static final int IDLE = 0, READING = 1, ANSWER = 2, SURE = 3, HELD = 4, CLOSING = 5;
     private final World w;
     private final ArrayDeque<Msg> waiting = new ArrayDeque<>();
     private Msg now;
@@ -37,6 +37,7 @@ final class HandsFree {
     boolean busy() { return state != IDLE; }
 
     void message(Msg m) {
+        if (state == CLOSING) return;
         if (waiting.size() >= 20) waiting.poll();
         waiting.add(m);
         if (state == IDLE) next();
@@ -86,7 +87,7 @@ final class HandsFree {
         if (state != ANSWER && state != SURE) return;
         String s = said == null ? "" : said.trim();
         String l = s.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N} ]+", " ").replaceAll("\\s+", " ").trim();
-        if (stops(l)) { state = IDLE; now = null; waiting.clear(); w.say("\u09AC\u09A8\u09CD\u09A7 \u0995\u09B0\u09B2\u09BE\u09AE", "", new Runnable() { @Override public void run() { w.off(); } }); return; }
+        if (stops(l)) { state = CLOSING; now = null; waiting.clear(); w.say("\u09AC\u09A8\u09CD\u09A7 \u0995\u09B0\u09B2\u09BE\u09AE", "", new Runnable() { @Override public void run() { w.off(); } }); return; }
         if (state == ANSWER) {
             if (l.isEmpty()) { if (tries++ == 0) ask("\u09B6\u09C1\u09A8\u09A4\u09C7 \u09AA\u09BE\u0987\u09A8\u09BF, \u0986\u09AC\u09BE\u09B0 \u09AC\u09B2\u09C1\u09A8"); else leave(); return; }
             if (again(l)) { read(); return; }
@@ -100,6 +101,7 @@ final class HandsFree {
             boolean ok = w.send(now, answer);
             w.show(ok ? "Sent to " + now.who + ": " + answer : "Not sent to " + now.who);
             state = READING;
+            now = null;                       // done with: a call coming in now does not bring it up again
             w.say(ok ? "\u09AA\u09BE\u09A0\u09BF\u09AF\u09BC\u09C7 \u09A6\u09BF\u09B2\u09BE\u09AE" : "\u09AA\u09BE\u09A0\u09BE\u09A8\u09CB \u0997\u09C7\u09B2 \u09A8\u09BE", "", new Runnable() { @Override public void run() { next(); } });
             return;
         }
@@ -111,24 +113,27 @@ final class HandsFree {
     private void leave() {
         w.show("No answer sent to " + now.who);
         state = READING;
+        now = null;
         w.say("\u0986\u099A\u09CD\u099B\u09BE, \u09AA\u09BE\u09A0\u09BE\u09B2\u09BE\u09AE \u09A8\u09BE", "", new Runnable() { @Override public void run() { next(); } });
     }
 
     void stop() { state = IDLE; now = null; waiting.clear(); }
 
     /** A phone call, or she speaks into the keyboard: nothing more is said or heard, a waiting answer is dropped. */
-    void hold() { if (state == IDLE) return; state = HELD; answer = null; }
+    void hold() { if (state == IDLE || state == CLOSING) return; state = HELD; answer = null; }
 
     /** Afterwards the message is read once more from the start. */
     void goOn() { if (state != HELD) return; tries = 0; if (now == null) next(); else read(); }
+
+    boolean closing() { return state == CLOSING; }
 
     boolean held() { return state == HELD; }
 
     /** A clear yes and nothing else. "ha ha" is laughing, "yes but ..." is no yes. */
     static boolean yes(String l) {
         if (l.matches("h?a+h?( h?a+h?)+")) return false;
-        String send = "(send( it| kore (dao|din|dio)| koro| korun| kor do| kar do)?|pathao|pathan|pathiye (dao|din|dio|den)|pathie (dao|din)|bhejo|bhej do|bhejiye)", ha = "(yes|yeah|yep|ha|haa|haan|han|hya|hyan|hyaan|hae|hain|ji|ok|okay|thik ache|thik achhe|thik|theek hai|sure)";
-        return l.matches("(" + ha + " ){0,3}(" + ha + "|" + send + ")( please| to)?") || l.matches(send + " " + ha);
+        String send = "(send( it| kore (dao|din|dio)| koro| korun| kor do| kar do)?|pathao|pathan|pathiye (dao|din|dio|den|de)|pathie (dao|din)|pathie de|bhejo|bhej do|bhejiye)", ha = "(yes|yeah|yep|ha|haa|haan|han|hya|hyan|hyaan|hae|hain|ji|ok|okay|thik ache|thik achhe|thik|theek hai|sure)";
+        return l.matches("(" + ha + " ){0,3}(" + ha + "|" + send + ")( please)?") || l.matches("(oke|accha|achha|" + ha + ")( go| ekhon)? (" + send + "|dao|koro|din|korun)") || l.matches(send + " " + ha);
     }
     private static boolean skips(String l) { return l.matches("(na|no|nah|nahi|skip|next|later|pore|porey|pore debo|ekhon na|ekhon noy|thak|thak na|lagbe na|no reply|cancel|baad mein|uttor debo na)"); }
     private static boolean again(String l) { return l.matches("(abar|abar bolo|abar poro|abar porun|repeat|again|say again|read again|ki bollo|ki bolle|ki likheche|phir se|phir se bolo|what)"); }

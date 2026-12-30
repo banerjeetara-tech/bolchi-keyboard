@@ -26,7 +26,7 @@ final class Facts {
     private final List<List<String>> words = new ArrayList<>();        // of each fact, small letters
 
     private static final Pattern KEEP = Pattern.compile("^\\s*(?:please\\s+|ektu\\s+|eta\\s+|ye\\s+)?(?:mone\\s+(?:rakho|rekho|rakhbe|rakh|rakhis)|remember(?:\\s+that)?|yaad\\s+(?:rakho|rakhna)|note\\s+(?:rakho|koro|kore\\s+rakho))\\b[\\s,:-]*(?:je\\s+|ki\\s+|that\\s+)?(.+)$", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
-    private static final Set<String> ASKS = new HashSet<>(Arrays.asList(("kobe koto kota kothay kothai kon ki ke kar dao dio den kab kahan kitna kitne kya kaun when where what which who whose how much many bolo janao").split(" ")));
+    private static final Set<String> ASKS = new HashSet<>(Arrays.asList(("kobe koto kota kothay kothai kon ki ke kar dao dio den kab kahan kitna kitne kya kaun when where what which who whose how much many").split(" ")));
     private static final Set<String> SMALL = new HashSet<>(Arrays.asList(("is are was the a an of on at in to for er r ta ti te ke holo hocche hochhe chilo ache achhe hai hain ka ki ke my amar tar his her its and ar o == = - : , ? je that").split(" ")));
 
     private static final Pattern PASSING = Pattern.compile("(?is).*\\b(aaj|aj|aajker|ajker|kal|kalke|kalker|porshu|porsu|parso|today|tomorrow|tonight|yesterday|next (week|month)|this (week|month)|ekhon|now|always|love)\\b.*");
@@ -39,20 +39,28 @@ final class Facts {
         if (!m.matches()) return null;
         String f = m.group(1).trim().replaceAll("[\\s.\u0964]+$", "");
         if (f.matches("(?is)(to|kintu|na|me|this|it|when|how|the time|the day|i|we|you|ami|tumi|amra)\\b.*") || PASSING.matcher(f).matches() || !ANSWERS.matcher(f).matches()) return null;      // "kal" means nothing weeks later: the reminder takes those
+        if (f.matches("(?is).*\\b(hobe|khabe|ante|korbe|korte|korbo|dio|diyo|niyo|nio|jeo|jabe|asbe|debe|please|plz)$")) return null;          // something to do, not something to know
         List<String> w = split(f);
         return w.size() >= 2 && w.size() <= 25 && !f.endsWith("?") && content(w).size() >= 2 ? f : null;
     }
 
-    private static final Pattern SECRET = Pattern.compile("(?is).*\\b(passw\\w*|pasw\\w*|passcode|passphrase|pwd|otp|cvv|cvc|[mt]?pin(?! ?codes?\\b)|(atm|card|bank|sim|upi|phone|debit|credit)\\W+(\\w+\\W+)?pin\\w*|net ?banking|log ?in|a/?c|acct?|account|ifsc|(credit|debit|atm) card|card (no|number)"
-            + "|a+dha*r|aadhaar|pan (card|no|number)|passport|(security|locker|safe|door|gate|lock|unlock|recovery|backup|secret|access) (code|key|number|no)|locker|seed phrase|private key)\\b.*");
+    private static final Pattern SECRET = Pattern.compile("(?is).*\\b(p[a@]+s+w\\w*|passcode|passphrase|pwd|otp|cvv|cvc|[mt]?pin(?! ?codes?\\b)|(atm|card|bank|sim|upi|phone|debit|credit)\\W+(\\w+\\W+)?pin\\w*|net ?banking|a/?c|acct?|account(?! ?(manager|ant|s dep|s team|officer))|ifsc"
+            + "|(credit|debit|atm) card|card (no|number)|a+dha*r|aadhaar|pan (card|no|number)|voter|customer id|user ?id|(security|locker|safe|door|gate|lock|unlock|recovery|backup|secret|access|alarm) (code|key)|seed phrase|private key)\\b.*");
+    /** Harmless with a date or a time ("passport renewal 14 Feb"), not with a number of its own. */
+    private static final Pattern MAYBE = Pattern.compile("(?i)\\b(passport|log ?in|locker|unlock|upi|codes?|gpay|phonepe|paytm)\\b");
+    private static final Pattern LABELLED = Pattern.compile("(?i)\\b(pnr|policy|consumer|customer care|toll ?free|helpline|meter|booking|docket|tracking|awb|order|invoice|bill|complaint|ticket|1800|1860)\\b");
 
     /** Passwords, codes, card, Aadhaar, PAN, passport and account numbers are not kept: this is a notebook, not a safe. */
     static boolean secret(String f) {
         if (SECRET.matcher(f).matches()) return true;
         if (Pattern.compile("(?i)\\bpass\\b\\W*(?=\\S*[\\d@#$%&!_])\\S{5,}").matcher(f).find() || Pattern.compile("(?i)\\b([a-z]{5}\\d{4}[a-z]|[a-z]\\d{7})\\b").matcher(f).find()) return true;
-        if (Pattern.compile("(?i)\\bpin ?codes?\\b").matcher(f).find() && !Pattern.compile("(?<!\\d)[1-9]\\d{2} ?\\d{3}(?!\\d)").matcher(f).find()) return true;        // a postal pin code has six digits
+        for (String w : f.split("\\s+")) if (w.matches(".*[@#$%&!*].*") && w.matches(".*\\d.*") && w.matches(".*\\p{L}.*") && !w.matches(".+@[\\w-]+\\.[\\w.]+")) return true;       // "tara@123", but not a mail address
+        String post = f.replaceAll("(?i)\\bpin ?codes?\\b(.{0,20}?)(?<!\\d)[1-9]\\d{2} ?\\d{3}(?!\\d)", " $1 ");                 // a postal pin code
+        if (Pattern.compile("(?i)\\bpin ?codes?\\b").matcher(post).find()) return true;
+        if (MAYBE.matcher(post).find() && Pattern.compile("\\d{4,}").matcher(post.replaceAll("\\b(19|20)\\d\\d\\b", " ").replaceAll("(?<!\\d)[6-9]\\d{9}(?!\\d)", " ")).find()) return true;
+        boolean named = LABELLED.matcher(f).find();
         Matcher m = Pattern.compile("(?<![\\d+])\\+?\\d(?:[ -]?\\d){8,18}(?!\\d)").matcher(f);
-        while (m.find()) if (WhomTo.number(m.group()) == null && !m.group().replaceAll("\\D", "").matches("0\\d{10}")) return true;             // nine digits and more: only a phone number
+        while (!named && m.find()) if (WhomTo.number(m.group()) == null && !m.group().replaceAll("\\D", "").matches("0\\d{10}")) return true;             // nine digits and more: only a phone number, or one she names (PNR, policy)
         return false;
     }
 
@@ -77,7 +85,7 @@ final class Facts {
         List<String[]> r = new ArrayList<>();
         if (list.isEmpty() || line == null) return r;
         String q = line.trim();
-        if (q.length() < 6 || q.length() > 90) return r;
+        if (q.length() < 6 || q.length() > 90 || q.matches("(?is).*\\b(ke|ko|k) (bol|jan|likh|bata|kah).*")) return r;
         List<String> ws = split(q);
         if (ws.size() < 2 || ws.size() > 9) return r;
         boolean asks = q.endsWith("?");
@@ -90,7 +98,7 @@ final class Facts {
             boolean all = true;
             for (String w : want) if (at(have, w) < 0 && !(NUMBER.contains(w) && phone(have))) { all = false; break; }
             if (!all) continue;
-            if (!asks && names(have).size() != want.size() + titles.size()) continue;            // without a question word: only when she wrote all of its name ("Rina didi anniversary")
+            if (!asks && named(names(have)) != named(want) + titles.size()) continue;            // without a question word: only when she wrote all of its name ("Rina didi anniversary")
             hit.add(i);
         }
         if (hit.size() > 3) return r;                                            // too many fit: no guess
@@ -100,6 +108,7 @@ final class Facts {
     }
 
     private static final Set<String> TITLES = new HashSet<>(Arrays.asList("didi di dada da bhai sir madam mam babu ji kaku kaki mama mami mashi pishi boudi uncle aunty".split(" "))), NUMBER = new HashSet<>(Arrays.asList("number nambar no phone mobile".split(" ")));
+    private static int named(List<String> w) { int n = 0; for (String x : w) if (!NUMBER.contains(x)) n++; return n; }
     private static boolean phone(List<String> have) { int n = 0; for (String x : have) for (int i = 0; i < x.length(); i++) if (Character.isDigit(x.charAt(i))) n++; return n >= 5; }
 
     /** A fact without its numbers and months. */

@@ -24,12 +24,12 @@ final class WhomTo {
     private static final String GIVE = "(?:dao|dio|diyo|deo|din|den|dien|diben|dibi|de|do|dena|dijiye|dijiyega)", DO = "(?:koro|korun|koren|kor|karo|kijiye|kore\\s+" + GIVE + "|kor\\s+" + GIVE + "|kar\\s+" + GIVE + "|pathao|pathan|pathiye\\s+" + GIVE + "|" + GIVE + "|bhejo|bhej\\s+" + GIVE + ")";
     private static final String TELL = "(?:bole\\s*" + GIVE + "|bolo|bolun|bolben|bolio|boldio|boldao|bol\\s+" + GIVE + "|boliye|bolna(?!\\s+mat\\b)|bata\\s+" + GIVE + "|batao|bataiye|kaho|kah\\s+" + GIVE + "|janao|janan|janio|janiye\\s+" + GIVE + "|jana\\s+" + GIVE
             + "|likho|likhun|likhe\\s+" + GIVE + "|likh\\s+" + GIVE + "|(?:message|msg|whatsapp|text|ping|jiggesh|jigges|jiggasa|jiges)\\s+" + DO + "|khobor\\s+" + GIVE + "|pucho|puchho|puch\\s+" + GIVE + ")";
-    private static final Pattern ORDER = Pattern.compile("^(?:(?:ektu|please|plz|accha|achha|oi|hi|hey|hello|bolchi)[\\s,]+){0,2}([\\p{L}'.]+(?:\\s+[\\p{L}'.]+){0,3}?)[\\s-]*(?<!\\p{L}{12})\\b(ke|k|ko|re)\\s+(?:ektu\\s+|ekta\\s+|ekbar\\s+)?(" + TELL + ")(?=[\\s,:-])(?:\\s+(?:je|that)\\b)?[\\s,:-]+(.+)$", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+    private static final Pattern ORDER = Pattern.compile("^(?:(?:ektu|please|plz|accha|achha|oi|hi|hey|hello|bolchi)[\\s,]+){0,2}([\\p{L}'.]+(?:\\s+[\\p{L}'.]+){0,3}?)(?:[\\s-]+(ke|k|ko|re)|(?<=\\p{L}{3})(ke|ko))\\s+(?:ektu\\s+|ekta\\s+|ekbar\\s+)?(" + TELL + ")(?=[\\s,:-])(?:\\s+(?:je|that)\\b)?[\\s,:-]+(.+)$", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
     private static final Pattern ENGLISH = Pattern.compile("^(?:(?:please|pls|plz|hey|bolchi)[\\s,]+)?(tell|ask|message|msg|text|whatsapp|inform|ping|write to|write|send(?: a)? (?:message|msg|text)(?: to)?|send|let)\\s+(.+)$", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
     private static final java.util.Set<String> TITLE = set("didi di dada da bhai bhaiya sir madam maam mam ma'am babu mr mrs ms dr kaku kaki mama mami mashi pishi boudi ji uncle aunty auntie");
     /** Nobody in particular: "sobai ke bolo", "tell me that ...". */
     private static final java.util.Set<String> NOBODY = set("me us you him her them it that this the a an my your our their his everyone everybody all someone somebody anyone people sobai sobaike shobai sobar sabko sab ama amar amay ami amader toma tomar tumi tomader tui to ta tar tader ta o oder uni ei oi eta ota apna apnar apni"
-            + " apnader ke ki kake kau keu kono kichu mujhe mujh tum tujh aap us usko un unko is isko in inko hum koi kisi nije nijer");
+            + " apnader ke ki kake kau keu kono kichu mujhe mujh tum tujh aap us usko un unko is isko in inko hum koi kisi nije nijer kore koro korbo korben korun koren kor koris korio korte karo kar dio dao diyo din");
     private static java.util.Set<String> set(String s) { return new java.util.HashSet<>(java.util.Arrays.asList(s.split(" "))); }
 
     /** The phone book, taken apart once when it is read (off the typing thread): looking a name up is then quick, also with thousands of names. */
@@ -70,8 +70,8 @@ final class WhomTo {
         String name = null, say = null;
         if (m.matches()) {
             name = m.group(1);
-            say = m.group(4);
-            if (m.group(2).equalsIgnoreCase("ko")) say = say.replaceFirst("(?i)^ki\\s+", "");       // Hindi "ki" = that; Bengali "ki" = what: "bolo ki korte hobe" keeps it
+            say = m.group(5);
+            if ("ko".equalsIgnoreCase(m.group(2)) || "ko".equalsIgnoreCase(m.group(3))) say = say.replaceFirst("(?i)^ki\\s+", "");       // Hindi "ki" = that; Bengali "ki" = what: "bolo ki korte hobe" keeps it
             if (say.matches("(?is)(mat|na|hobe|hoy|chai|lagbe)\\b\\s*")) return null;
         } else {
             m = ENGLISH.matcher(t);
@@ -89,6 +89,7 @@ final class WhomTo {
                 say = r.toString();
             }
             if (name == null) return null;
+            if (say.matches("(?is)(and|ar|aar|o|&)\\b.*") || book.near(name.toLowerCase(Locale.ROOT)) && Words.ready && Words.isDesi(name.toLowerCase(Locale.ROOT))) return null;        // two people at once; "message kore dio"
             if (verb.equals("let")) { if (!say.matches("(?is)know\\b.*")) return null; say = say.replaceFirst("(?is)^know[\\s,:]*", ""); }
             if (verb.equals("send")) { if (!say.matches("(?is)(a )?(message|msg|text)\\b.*")) return null; say = say.replaceFirst("(?is)^(a )?(message|msg|text)[\\s,:]*", ""); }
             if (verb.equals("write") && !say.matches("(?is)(that|to|saying)\\b.*")) return null;

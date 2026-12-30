@@ -39,7 +39,8 @@ public class HandsFreeRun extends Service implements HandsFree.World {
     private final java.util.LinkedHashSet<String> seen = new java.util.LinkedHashSet<>();
     private int turn;
     private String sent, sentTo;
-    final java.util.Map<String, Long> newest = new java.util.concurrent.ConcurrentHashMap<>();       // chat -> time of the newest message read
+    private long sentAt;
+    final java.util.Map<String, java.util.Set<String>> read = new java.util.concurrent.ConcurrentHashMap<>();       // chat -> its messages that were read
     private boolean spoken;
     private final Runnable watch = new Runnable() { @Override public void run() {
         if (now != HandsFreeRun.this) return;
@@ -57,6 +58,7 @@ public class HandsFreeRun extends Service implements HandsFree.World {
     static volatile boolean micTaken;                  // the keyboard's Speak is on
 
     private void quiet() {
+        if (talk.closing()) { off(); return; }
         turn++;
         speaker.stop();
         try { if (ear != null) ear.destroy(); } catch (Throwable ignored) { /* already gone */ }
@@ -115,18 +117,14 @@ public class HandsFreeRun extends Service implements HandsFree.World {
     /** From HandsFreeEar (any thread). The same message comes again when WhatsApp refreshes its notification: read once. */
     void arrived(final String key, final long when, final HandsFree.Msg m) {
         handler.post(new Runnable() { @Override public void run() {
-            if (now != HandsFreeRun.this || m.text.equals(sent) && m.chat.equals(sentTo) || !seen.add(key + "|" + when + "|" + m.text)) return;
+            if (now != HandsFreeRun.this || !seen.add(key + "|" + when + "|" + m.text)) return;
             if (seen.size() > 200) seen.remove(seen.iterator().next());
-            whenFree(m, 0);
+            if (m.text.equals(sent) && m.chat.equals(sentTo) && System.currentTimeMillis() - sentAt < 10000) { sent = null; return; }       // WhatsApp shows her own answer once more
+            stayAwake();
+            handler.removeCallbacks(watch);
+            handler.postDelayed(watch, 500);
+            talk.message(m);                       // in a call it waits its turn: speak() looks
         } });
-    }
-
-    /** Never into a phone call: waits until it is over (ten minutes at most, then the message stays in WhatsApp). */
-    private void whenFree(final HandsFree.Msg m, final int tries) {
-        if (now != this) return;
-        if (away()) { if (tries < 60) handler.postDelayed(new Runnable() { @Override public void run() { whenFree(m, tries + 1); } }, 10000); return; }
-        stayAwake();
-        talk.message(m);
     }
 
     private void stayAwake() {
@@ -164,6 +162,7 @@ public class HandsFreeRun extends Service implements HandsFree.World {
     }
 
     private void speak(String text, String lang, final Runnable then) {
+        if (away()) { quiet(); return; }           // never into a call
         final int t = ++turn;                       // what an earlier step still waits for is over
         spoken = false;
         handler.postDelayed(new Runnable() { @Override public void run() { if (t == turn) { speaker.stop(); last = "The phone's voice did not answer"; then.run(); } } }, 15000 + text.length() * 150L);       // a voice that never comes back
@@ -171,6 +170,7 @@ public class HandsFreeRun extends Service implements HandsFree.World {
             if (!over) return;
             handler.post(new Runnable() { @Override public void run() {
                 if (t != turn) return;
+                if (!note.isEmpty() && !lang.equals("bn")) { speak(text, "bn", then); return; }        // no English or Hindi voice: the Bengali one reads it
                 if (!note.isEmpty()) last = note;           // no voice for this language: the page says so, and nothing is sent
                 spoken = note.isEmpty();
                 final int u = ++turn;
@@ -181,6 +181,7 @@ public class HandsFreeRun extends Service implements HandsFree.World {
 
     @Override
     public void listen() {
+        if (away()) { quiet(); return; }
         final int t = ++turn;
         try {
             if (ear != null) ear.destroy();
@@ -221,6 +222,7 @@ public class HandsFreeRun extends Service implements HandsFree.World {
             RemoteInput.addResultsToIntent(a.getRemoteInputs(), i, b);
             a.actionIntent.send(this, 0, i);
             sentTo = m.chat;
+            sentAt = System.currentTimeMillis();
             sent = text;                   // WhatsApp shows it once more in the notification: not read back to her
             return true;
         } catch (Throwable t) { return false; }

@@ -795,7 +795,8 @@ Tara picked five of eight bigger ideas (31 Dec 2026: "1 Tell it whom to message 
 - `Train` + `TrainActivity`: 40 lines read aloud; misheard marked words become fixes (pref `trainFix`), used in `convert`. Never a word that is a real word ("kal" for call), that would spoil other sentences.
 - `HandsFree` (the talk, plain Java), `HandsFreeRun` (service), `HandsFreeEar` (notification listener), `HandsFreeActivity`: reads WhatsApp messages of single persons aloud, sends only after a clear yes, keeps still in calls and while Speak is on, off after two hours. Needs notification access. NEVER tried with a real phone, real WhatsApp notifications, a car or Bluetooth.
   It lives in its last commits, so it can be left out: Google Play Protect may block apps from the web that ask for notification access (as for SMS, which Bolchi has since long and her phone took).
-- An independent checker found 23 faults before the repairs; tests are in the task notes (`Five`, `Hands`, `Chk`, `Pt`).
+- "1 lakh" shows its number at once, without a space, and on the ab -> Bangla / Hindi keys in their own row (`amountOffer`). Tara on 163: "I just typed 1 lakh but it is not showing me the number or something".
+- Two independent checks (23 faults, then 18 smaller ones) came before the repairs; tests are in the task notes (`Five`, `Hands`, `Chk`, `Pt`, `Lakh`).
 
 ## Handover (18 Dec 2026)
 - Tara is moving to a NEW Claude account. Everything needed is in this file; read "How it ships", "Working with Tara" and the newest version blocks (147-152) first.
