@@ -53,6 +53,12 @@ final class Guide {
                     {"Change one word by voice", "Say Monday noy Tuesday", "An offer to change Monday to Tuesday"},
                     {"Speak a list", "Say point one call Rahul point two send file", "The same as a numbered list"},
             }),
+            new Group("Make a message better", "", new String[][]{
+                    {"Rewrite or change tone", "Write your message, tap \u21C4, then Rewrite it better or Change tone", "A new version, with the changes marked. Replace my text puts it in, Another brings a different one"},
+                    {"Your message is already good", "Do the same with a message that needs nothing", "Already good. The button then says Keep my text"},
+                    {"Bolchi is not sure", "Read the answer once more before you use it", "check: and what to look at, beside the answer"},
+                    {"The AI gives only wrong answers", "Tap Try again, or leave it", "No good answer came. Your own text stays as it is"},
+            }),
             new Group("The new smart tools", TOOLS, new String[][]{
                     {"Long message in two lines", "Copy the message, open \u2728, tap Sum up the message I copied", "What it says, and what is wanted from you. Needs your AI key"},
                     {"Ask a question", "Type the question in the box, open \u2728, tap Answer my question", "A short answer, which can be wrong. One tap puts it in place of your question. Needs your AI key"},
