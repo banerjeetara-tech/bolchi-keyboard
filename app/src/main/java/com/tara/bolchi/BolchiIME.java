@@ -2300,7 +2300,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     /** "10rs" becomes the amount she tapped, e.g. "$0.11". */
     private void pickMoney(String val) {
         InputConnection ic = getCurrentInputConnection();
-        if (ic == null || val.isEmpty()) return;
+        if (ic == null || val.isEmpty() || token.length() == 0) return;          // a second tap on the same chip
         String typed = shown(token.toString());
         CharSequence b = ic.getTextBeforeCursor(typed.length(), 0);
         int[] cur = new int[1];
