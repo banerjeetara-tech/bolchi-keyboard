@@ -422,54 +422,8 @@ final class Converter {
         return !OPENROUTER.key.isEmpty();
     }
 
-    /** Fixes the grammar of what she wrote, or rewrites it so it reads well. Same language and script, nothing translated. */
-    static String polish(String text, String key, boolean rewrite) throws Exception {
-        String keep = "Keep the meaning, the tone and the language exactly: English stays English, Banglish or Hinglish stays in English letters, "
-                + "Bengali or Hindi script stays in that script. Keep names, numbers, emojis and links as they are. Do not translate and do not add new information. ";
-        String task = rewrite
-                ? "Rewrite the user's message so it is clear, natural and well written, correcting any wrong sentence. "
-                : "Fix the grammar, spelling and punctuation of the user's message, changing as little else as possible. ";
-        return gemini(key, task + keep + "Reply with only the resulting message, nothing else.", text);
-    }
-
-    /** Three ready answers to a message she received (one per line). */
-    static String replies(String received, String key) throws Exception { return replies(received, key, null); }
-
-    /** `avoid` = replies she has already seen for this message (the shuffle button): the new three must be different in wording and idea. */
-    static String replies(String received, String key, java.util.List<String> avoid) throws Exception {
-        String again = "";
-        if (avoid != null && !avoid.isEmpty()) {
-            StringBuilder b = new StringBuilder(" The user already saw these replies and wants three DIFFERENT ones: use new wording and new ideas (another way to agree, another way to ask for time, another polite way to decline; "
-                    + "vary the length and the warmth). Do not repeat or lightly reword any of them:");
-            for (String a : avoid) b.append("\n- ").append(a);
-            again = b.toString();
-        }
-        return gemini(key, "The user received the message below and wants to answer it. Write three different short replies the user could send: "
-                + "one that agrees or says yes, one neutral that asks for a little time or more detail, and one that politely declines. "
-                + "Write in the same language and style as the message (English stays English, Banglish or Hinglish stays in English letters, "
-                + "Bengali or Hindi script stays in that script). Each reply on its own line, one or two sentences, no numbering, no labels, nothing else." + again,
-                received);
-    }
-
+    // Fix my grammar, Rewrite it better, Change tone and the replies: Rewriter.java
     static final String[] TONES = {"Write it for me", "Formal", "Friendly", "Short", "Polite", "Email", "Funny"};
-
-    /** Says the same thing in another tone, or turns a few rough words into a complete message. */
-    static String tone(String text, String key, int tone) throws Exception {
-        String keep = "Keep the language exactly: English stays English, Banglish or Hinglish stays in English letters, Bengali or Hindi script "
-                + "stays in that script. Keep names, numbers and links as they are. Do not invent facts. Reply with only the message, nothing else.";
-        String task;
-        switch (tone) {
-            case 1: task = "Rewrite the user's message in a formal, professional tone suitable for office communication. "; break;
-            case 2: task = "Rewrite the user's message in a warm, friendly, casual tone. "; break;
-            case 3: task = "Rewrite the user's message as short as possible while keeping every important point. "; break;
-            case 4: task = "Rewrite the user's message so it is polite and respectful, softening anything that sounds rude or abrupt. "; break;
-            case 5: task = "Turn the user's message into a short, well-structured email body with a greeting and a closing line (no subject line, no signature name). "; break;
-            case 6: task = "Rewrite the user's message in a light, funny tone, with one or two fitting emojis. "; break;
-            default: task = "The user wrote a few rough words about what they want to say. Write the complete, natural, polite message they would send "
-                    + "(one to three sentences), as if written by them. "; break;
-        }
-        return gemini(key, task + keep, text);
-    }
 
     static String toBanglaScript(String text, String key) throws Exception {
         return gemini(key,
@@ -536,9 +490,32 @@ final class Converter {
     /** The models tried one after the other when Google's AI is busy (503 / 500 / 502 / 504), over its free limit (429: each model has its own limit) or a name is not known (404). */
     private static final String[] MODELS = {MODEL, MODEL_BACKUP, "gemini-2.5-flash-lite", "gemini-2.5-flash"};
 
-    /** Set by the keyboard for ONE conversion when she taps the shuffle key: tells the AI the versions she already saw and asks for a different one. Empty = normal. */
-    static volatile String variation = "";
-    static volatile double temp = 0.3;
+    /**
+     * What ONE request wants beside its instruction. It belongs to the thread that asks: two requests at the same time (Another, then a tap on another tab; the speech clean-up) used to share it,
+     * so a tone was asked for with the old versions of another text, or "Another" lost its wish.
+     */
+    private static final class Wish { String variation = "", skip; double temp = 0.3; long until; }
+    private static final ThreadLocal<Wish> WISH = new ThreadLocal<Wish>() { @Override protected Wish initialValue() { return new Wish(); } };
+    private static final ThreadLocal<String> ASKED = new ThreadLocal<>();
+
+    /** The shuffle key: the versions she already saw go along with the next requests of THIS thread. */
+    static void wantAnother(java.util.List<String> seen) { Wish w = new Wish(); w.variation = variationFor(seen); w.temp = 0.9; WISH.set(w); }
+
+    /** The service that gave this thread its last answer. */
+    static String lastAsked() { return ASKED.get(); }
+
+    /** One question to the AI services. `skip` = a service that is not to be asked (or null); `most` = give up after so many ms (0: the usual patience). */
+    static String ask(String key, String instruction, String text, double temp, String skip, int most) throws Exception {
+        Wish w = new Wish();
+        w.temp = temp;
+        w.skip = skip;
+        if (most > 0) w.until = System.currentTimeMillis() + most;
+        WISH.set(w);
+        try { return gemini(key, instruction, text); } finally { WISH.remove(); }
+    }
+
+    private static int readFor(int most) { long u = WISH.get().until; return u == 0 ? most : (int) Math.max(800, Math.min(most, u - System.currentTimeMillis())); }
+    private static boolean tooLate(long t0, long most) { long u = WISH.get().until, now = System.currentTimeMillis(); return now - t0 > most || u != 0 && now > u; }
 
     /** The words that ask for a different version than the ones in `seen`. */
     static String variationFor(java.util.List<String> seen) {
@@ -549,25 +526,27 @@ final class Converter {
     }
 
     private static String gemini(String key, String instruction, String text) throws Exception {
-        if (!variation.isEmpty()) instruction = instruction + variation;
+        final Wish wish = WISH.get();
+        instruction = instruction + wish.variation;
         long t0 = System.currentTimeMillis();
         StringBuilder why = new StringBuilder();
         for (Prov p : FAST) {
-            if (System.currentTimeMillis() - t0 > 22000) break;
-            String r = viaProv(p, why, instruction, text);
+            if (tooLate(t0, 22000)) break;
+            String r = p.name.equals(wish.skip) ? null : viaProv(p, why, instruction, text);
             if (r != null) return r;
         }
         int busyCode = 0;
         java.io.IOException net = null;
         UserMessage keyMsg = null;
         boolean haveGoogle = key != null && !key.trim().isEmpty();
-        if (haveGoogle && !down("Gemini")) {
+        if (haveGoogle && !down("Gemini") && !"Gemini".equals(wish.skip)) {
             for (String m : MODELS) {
-                if (System.currentTimeMillis() - t0 > 22000) break;
+                if (tooLate(t0, 22000)) break;
                 try {
                     String r = gemini(m, key, instruction, text);
                     worked("Gemini");
                     lastBy = "Gemini";
+                    ASKED.set("Gemini");
                     return r;
                 } catch (ModelMissing mm) {
                     continue;
@@ -590,8 +569,8 @@ final class Converter {
             else why.append("Gemini: model not available. ");
         } else if (haveGoogle) why.append("Gemini: skipped (failed lately). ");
         for (Prov p : LAST) {
-            if (System.currentTimeMillis() - t0 > 26000) break;
-            String r = viaProv(p, why, instruction, text);
+            if (tooLate(t0, 26000)) break;
+            String r = p.name.equals(wish.skip) ? null : viaProv(p, why, instruction, text);
             if (r != null) return r;
         }
         throw new UserMessage(why.toString().trim());
@@ -603,7 +582,7 @@ final class Converter {
         if (down(p.name)) { why.append(p.name).append(": skipped (failed lately). "); return null; }
         String last = "";
         for (String m : modelsFor(p)) {
-            try { stage = "asking " + p.name; String r = chatCompat(p.chatUrl, p.key, m, instruction, text); worked(p.name); lastBy = p.name; return r; }
+            try { stage = "asking " + p.name; String r = chatCompat(p.chatUrl, p.key, m, instruction, text); worked(p.name); lastBy = p.name; ASKED.set(p.name); return r; }
             catch (Exception e) {
                 last = shortWhy(e);
                 if (last.startsWith("key refused")) { mark(p.name, 30 * 60 * 1000L); break; }
@@ -671,7 +650,7 @@ final class Converter {
     private static String chatCompat(String url, String key, String model, String instruction, String text) throws Exception {
         JSONObject body = new JSONObject();
         body.put("model", model);
-        body.put("temperature", temp);
+        body.put("temperature", WISH.get().temp);
         body.put("messages", new JSONArray()
                 .put(new JSONObject().put("role", "system").put("content", instruction))
                 .put(new JSONObject().put("role", "user").put("content", text)));
@@ -679,7 +658,7 @@ final class Converter {
         current = c;
         c.setRequestMethod("POST");
         c.setConnectTimeout(5000);
-        c.setReadTimeout(14000);
+        c.setReadTimeout(readFor(14000));
         c.setDoOutput(true);
         c.setRequestProperty("Content-Type", "application/json");
         c.setRequestProperty("Authorization", "Bearer " + key);
@@ -699,7 +678,8 @@ final class Converter {
         }
         JSONArray ch = new JSONObject(resp).optJSONArray("choices");
         if (ch == null || ch.length() == 0) throw new UserMessage("no answer");
-        String out = ch.getJSONObject(0).getJSONObject("message").optString("content", "").trim();
+        if ("length".equals(ch.getJSONObject(0).optString("finish_reason"))) throw new UserMessage("answer cut off");       // half a message is no answer
+        String out = RewriteCheck.noThinking(ch.getJSONObject(0).getJSONObject("message").optString("content", ""));
         if (out.isEmpty()) throw new UserMessage("no answer");
         return out;
     }
@@ -752,7 +732,7 @@ final class Converter {
         stage = "connecting to Google";
         c.setRequestMethod("POST");
         c.setConnectTimeout(4000);
-        c.setReadTimeout(20000);
+        c.setReadTimeout(readFor(20000));
         c.setDoOutput(true);
         c.setRequestProperty("Content-Type", "application/json");
         c.setRequestProperty("x-goog-api-key", key.trim());
@@ -774,6 +754,7 @@ final class Converter {
         JSONObject j = new JSONObject(resp);
         JSONArray cands = j.optJSONArray("candidates");
         if (cands == null || cands.length() == 0) throw new UserMessage("No answer came back. Try again");
+        if ("MAX_TOKENS".equals(cands.getJSONObject(0).optString("finishReason"))) throw new ModelMissing();       // half a message is no answer: the next model
         JSONArray parts = cands.getJSONObject(0).getJSONObject("content").getJSONArray("parts");
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < parts.length(); i++) {

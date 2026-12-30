@@ -162,6 +162,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     // A converter answer that starts with CONV_WARN is an error message, not a result (shown in the box, "Try again" button).
     private static final String CONV_WARN = "\u26A0";
     private boolean convFailed() { return convResult != null && convResult.startsWith(CONV_WARN); }
+    /** In front of a result that is not new: her message stands as it is (never shown). */
+    private static final String CONV_SAME = "\uE000";
+    private boolean convSame() { return convResult != null && convResult.startsWith(CONV_SAME); }
+    private String convFor = null;                // the text the shown result was made from
     private volatile String convNote = null;       // a few words next to "Result": where the answer came from
     private TextView convBtn;
     private TextView convResBox;
@@ -3917,9 +3921,14 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         return t;
     }
 
+    /** The tabs that make another text out of hers (not the units, and not the fonts, which are put in at once). */
+    private boolean convOfText() { return convOption <= 2 || convOption == 4 || convOption == 5 || convOption == 6 || convOption == 7 || convOption == 12 || convOption == 13; }
+
     private void buildConverter() {
         boolean[] isSel = new boolean[1];
         final String src = currentText(isSel).trim();
+        // the text in the box is another one now (she sent it, typed on in the app, or the marked sentence is no longer marked): the shown answer belongs to the old one
+        if (convResult != null && convOfText() && convFor != null && !convFor.equals(src)) { convResult = null; convNote = null; shuffleNext = false; }
 
         // small tabs, four to a row, in a sensible order (two rows, shorter than before)
         final int[][] ORDER = {{0, 7, 13, 1, 6, 2}, {3, 4, 5, 12}, {8, 9, 10, 11}};   // languages, then help with the message, then fonts
@@ -4064,11 +4073,12 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         String label = isSel[0] ? "Selected text" : "Your text";
         // grammar / rewrite / tone: show WHAT changed. New or changed words in the answer are highlighted, words that were taken out of her text are struck through in red.
         CharSequence srcShow = src.isEmpty() ? "Type or speak a message first" : src;
-        CharSequence resShow = convResult != null ? convResult : src.isEmpty() ? "" : "Working\u2026";
+        CharSequence resShow = convSame() ? convResult.substring(CONV_SAME.length()) : convResult != null ? convResult : src.isEmpty() ? "" : "Working\u2026";
         String changeNote = "";
-        if ((convOption == 4 || convOption == 5 || convOption == 12) && convResult != null && !convFailed()
+        if ((convOption == 4 || convOption == 5 || convOption == 12) && convResult != null && !convFailed() && !convSame()
                 && !src.isEmpty() && FontStyles.detect(src) < 0) {
             try {
+                if (RewriteCheck.plain(src).equals(RewriteCheck.plain(convResult))) changeNote = "only marks or capitals changed, highlighted";
                 TextDiff d = TextDiff.compare(src, convResult);
                 if (d != null) {
                     android.text.SpannableStringBuilder sa = new android.text.SpannableStringBuilder(src);
@@ -4083,7 +4093,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                         sb.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), d.bStart[j], d.bEnd[j], android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     }
                     srcShow = sa; resShow = sb;
-                    changeNote = (d.added == 0 && d.removed == 0) ? "nothing to change \u2713" : d.added + " new or changed, highlighted";
+                    if (changeNote.isEmpty()) changeNote = (d.added == 0 && d.removed == 0) ? "nothing to change \u2713" : d.added + " new or changed, highlighted";
                     if (d.removed > 0) label = label + "   \u00B7   red struck-out = taken out";
                 }
             } catch (Throwable ignored) { /* the plain texts are shown */ }
@@ -4117,6 +4127,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         onPress(use, cAcc, new Runnable() { @Override public void run() {
             if (convResult == null || convResult.isEmpty()) return;
             if (convFailed()) { convResult = null; buildKeysSoon(); return; }
+            if (convSame()) { page = PAGE_ABC; buildKeysSoon(); return; }             // nothing new: her text is not touched
+            if (convOfText() && convFor != null && !convFor.equals(currentText(new boolean[1]).trim())) { buildKeysSoon(); return; }     // another text by now: never put the old answer over it
             String out = convResult;
             if (convOption == 3) {
                 // units: add the answer after the message instead of replacing it
@@ -4129,6 +4141,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (convOption == 3) use.setText("Add result");
         else if (convOption >= 8 && convOption <= 11) use.setText("Done");
         if (convFailed()) use.setText("Try again");
+        else if (convSame()) use.setText("Keep my text");
         act.addView(use);
         keysBox.addView(act);
 
@@ -4150,13 +4163,15 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
 
     private void runConversion(final String src, TextView resBox) {
         final int job = ++convJob;
-        final int opt = convOption;
+        final int opt = convOption, tone = toneStyle;
         Converter.useExtraKeys(prefs());
         convNote = null;
+        convFor = src;
         final String seenKey = opt + "|" + toneStyle + "|" + src;
         if (!seenKey.equals(convSeenKey)) { convSeen.clear(); convSeenKey = seenKey; }
         final boolean again = shuffleNext && !convSeen.isEmpty();
         shuffleNext = false;
+        final List<String> seen = again ? new ArrayList<>(convSeen) : new ArrayList<String>();       // this request's own list: another tap must not change it
         final String key = prefs().getString("aikey", "");
         if (opt == 2) { showResult(job, Converter.toEnglishLetters(src)); return; }
         if (opt >= 8 && opt <= 11) {   // fonts work on the phone at once, no internet
@@ -4192,9 +4207,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         final int found = FontStyles.detect(src);
         final int keepStyle = found >= 0 ? found : (fontOn() ? typeStyle : -1);
         final java.util.concurrent.atomic.AtomicBoolean answered = new java.util.concurrent.atomic.AtomicBoolean(false);
-        if (again) { Converter.variation = Converter.variationFor(convSeen); Converter.temp = 0.9; }
         new Thread(new Runnable() { @Override public void run() {
             String out;
+            if (again && opt != 4 && opt != 5 && opt != 12) Converter.wantAnother(seen);
             // translating (version 133): ONE answer, from the AI (fast Groq first). Only when the AI has not answered after 6 s the translator on the phone answers instead
             // (it is the safety net: slightly less accurate), and then the answer is never swapped again.
             final boolean phoneFirst = true;
@@ -4212,13 +4227,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 if (opt == 0) out = Converter.translateFree(plainSrc, mode, key, phoneFirst);
                 else if (opt == 1) out = Converter.hasDevanagari(plainSrc) ? Converter.translateToBengali(plainSrc, key, phoneFirst) : Converter.romanToScript(plainSrc, false);     // Hindi letters cannot be "converted": they are translated
                 else if (opt == 13) out = Converter.translateToBengali(plainSrc, key, phoneFirst);
-                else if (opt == 4 || opt == 5) {
-                    out = Converter.polish(plainSrc, key, opt == 5);
-                    if (keepStyle >= 0) out = FontStyles.apply(keepStyle, out);    // her font stays after the grammar fix / rewrite
-                }
-                else if (opt == 12) {
-                    out = Converter.tone(plainSrc, key, toneStyle);
-                    if (keepStyle >= 0) out = FontStyles.apply(keepStyle, out);
+                else if (opt == 4 || opt == 5 || opt == 12) {
+                    out = better(plainSrc, key, opt == 4 ? RewriteCheck.GRAMMAR : opt == 5 ? RewriteCheck.REWRITE : tone, seen, job, keepStyle);    // her font stays
                 }
                 else if (opt == 6) out = Converter.romanToScript(plainSrc, true);
                 else if (opt == 7) out = Converter.translateToHindi(plainSrc, key, phoneFirst);
@@ -4239,14 +4249,34 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 saveProblem(e);
                 out = "\u26A0 Something went wrong (" + e.getClass().getSimpleName() + "). Tap Try again";
             }
-            Converter.variation = ""; Converter.temp = 0.3;
             if (!answered.compareAndSet(false, true)) return;          // the phone translator already answered because the AI was slow: keep that answer
-            if (out != null && !out.startsWith("\u26A0")) {
-                if (again && convSeen.contains(out)) convNote = "same as before: no other version found";
-                else convSeen.add(out);
-            }
-            showResult(job, out);
+            final String done = out;
+            handler.post(new Runnable() { @Override public void run() {
+                if (job != convJob || page != PAGE_CONVERT) return;                 // an answer to a question she has left behind
+                if (done != null && !done.startsWith(CONV_WARN)) {
+                    if (again && convSeen.contains(done)) convNote = "no other version found, this is the last one";
+                    else convSeen.add(done.startsWith(CONV_SAME) ? src : done);
+                }
+                showResult(job, done);
+            } });
         } }).start();
+    }
+
+    /** Grammar, rewrite, tone: a checked answer, "already good", or a plain word on why there is none. Off the main thread. */
+    private String better(String text, String key, int kind, List<String> seen, final int job, int font) throws Exception {
+        List<String> plain = new ArrayList<>();
+        for (String s : seen) plain.add(FontStyles.plain(s));
+        final Rewriter.Answer a = Rewriter.write(text, key, kind, plain);
+        if (a.text == null) return CONV_WARN + " No good answer came. The AI tried, but " + a.wrong + ". Bolchi did not use it, your text is unchanged.";
+        if (a.same && !a.marksOnly) {
+            if (!seen.isEmpty()) return plain.get(plain.size() - 1).equals(text) ? CONV_SAME + "No other version found. Your message is good as it is." : seen.get(seen.size() - 1);
+            return CONV_SAME + (kind == RewriteCheck.GRAMMAR ? "\u2713 No mistake found. Your message is good as it is."
+                    : kind == RewriteCheck.REWRITE ? "\u2713 Already good. Bolchi found no better way to write it."
+                    : "\u2713 Already good for \u201C" + Converter.TONES[kind] + "\u201D. Nothing new to show.");
+        }
+        final String doubt = a.doubt;
+        if (doubt != null) handler.post(new Runnable() { @Override public void run() { if (job == convJob) convNote = doubt; } });
+        return font >= 0 ? FontStyles.apply(font, a.text) : a.text;
     }
 
     private void addRecent(String em) {
@@ -4636,7 +4666,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         } catch (Exception ignored) { /* nothing copied */ }
         if (got.isEmpty()) { List<String> c = loadList("clips", ""); if (!c.isEmpty()) got = c.get(0); }
         aiReplies = new ArrayList<>();
-        if (key.isEmpty()) { aiReplies.add("\u26A0 Save an AI key in the Bolchi app first"); buildKeysSoon(); return; }
+        Converter.useExtraKeys(prefs());
+        if (!Converter.anyKey(key)) { aiReplies.add("\u26A0 Save an AI key in the Bolchi app first"); buildKeysSoon(); return; }
         if (got.isEmpty()) { aiReplies.add("\u26A0 Copy the message you received first, then tap again"); buildKeysSoon(); return; }
         if (!got.equals(repliesMsg)) repliesSeen.clear();          // a new message starts fresh; the same one again = "show me different ones"
         repliesMsg = got;
@@ -4647,22 +4678,13 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         new Thread(new Runnable() { @Override public void run() {
             final List<String> out = new ArrayList<>();
             try {
-                for (String line : Converter.replies(msg, key, avoid).split("\n")) {
-                    String l = line.trim().replaceFirst("^[-*\\d.)\\s]+", "");
-                    if (!l.isEmpty() && out.size() < 3) out.add(l);
-                }
-                if (out.isEmpty()) out.add("\u26A0 No reply came back. Tap again");
+                out.addAll(Rewriter.replies(msg, key, avoid));
+                if (out.isEmpty()) out.add("\u26A0 No good reply came back. Tap again");
             } catch (Throwable first) {
                 Throwable t = first;
                 if (!(first instanceof Converter.UserMessage)) {
                     // a slow first connection is the usual reason: try once more before giving up
-                    try {
-                        for (String line : Converter.replies(msg, key, avoid).split("\n")) {
-                            String l = line.trim().replaceFirst("^[-*\\d.)\\s]+", "");
-                            if (!l.isEmpty() && out.size() < 3) out.add(l);
-                        }
-                        t = null;
-                    } catch (Throwable second) { t = second; }
+                    try { out.addAll(Rewriter.replies(msg, key, avoid)); t = null; } catch (Throwable second) { t = second; }
                 }
                 if (t != null) {
                     saveProblem(t);
