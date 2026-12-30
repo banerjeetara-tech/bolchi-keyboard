@@ -1,7 +1,7 @@
 name: Build Bolchi Keyboard APK
 on:
   push:
-    branches: [main, next]
+    branches: [main, next, ccr-new-key]
   workflow_dispatch:
 permissions:
   contents: read
@@ -70,8 +70,24 @@ jobs:
           B=$($BT/aapt2 dump badging $F)
           if echo "$B" | grep -q application-debuggable; then echo "STOP: a test build"; exit 1; fi
           $BT/zipalign -c -P 16 4 $F
+          if $BT/aapt2 dump permissions $F | grep -E '^permission:'; then echo "STOP: the app declares a permission of its own; phones with the old key's Bolchi refuse the update (see AndroidManifest.xml)"; exit 1; fi
           echo "::notice title=APK::$F $(echo "$B" | grep -o "versionName='[^']*'") $(echo "$B" | grep -E "^(sdkVersion|minSdkVersion)") $(echo "$B" | grep native-code) size=$(stat -c %s $F)"
           if [ $F != unsigned.apk ]; then echo "::notice title=KEY::new key $(cat signing/expected-key), old key only hands over"; fi
+      # a real update on Android 17 before anything is published: the public 161 first, then this app over it
+      - name: Make a try-out app with a throwaway new key (branches only)
+        if: github.ref != 'refs/heads/main'
+        run: |
+          export OLDPASS=$(sed -nE "s/.*storePassword ['\"]([^'\"]+).*/\1/p" app/build.gradle)
+          bash signing/tryout.sh unsigned.apk bolchi-keyboard.apk oldkey.apk
+      - name: Start a pretend phone
+        run: bash signing/phone.sh start
+      - name: Update Bolchi on the pretend phone
+        run: |
+          R=https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download
+          curl -sSfLo 161.apk $R/build-281/bolchi-keyboard.apk
+          bash signing/phone.sh update 161.apk bolchi-keyboard.apk
+          bash signing/phone.sh refuse 161.apk
+          if [ -f oldkey.apk ]; then bash signing/phone.sh refuse oldkey.apk; rm oldkey.apk; fi
       - name: Publish as a release (easy phone download)
         if: github.ref == 'refs/heads/main'
         env:
