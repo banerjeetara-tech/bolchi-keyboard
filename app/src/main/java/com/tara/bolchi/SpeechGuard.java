@@ -44,7 +44,7 @@ final class SpeechGuard {
             + "pan pale some tale toke tome theke kane mama papa dada didi baba kaka ta ti te o e ei je ki ke na ne se tui tumi ami gale chile bhai kal aj aaj ar er dekhi dine "
             + "sathe pathe hate mathe ghar char bari gari ho hum tum tha thi mere jab tab ab kab sab bhi pal pas hai lo la gelo shob besh bhul chup ore kobe koto pete dik diye");
     /** A stretch with these is spoken English, not English words inside Bengali. */
-    private static final Set<String> CLAUSE = set("i you he we they it is am was were the will would can could should have had does did please this that my your his our their for with from of and but not because when what if very already still last next every all "
+    private static final Set<String> CLAUSE = set("i you he we they it is am was were the will would can could should have had does did please this that my your his our their for with from of and but not because when what if very already still last next every all why how where who everybody everyone nobody someone they're we're "
             + "don't didn't doesn't isn't can't i'm it's he's a an in at");
 
     private static final class Tok { String raw, w; boolean bn, sign; }
@@ -103,7 +103,7 @@ final class SpeechGuard {
             if (out.get(a).bn) { a++; continue; }
             int b = a, marks = 0;
             while (b < n && !out.get(b).bn) { if (CLAUSE.contains(out.get(b).w)) marks++; b++; }
-            boolean clause = marks >= 2 || marks == 1 && b - a >= 4;
+            boolean clause = marks >= 2 || marks == 1 && b - a >= 3;
             for (int i = a; i < b; i++) near[i] = BOTH.contains(out.get(i).w) && (!clause || (i == a && a > 0 || i == b - 1 && b < n) && !out.get(i).w.equals("she"));
             a = b;
         }
@@ -335,10 +335,10 @@ final class SpeechGuard {
         for (int i = a; i <= b; i++) {
             if (i == j) continue;
             boolean hers = false;
-            for (Tok t : s) hers |= !t.bn && t.w.equals(o.get(i).w);
+            for (Tok t : s) hers |= !t.bn && (t.w.equals(o.get(i).w) || AUX.contains(t.w) && sameWord(t.w, o.get(i).w));
             if (hers) { len++; if (CLAUSE.contains(o.get(i).w)) marks++; }
         }
-        return marks >= 2 || marks == 1 && len >= 3 || len >= 4;
+        return marks >= 1 && len >= 3 || marks >= 2 || len >= 4;
     }
 
     /** May the stretch [a1, a2) of what she said become [b1, b2) of the answer? */
@@ -469,7 +469,11 @@ final class SpeechGuard {
             }
         }
         r.junk = 2 * L[0][0] < Math.min(n, 12) && lost > n / 2;
-        if (r.junk) return r;
+        if (r.junk) {
+            char c = r.text.charAt(0);
+            if (c >= 'a' && c <= 'z') r.text = Character.toUpperCase(c) + r.text.substring(1);
+            return r;
+        }
         StringBuilder t = new StringBuilder();
         for (String w : out) { if (t.length() > 0) t.append(' '); t.append(w); }
         r.text = t.toString();
@@ -500,7 +504,7 @@ final class SpeechGuard {
     }
 
     private static boolean shares(List<Tok> s, int a, int i, List<Tok> o, int b, int j) {
-        for (int p = a; p < i; p++) for (int q = b; q < j; q++) if (s.get(p).w.equals(o.get(q).w)) return true;
+        for (int p = a; p < i; p++) for (int q = b; q < j; q++) if (s.get(p).w.equals(o.get(q).w) || i - a == 1 && j - b == 1 && AUX.contains(s.get(p).w) && AUX.contains(o.get(q).w)) return true;      // "is everybody are"
         return false;
     }
 
@@ -513,6 +517,7 @@ final class SpeechGuard {
             if (Character.isUpperCase(w.charAt(c[0])) && own.length() > 0 && Character.isLowerCase(own.charAt(0))) own = Character.toUpperCase(own.charAt(0)) + own.substring(1);
             w = own + (end.isEmpty() ? said.raw.substring(d[1]) : end);
         } else if (said != null && said.sign) w = said.raw;
+        else if (said != null && said.bn && !script(said.w) && w.length() > 1 && !w.substring(1).equals(w.substring(1).toLowerCase(Locale.ROOT))) w = w.charAt(0) + w.substring(1).toLowerCase(Locale.ROOT);     // "poRe"
         if (w.isEmpty()) return w;
         boolean aiBegins = j == 0 || closes(o.get(j - 1).raw), begins = out.isEmpty() || closes(out.get(out.size() - 1));
         char c = w.charAt(0);
