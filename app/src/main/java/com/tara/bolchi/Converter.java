@@ -524,6 +524,8 @@ final class Converter {
         try { return gemini(key, instruction, text); } finally { WISH.remove(); }
     }
 
+    /** The short time this request was given is over: that says nothing about the service, it is not left alone for it. */
+    private static boolean cutShort() { long u = WISH.get().until; return u != 0 && System.currentTimeMillis() > u - 100; }
     private static int readFor(int most) { long u = WISH.get().until; return u == 0 ? most : (int) Math.max(800, Math.min(most, u - System.currentTimeMillis())); }
     private static boolean tooLate(long t0, long most) { long u = WISH.get().until, now = System.currentTimeMillis(); return now - t0 > most || u != 0 && now > u; }
 
@@ -571,7 +573,7 @@ final class Converter {
                     break;
                 }
             }
-            if (keyMsg != null) mark("Gemini", 5 * 60 * 1000L); else markSoft("Gemini", 3 * 1000L, 5 * 60 * 1000L);
+            if (keyMsg != null) mark("Gemini", 5 * 60 * 1000L); else if (!cutShort()) markSoft("Gemini", 3 * 1000L, 5 * 60 * 1000L);
             if (keyMsg != null) why.append("Gemini: ").append(keyMsg.getMessage()).append(". ");
             else if (net != null) why.append("Gemini: no connection (").append(net.getClass().getSimpleName().replace("Exception", "")).append("). ");
             else if (busyCode == 429) why.append("Gemini: free limit (429). ");
@@ -599,7 +601,7 @@ final class Converter {
                 if (last.startsWith("limit reached")) { markSoft(p.name, 60 * 1000L, 10 * 60 * 1000L); break; }
             }
         }
-        if (!down(p.name)) markSoft(p.name, 3 * 1000L, 3 * 60 * 1000L);
+        if (!down(p.name) && !cutShort()) markSoft(p.name, 3 * 1000L, 3 * 60 * 1000L);
         why.append(p.name).append(": ").append(last).append(". ");
         return null;
     }

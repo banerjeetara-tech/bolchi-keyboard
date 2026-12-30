@@ -4509,6 +4509,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private boolean shuffleNext = false;                           // the shuffle key was tapped: ask the AI for a different version
     private final List<String> convSeen = new ArrayList<>();       // versions already shown for this text and tab
     private String convSeenKey = "";
+    private final java.util.HashMap<String, String> convDoubts = new java.util.HashMap<>();   // the "check ..." note of a version, shown again when that version is shown again
 
     private void runConversion(final String src, TextView resBox) {
         final int job = ++convJob;
@@ -4517,7 +4518,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         convNote = null;
         convFor = src;
         final String seenKey = opt + "|" + toneStyle + "|" + src;
-        if (!seenKey.equals(convSeenKey)) { convSeen.clear(); convSeenKey = seenKey; }
+        if (!seenKey.equals(convSeenKey)) { convSeen.clear(); convDoubts.clear(); convSeenKey = seenKey; }
         final boolean again = shuffleNext && !convSeen.isEmpty();
         shuffleNext = false;
         final List<String> seen = again ? new ArrayList<>(convSeen) : new ArrayList<String>();       // this request's own list: another tap must not change it
@@ -4599,11 +4600,14 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 out = "\u26A0 Something went wrong (" + e.getClass().getSimpleName() + "). Tap Try again";
             }
             if (!answered.compareAndSet(false, true)) return;          // the phone translator already answered because the AI was slow: keep that answer
-            final String done = out;
+            // "Another" brought nothing usable: the version she had stays
+            final boolean none = again && out != null && out.startsWith(CONV_WARN);
+            final String last = seen.isEmpty() ? null : seen.get(seen.size() - 1);
+            final String done = !none ? out : last.equals(src) ? CONV_SAME + "No other version came. Your message is good as it is." : last;
             handler.post(new Runnable() { @Override public void run() {
                 if (job != convJob || page != PAGE_CONVERT) return;                 // an answer to a question she has left behind
                 if (done != null && !done.startsWith(CONV_WARN)) {
-                    if (again && convSeen.contains(done)) convNote = "no other version found, this is the last one";
+                    if (again && convSeen.contains(done)) convNote = (none ? "no other version came" : "no other version found") + ", this is the last one" + (convDoubts.containsKey(done) ? "   \u00B7   " + convDoubts.get(done) : "");
                     else convSeen.add(done.startsWith(CONV_SAME) ? src : done);
                 }
                 showResult(job, done);
@@ -4615,7 +4619,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private String better(String text, String key, int kind, List<String> seen, final int job, int font) throws Exception {
         List<String> plain = new ArrayList<>();
         for (String s : seen) plain.add(FontStyles.plain(s));
-        final Rewriter.Answer a = Rewriter.write(text, key, kind, plain);
+        final Rewriter.Answer a = Rewriter.write(text, key, kind, plain, new Rewriter.Gone() { @Override public boolean now() { return job != convJob || page != PAGE_CONVERT; } });
         if (a.text == null) return CONV_WARN + " No good answer came. The AI tried, but " + a.wrong + ". Bolchi did not use it, your text is unchanged.";
         if (a.same && !a.marksOnly) {
             if (!seen.isEmpty()) return plain.get(plain.size() - 1).equals(text) ? CONV_SAME + "No other version found. Your message is good as it is." : seen.get(seen.size() - 1);
@@ -4623,9 +4627,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                     : kind == RewriteCheck.REWRITE ? "\u2713 Already good. Bolchi found no better way to write it."
                     : "\u2713 Already good for \u201C" + Converter.TONES[kind] + "\u201D. Nothing new to show.");
         }
-        final String doubt = a.doubt;
-        if (doubt != null) handler.post(new Runnable() { @Override public void run() { if (job == convJob) convNote = doubt; } });
-        return font >= 0 ? FontStyles.apply(font, a.text) : a.text;
+        final String doubt = a.doubt, shown = font >= 0 ? FontStyles.apply(font, a.text) : a.text;
+        if (doubt != null) handler.post(new Runnable() { @Override public void run() { if (job == convJob) { convNote = doubt; convDoubts.put(shown, doubt); } } });
+        return shown;
     }
 
     private void addRecent(String em) {
@@ -4995,6 +4999,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         }
     }
 
+    private int repliesJob;
     private String repliesMsg;                                   // the message the shown replies answer
     private final List<String> repliesSeen = new ArrayList<>();    // replies already shown for it (the shuffle asks for different ones)
 
@@ -5023,6 +5028,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         final List<String> avoid = new ArrayList<>(repliesSeen);
         aiReplies.add("Writing replies to: \u201C" + (got.length() > 40 ? got.substring(0, 40) + "\u2026" : got).replace('\n', ' ') + "\u201D");
         buildKeysSoon();
+        final int job = ++repliesJob;
         final String msg = got.length() > 1500 ? got.substring(0, 1500) : got;
         new Thread(new Runnable() { @Override public void run() {
             final List<String> out = new ArrayList<>();
@@ -5043,6 +5049,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 } else if (out.isEmpty()) out.add("\u26A0 No reply came back. Tap again");
             }
             handler.post(new Runnable() { @Override public void run() {
+                if (job != repliesJob) return;                      // another message was copied and asked for meanwhile
                 aiReplies = out;
                 for (String o : out) if (!o.startsWith("\u26A0") && !repliesSeen.contains(o)) repliesSeen.add(o);
                 while (repliesSeen.size() > 15) repliesSeen.remove(0);

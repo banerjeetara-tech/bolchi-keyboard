@@ -48,8 +48,11 @@ final class Rewriter {
 
     private static final long LATEST = 11000;        // no new question to the AI after this long: she is waiting
 
+    /** Asked between the questions: has she left this page meanwhile? Then no further question goes out. */
+    interface Gone { boolean now(); }
+
     /** One version of her message. `seen` = versions she already looked at and wants something else than. */
-    static Answer write(String text, String key, int kind, List<String> seen) throws Exception {
+    static Answer write(String text, String key, int kind, List<String> seen, Gone gone) throws Exception {
         Answer best = null, r;
         String wrong = null, extra = "", skip = null;
         String base = task(kind) + RULES + languageRule(text);
@@ -57,7 +60,7 @@ final class Rewriter {
         String sent = "<message>\n" + text + "\n</message>";
         long t0 = System.currentTimeMillis();
         for (int i = 0; i < 3; i++) {
-            if (i > 0 && System.currentTimeMillis() - t0 > LATEST) break;
+            if (i > 0 && (gone.now() || System.currentTimeMillis() - t0 > LATEST)) break;
             String raw;
             try { raw = Converter.ask(key, base + extra + END, sent, seen.isEmpty() && i == 0 ? 0.3 : 0.7, skip, i > 0 ? 8000 : 0); }
             catch (Exception e) {
@@ -66,21 +69,21 @@ final class Rewriter {
             }
             String out = RewriteCheck.clean(raw, text);
             RewriteCheck.Verdict v = RewriteCheck.judge(text, out, kind, seen);
+            boolean told = !v.same && v.wrong == null && !gone.now() && text.trim().split("\\s+").length > (v.likely == null ? 2 : 1) && System.currentTimeMillis() - t0 < 14000;
+            String differs = told ? compare(key, text, out, v.likely != null ? v.likely : v.doubt) : null;
+            if (v.likely != null && (differs == null || !differs.isEmpty())) v.wrong = v.likely;
             if (!v.ok()) {
                 wrong = v.wrong;
                 extra = "An earlier answer was refused because " + v.wrong + ". Do not make that mistake. ";
                 skip = i == 1 ? Converter.lastAsked() : null;          // twice wrong: another service, if there is one
                 continue;
             }
+            if (differs != null) v.doubt = !differs.isEmpty() ? "check: " + differs : v.stays ? v.doubt : null;
             r = new Answer();
             r.same = v.same;
             r.marksOnly = v.marksOnly;
             r.doubt = v.doubt;
             r.text = v.same && !v.marksOnly ? text : out;
-            if (!v.same && text.trim().split("\\s+").length > 2 && System.currentTimeMillis() - t0 < 16000) {
-                String c = compare(key, text, out);
-                if (c != null) v.doubt = r.doubt = c.isEmpty() ? null : "check: " + c;
-            }
             boolean enough = !v.same && v.doubt == null && (kind != RewriteCheck.REWRITE || RewriteCheck.changed(text, out) > 1 || text.trim().split("\\s+").length < 5);
             if (best == null || better(r, best)) best = r;
             if (enough || kind == RewriteCheck.GRAMMAR && seen.isEmpty()) break;     // correct already is a good answer to "fix my grammar"
@@ -95,9 +98,9 @@ final class Rewriter {
     }
 
     /** What no rule can see (who does it, done or still to do, a point left out): the AI lays both side by side. "" = they say the same, otherwise what is different in a few words, null = no usable answer. */
-    private static String compare(String key, String mine, String its) {
+    private static String compare(String key, String mine, String its, String noticed) {
         try {
-            String a = Converter.ask(key, COMPARE, "A:\n" + mine + "\n\nB:\n" + its, 0, null, 5000).trim();
+            String a = Converter.ask(key, COMPARE, "A:\n" + mine + "\n\nB:\n" + its + (noticed == null ? "" : "\n\nLook at this closely, it may be a mistake in B or may be fine: " + noticed.replaceFirst("^check:? ?", "") + "."), 0, null, 5000).trim();
             if (a.matches("(?is)^\\W*(ok|okay|same)\\b.{0,40}")) return "";
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?is)^\\W*changed\\b\\W*([^\\n]{3,90})").matcher(a);
             if (!m.find()) return null;
@@ -107,7 +110,7 @@ final class Rewriter {
     }
 
     static final String COMPARE = "A is a message the user wrote, B is another way to write it. The user will send B in place of A. Does B still say what A says? Look only at the facts: who does what to whom, already done or still to be done, yes or no, sure or maybe, "
-            + "names, numbers, days and times, reasons, promises; is a point that matters left out, is something made up? Other wording, another tone, a greeting, a thank you, a joke and corrected mistakes are fine. Both may be Bengali or Hindi in English letters. "
+            + "names, numbers, days and times, reasons, promises; is it guessed that someone is a man or a woman (he, she, sir); is a question answered instead of asked; is a point that matters left out, is something made up? Other wording, another tone, a greeting, a thank you, a joke and corrected mistakes are fine. Both may be Bengali or Hindi in English letters. "
             + "Reply with only OK, or with CHANGED: and what is different, in at most eight simple English words.";
 
     private static boolean better(Answer a, Answer b) {
