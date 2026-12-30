@@ -53,7 +53,7 @@ final class FinalChoice {
     /** Small words that belong to the word before them (Bengali, Hindi). */
     private static final Set<String> AFTER = set("te e er r ke ta tar tay ei o ko ka ki se mein me par pe theke jonno jonne sathe shathe kache moddhe por pore age porjonto din");
     /** ... of these the ones that show the part a word plays: "Rahul ke" / "Priya ke". */
-    private static final Set<String> FRAME = set("ke te er r ta theke jonno jonne sathe shathe kache ko se");
+    private static final Set<String> FRAME = set("ke te er r e ta theke jonno jonne sathe shathe kache ko se");
     private static final Set<String> BEFORE = set("on at in by for from to till until before after around about the this next last coming of with");
     private static final Set<String> LEAD = set("on at in by for from to till until before after around about the this next it's its make it with");
 
@@ -153,6 +153,7 @@ final class FinalChoice {
             if (s2) { m.sure = true; if (w.equals("i") || w.equals("ai")) m.mean = true; k += 2; continue; }
             if (w.equals("no") && k + 1 < t.size() && t.get(k + 1).w.matches("one|body|more|longer|idea|problem|issue|issues|way|doubt|need|matter|use|point|such")) break;                 // "no one came"
             if (NO.contains(w)) { m.nos++; if (!w.startsWith("no")) m.na = true; k++; continue; }
+            if (SORRY.contains(w) && k + 1 < t.size() && t.get(k + 1).w.matches("bol.*|bal.*|chai.*|chey.*|jana.*|likh.*|msg|message|mail|letter|card|note")) break;       // "Rina ke sorry bolechi"
             if (SORRY.contains(w)) { m.sorry++; k++; continue; }
             if (SURE1.contains(w)) { m.sure = true; k++; continue; }
             if (w.equals("wait") && k + 2 < t.size() && number(t.get(k + 1).w) >= 0 && t.get(k + 2).w.matches("min|mins|minutes?|hours?|days?|seconds?")) break;       // "wait 10 minutes"
@@ -170,6 +171,7 @@ final class FinalChoice {
 
     /** A Bengali / Hindi verb form in English letters ("jabo", "korchi", "parbo", "hobe"), or a word "na" makes a no of. */
     static boolean verb(String w) {
+        if (UNIT.contains(w)) return false;                             // "2 kilo"
         if (w.matches("(hobe|ache|achhe|nei|hoy|jay|jai|khai|kori|bhalo|valo|chai|lage|pari|pare|paro|jani|janina|thik|hai|tha|thi|hain|karo|dorkar|dekhi|bujhi|cholo|chol|korte|jete|dite|nite|khete|korle|gele|dao|dio|koro|jeo|jao|esho|eso|khao|khabe|kore|jeno|taina|tai|keno|ki|kichu|ar)")) return true;
         return w.length() >= 4 && w.matches(".*(bo|be|ben|bi|chi|che|chhi|chhe|cho|chho|chen|lam|lo|le|len|ini|oni|ni|unga|ungi|oge|enge|ega|egi|ta hai)") && kindOfWord(w) == 0;
     }
