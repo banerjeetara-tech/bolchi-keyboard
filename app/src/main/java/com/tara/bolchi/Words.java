@@ -1022,6 +1022,13 @@ public final class Words {
         return r != null && r < 1500;
     }
 
+    /** A real English word that is not an everyday one. */
+    static boolean uncommon(String w) {
+        String l = w.toLowerCase(Locale.ROOT);
+        Integer r = rank.get(l);
+        return r != null && r >= 4000 && !isOwnOrDesi(l);
+    }
+
     /** Gives the word the same capital letters as the typed one. */
     public static String matchCase(String typed, String cand) {
         if (cand.equals("i") || cand.startsWith("i'")) return "I" + cand.substring(1);

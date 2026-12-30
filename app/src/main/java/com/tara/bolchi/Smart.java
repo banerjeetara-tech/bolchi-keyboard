@@ -14,7 +14,8 @@ public final class Smart {
     private Smart() { }
 
     public static final String REMIND = "remind", EDIT = "edit", LIST = "list", SUM = "sum", DATE = "date", DAY = "day", AMOUNT = "amount", ID = "id", LEARN = "learn", GREET = "greet",
-            TOTAL = "total", SPLIT = "split", PAY = "pay", EMI = "emi", HOURS = "hours", ABROAD = "abroad", CONTACT = "contact";
+            TOTAL = "total", SPLIT = "split", PAY = "pay", EMI = "emi", HOURS = "hours", ABROAD = "abroad", CONTACT = "contact",
+            LOST = "lost", GIST = "gist", READ = "read", MEAN = "mean", ASK = "ask", PHOTO = "photo", VOICE = "voice";
 
     /** One thing to tap. `cut` letters before the cursor are replaced by `put`; or the whole box by `whole`; or `at` goes to the calendar. */
     public static final class Chip {
@@ -22,8 +23,10 @@ public final class Smart {
         public int cut;
         public String put, whole;
         public Calendar at;
+        public Runnable run;                    // does something else than writing
         Chip(String show) { this.show = show; }
         static Chip write(String show, int cut, String put) { Chip c = new Chip(show); c.cut = cut; c.put = put; return c; }
+        static Chip run(String show, Runnable r) { Chip c = new Chip(show); c.run = r; return c; }
         static Chip whole(String show, String text) { Chip c = new Chip(show); c.whole = text; return c; }
     }
 

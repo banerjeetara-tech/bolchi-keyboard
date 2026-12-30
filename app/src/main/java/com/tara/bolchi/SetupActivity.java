@@ -382,6 +382,9 @@ public class SetupActivity extends Activity {
         col.addView(testOut);
 
         // version 161: the smart offers above the keys, each with its own switch
+        TextView guide = button("\uD83D\uDCD6  How to use Bolchi (guide)");
+        guide.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { startActivity(new Intent(SetupActivity.this, GuideActivity.class)); } });
+        col.addView(guide);
         col.addView(text("Smart offers above the keys", 17, INK));
         col.addView(text("One at a time, in the place of the word suggestions. Nothing changes until you tap it. Tap a line to switch it off or on.", 14, MUTED));
         final String[][] smart = {{Smart.REMIND, "Reminder from your message (kal 11 tay call korbo)"}, {Smart.EDIT, "Change a word by voice (Monday noy Tuesday)"}, {Smart.LIST, "Spoken list (point one, point two)"},
@@ -389,7 +392,9 @@ public class SetupActivity extends Activity {
                 {Smart.ID, "Typing slips in Aadhaar, GST, PAN, IFSC"}, {Smart.LEARN, "Learns from your own corrections"}, {Smart.GREET, "Greetings by time and day"},
                 {Smart.TOTAL, "Adds up a list (auto 80, lunch 250 total)"}, {Smart.SPLIT, "Splits a bill (1840 split 4)"}, {Smart.PAY, "Pay for part of a month, gratuity (17 days salary 45000)"},
                 {Smart.EMI, "Loan EMI (emi 5 lakh 9% 5 years)"}, {Smart.HOURS, "Hours between two times (10:30 am to 6:15 pm)"}, {Smart.ABROAD, "Time abroad in India time (3 pm London time)"},
-                {Smart.CONTACT, "Slips in mobile numbers and email addresses"}};
+                {Smart.CONTACT, "Slips in mobile numbers and email addresses"},
+                {Smart.LOST, "Brings back a message left unsent (kept on this phone only, 6 hours)"}, {Smart.MEAN, "Bengali meaning of an English word you tap"}, {Smart.GIST, "Sums up a copied message (sent to your AI service when you tap)"},
+                {Smart.ASK, "Answers a question (sent to your AI service when you tap)"}, {Smart.READ, "Reads a message aloud"}, {Smart.PHOTO, "Words from a photo"}, {Smart.VOICE, "Writes out a shared voice note (sent to your AI service when you tap)"}};
         for (final String[] sm : smart) {
             final TextView sw = text("", 15, INK);
             sw.setBackground(box(CARD, LINE, 12));

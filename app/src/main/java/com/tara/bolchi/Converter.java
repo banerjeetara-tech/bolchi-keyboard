@@ -190,7 +190,7 @@ final class Converter {
     }
 
     /** True when a third or more of the words are Banglish / Hinglish (the built-in list of everyday Bengali / Hindi words in English letters). */
-    private static boolean looksBanglishText(String text) {
+    static boolean looksBanglishText(String text) {
         try {
             if (!Words.ready) return false;
             int n = 0, d = 0;
@@ -523,6 +523,16 @@ final class Converter {
     private static final Prov[] LAST = {OPENROUTER, POLLINATIONS};       // LLM7 now wants a key (401 on her test): left out
 
     static volatile String groqKey = "", openrouterKey = "";
+    /** True while a question from the Smart tools page is asked: only services with a key of hers. */
+    private static final ThreadLocal<Boolean> OWN_ONLY = new ThreadLocal<>();
+
+    /** One question to her own AI service (Smart tools): never the open services that need no key. */
+    static String own(String key, String instruction, String text) throws Exception {
+        if ((key == null || key.trim().isEmpty()) && GROQ.key.isEmpty() && CEREBRAS.key.isEmpty() && MISTRAL.key.isEmpty() && OPENROUTER.key.isEmpty()) throw new UserMessage(AiHelp.NO_KEY);
+        OWN_ONLY.set(true);
+        try { return gemini(key, instruction, text); } finally { OWN_ONLY.remove(); }
+    }
+
     /** Reads the keys she saved in the Bolchi app (all optional). */
     static void useExtraKeys(android.content.SharedPreferences p) {
         try {
@@ -599,7 +609,7 @@ final class Converter {
 
     /** One service: its models best first. Null when it has no key, was left alone, or none answered (`why` gets one short phrase). */
     private static String viaProv(Prov p, StringBuilder why, String instruction, String text) {
-        if (p.key.isEmpty()) return null;
+        if (p.key.isEmpty() || (p == POLLINATIONS && OWN_ONLY.get() != null)) return null;
         if (down(p.name)) { why.append(p.name).append(": skipped (failed lately). "); return null; }
         String last = "";
         for (String m : modelsFor(p)) {
