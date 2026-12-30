@@ -787,6 +787,16 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   PC test: human-labelled spoken-English words 271 of 291 right (158: 166); with those labels kept out of the building, 256 of 291. A second checker's 281 plain Bengali sentences: only real loanwords change (table, police, glass). Not tested on a phone.
   Known left: whole English phrases ("আই লাভ ইউ", "লেট মি নো") are only partly right; "কল" (tap) still reads call.
 
+## Version 164 (NOT released; branch `ccr-hands-free`, made from 163)
+Tara picked five of eight bigger ideas (31 Dec 2026: "1 Tell it whom to message / 2 Reply like you / 3 Hands free WhatsApp / 7 Bolchi remembers / 8 Learns how you speak"). No key and no row was added; each has a switch (`Smart.WHOM, KEEP, LIKE, TRAIN, HANDS`).
+- `WhomTo` + `toldOffer/whomOffer/tell/openChat` in `BolchiIME`: "Rahul ke bolo ..." (spoken or typed) offers the phone book names; a tap has her own AI write it and opens `wa.me/<number>?text=`. She taps Send in WhatsApp, Bolchi never sends. Only real orders: "bole diyechi", "message korechilam", "sobai ke bolo" give no offer. The AI's text is dropped for her own words when a number or a "na" is different.
+- `Facts` + `FactsActivity`: "mone rakho X 14 Feb" / "X kobe". File `facts.json` in the no-backup folder, never sent. Refuses passwords, PINs, card, account, Aadhaar, PAN, passport numbers.
+- `LikeActivity` + `AiHelp.asMe`: replies from up to 3 chat screenshots (Google key) or a copied message (any key of hers), in the style of her own side of the chat; optional own examples in `mystyle.txt` (no backup). Also a share target for pictures.
+- `Train` + `TrainActivity`: 40 lines read aloud; misheard marked words become fixes (pref `trainFix`), used in `convert`. Never a word that is a real word ("kal" for call), that would spoil other sentences.
+- `HandsFree` (the talk, plain Java), `HandsFreeRun` (service), `HandsFreeEar` (notification listener), `HandsFreeActivity`: reads WhatsApp messages of single persons aloud, sends only after a clear yes, keeps still in calls and while Speak is on, off after two hours. Needs notification access. NEVER tried with a real phone, real WhatsApp notifications, a car or Bluetooth.
+  It lives in its last commits, so it can be left out: Google Play Protect may block apps from the web that ask for notification access (as for SMS, which Bolchi has since long and her phone took).
+- An independent checker found 23 faults before the repairs; tests are in the task notes (`Five`, `Hands`, `Chk`, `Pt`).
+
 ## Handover (18 Dec 2026)
 - Tara is moving to a NEW Claude account. Everything needed is in this file; read "How it ships", "Working with Tara" and the newest version blocks (147-152) first.
 - Latest: app version 152 = build-246. Open item: her Bolchi-app screenshot of "Wrong letters you fixed ..." and the space timing line after a day of typing (version 152 NEXT step).

@@ -45,10 +45,10 @@ public class LikeActivity extends Sheet {
         col.addView(note);
         go = button("", true, new View.OnClickListener() { @Override public void onClick(View v) { write(); } });
         go.setVisibility(View.GONE);
-        col.addView(go);
         out = new LinearLayout(this);
         out.setOrientation(LinearLayout.VERTICAL);
         col.addView(out);
+        col.addView(go);                 // under the replies: "Write 3 others"
         col.addView(text("How I write (you can leave this empty)", 16, INK));
         col.addView(text("Paste 5 to 10 of your own messages. They stay on this phone and go along to your AI only when you tap Send here, or when Bolchi writes a message to a contact for you.", 13, MUTED));
         mine = field();

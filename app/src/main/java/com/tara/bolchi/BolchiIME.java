@@ -2961,7 +2961,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     }
     private static final java.util.concurrent.ExecutorService lostWriter = java.util.concurrent.Executors.newSingleThreadExecutor();
 
-    // ---------- version 163: "Rahul ke bolo ..." and "mone rakho ..." (Tara, 31 Dec: "1 Tell it whom to message", "7 Bolchi remembers") ----------
+    // ---------- version 164: "Rahul ke bolo ..." and "mone rakho ..." (Tara, 31 Dec: "1 Tell it whom to message", "7 Bolchi remembers") ----------
     // Both are only offers above the keys: an order to Bolchi can just as well be an ordinary message to somebody, so nothing happens before she taps, and typing on is always right.
     private volatile WhomTo.Book contactBook;         // phone book names that have a number, memory only
     private String toldNo = "";                       // the sentence she said no to

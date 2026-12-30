@@ -52,7 +52,7 @@ final class AiHelp {
                 + "Banglish or Hinglish (Bengali or Hindi in English letters) in English letters, a script in that script. When the answer needs today's news, prices, weather or anything you cannot know, or you are not sure, say so plainly instead of guessing.", question));
     }
 
-    // ---------- version 163: a message to somebody she named, and answers the way she writes ----------
+    // ---------- version 164: a message to somebody she named, and answers the way she writes ----------
     private static String style(String samples) {
         String s = samples == null ? "" : samples.trim();
         return s.isEmpty() ? "" : " Between <mine> and </mine> stand a few messages the user wrote earlier: copy only their way of writing (letters, short forms, length, warmth, emojis), nothing of what they say. <mine>\n" + (s.length() > 2000 ? s.substring(0, 2000) : s) + "\n</mine>";
