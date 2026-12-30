@@ -27,6 +27,7 @@ public final class SpeakList {
         while (m.find()) {
             // "nine point five percent" is a number; "no point to argue" is no point 2: the numbers must run 1, 2, 3
             String w = m.group().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9 ]", "").trim();
+            if (Rx.of("(?i)^(percent|per cent|%|lakh|crore|percentage)\\b").matcher(s.substring(m.end())).find()) continue;
             if (w.startsWith("point ")) {
                 String n = w.replaceAll("^point (number )?", "");
                 int want = k.size() + 1;
@@ -49,7 +50,7 @@ public final class SpeakList {
                             .trim()
                             .replaceAll("(,| and| then| ar| aar)$", "")
                             .trim();
-            if (x.isEmpty() || i + 1 < k.size() && x.split(" ").length < 2 && x.length() < 4)
+            if (x.isEmpty() || i + 1 < k.size() && x.length() < 2)
                 return null;
             if (i > 0) b.append('\n');
             b.append(i + 1).append(". ").append(cap(x));

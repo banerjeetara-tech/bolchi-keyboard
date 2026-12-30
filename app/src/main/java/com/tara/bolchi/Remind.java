@@ -110,9 +110,12 @@ public final class Remind {
                                 .replaceAll("[,;!?()]", " ")
                                 .replaceAll("\\s+", " ")
                         + " ";
-        t = Rx.of("\\b(\\d{1,2}) ?(?:te|tay|ta) (\\d{2}) ?(?:e|er|te|minute|minit)?(?= )").matcher(t).replaceAll("$1:$2 e").replace(" 12 noon ", " 12 pm ");      // "4 te 30 e"
-        if (Rx.of("\\b(did|didn't|reached|woke|opens?|opening|closes|closing|cancel\\w*|(?:bill|msg|mail|message|call) (?:of|from))\\b").matcher(t).find()
-                || Rx.of("\\b(?!bhul)\\w+(?:bo|be|ben) na\\b").matcher(t).find()) return null; // it is over, called off, or she says no
+        t = Rx.of("\\b(\\d{1,2}) ?(?:te|tay|ta) (\\d{2}) ?(?:e|te|minute|minit)(?= )(?! er )").matcher(t).replaceAll("$1:$2 e").replace(" 12 noon ", " 12 pm ");      // "4 te 30 e"
+        if (Rx.of("\\b(did|didn't|reached|woke|cancell?ed|cancel (?:hoye|holo|kore|korechi|koreche)|(?:bill|msg|mail|message|call) (?:of|from) \\d)\\b").matcher(t).find()
+                || Rx.of("\\b(won't|can't|cannot|will not|not coming|not able|don't(?! forget| miss| be late)|no (?:meeting|call|class|office)|nei|nai)\\b").matcher(t).find()
+                || !t.contains(" deri ") && !Rx.of("\\bbhul\\w* \\w+ na\\b").matcher(t).find()
+                        && Rx.of("\\b(?!bhul)\\w+(?:bo|be|ben|chi|chhi|chen) na\\b(?! (?:hole|holeo|hoy|ki|to)\\b)").matcher(t).find()) return null; // it is over, called off, or she says no
+        if (Rx.of("\\b(?:opens?|closes|opening|closing|timings?) (?:at |from |time )?\\d").matcher(t).find() && !FUT.matcher(t).find()) return null; // opening hours
         boolean past = PAST.matcher(t).find(), fut = FUT.matcher(t).find();
         Matcher m;
         if (Rx.of("\\b(adh|adha|aadh|half an|half) ?(ghonta|ghanta|hour)( por| pore| later)?\\b")
@@ -158,7 +161,7 @@ public final class Remind {
         }
         if (past && !fut) return null;
         if (Rx.of(
-                        "\\b(was|were|chilo|chhilo|chile|chilen|\\w+(?:echi|echhi|eche|echhe|echen|elam|alam|ilam)|yesterday|gotokal|goto|gato|shesh"
+                        "\\b(was|were|born|\\w+(?:echo|echho)|chilo|chhilo|chile|chilen|\\w+(?:echi|echhi|eche|echhe|echen|elam|alam|ilam)|yesterday|gotokal|goto|gato|shesh"
                             + " hoyeche|hoye geche|hoye gelo|gechilam|esechilo|\\w+chilam)\\b")
                 .matcher(t)
                 .find()) return null;
@@ -273,7 +276,7 @@ public final class Remind {
                             Rx.of(
                                             "\\b(sare|share|saare|soya|sowa|poune|paune) ?"
                                                     + nn
-                                                    + " ?(?:tay|ta|tar|tai|te)?\\b")
+                                                    + " ?(?:tay|ta|tar|tai|te)?\\b(?! ?(?:lakh|lac|lokkho|crore|cr\\b|koti|hajar|hazar|k\\b|taka|rs))")
                                     .matcher(t))
                     .find()) {
                 hh = num(m.group(2));

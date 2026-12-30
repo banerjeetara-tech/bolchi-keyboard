@@ -43,15 +43,18 @@ public final class More {
         while (old.find()) from = old.end();
         t = t.substring(from);
         t = Rx.of("(?m)^\\s*\\d{1,2}[.)] ").matcher(t).replaceAll("");                                          // "1. auto 80"
-        if (Rx.of("(?i)\\b(less|minus|baad|bad|kete|deduct\\w*|discount|refund|out of|of(?= ?\\d)|flat|room|house|floor|age|marks?|score|got|roll|km)\\b|\\d\\s*[-\u2013]\\s*\\d").matcher(t).find()) return null;      // something is taken off, or a number is no cost
+        if (Rx.of("(?i)\\b(less|minus|baad|bad|kete|deduct\\w*|discount|out of|of(?= ?\\d)|flat|room|house|floor|age|marks?|score|got|roll|km|refund\\w*|return\\w*|cashback|income|earn\\w*|spent|achiev\\w*|target|gross|net|pf|pt|tds|esi|emp\\w*|headcount|staff|invoice|inv|no|id|code|ref|order)\\b|\\d\\s*[-\u2013]\\s*\\d").matcher(t).find()) return null;      // something is taken off, or a number is no cost
         // "25 samosa 500": 25 pieces, or Rs 25? No answer when a small number stands before a larger one with only a word between them
         for (String part : t.split("[,;\\n+&]| and | ar | aar ")) {
             Matcher q = NUM.matcher(part);
             BigDecimal prev = null;
-            int at = 0, count = 0;
+            int at = 0, count = 0, all = 0;
+            while (q.find()) all++;
+            BigDecimal small = new BigDecimal(all > 2 && Character.isLetter((part.trim() + " ").charAt(0)) ? 30 : 60);        // "milk 60 bread 45 egg 80" is a list
+            q.reset();
             while (q.find()) {
                 BigDecimal v = SalaryMath.n(q.group(1), q.group(2) == null ? null : q.group(2).toLowerCase(Locale.ROOT));
-                if (prev != null && prev.compareTo(new BigDecimal(60)) <= 0 && v.compareTo(prev) > 0) return null;
+                if (prev != null && prev.compareTo(small) <= 0 && v.compareTo(prev) > 0) return null;
                 if (++count == 1) at = part.substring(0, q.start()).trim().length();
                 prev = v;
             }

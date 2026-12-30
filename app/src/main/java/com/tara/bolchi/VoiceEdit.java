@@ -59,7 +59,7 @@ public final class VoiceEdit {
         if (x.isEmpty()) return null;
         Matcher m =
                 Pattern.compile(
-                                "(?<![\\p{L}\\p{N}])" + Pattern.quote(x) + "(?![\\p{L}\\p{N}])",
+                                "(?<![\\p{L}\\p{N}])(?<!\\d[.,])" + Pattern.quote(x) + "(?![\\p{L}\\p{N}]|[.,]\\d)",
                                 Pattern.CASE_INSENSITIVE)
                         .matcher(box);
         int[] r = null;

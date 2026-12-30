@@ -14,13 +14,13 @@ public final class SalaryMath {
     static final Pattern
             OF =
                     Pattern.compile(
-                            "(?<![\\d.,])(\\d+(?:\\.\\d+)?) ?(?:%|percent|per cent|pct) (?:of|er|on) (?:the"
+                            "(?<![\\d.,\u2013-])(?<!\\dto )(?<!\\d to )(\\d+(?:\\.\\d+)?) ?(?:%|percent|per cent|pct) (?:of|er|on) (?:the"
                                 + " )?(?:basic |salary |ctc |gross |fixed )?"
                                     + A
                                     + "$"),
             HIKE =
                     Pattern.compile(
-                            "(?<![\\d.,])(\\d+(?:\\.\\d+)?) ?(?:%|percent|per cent)"
+                            "(?<![\\d.,\u2013-])(?<!\\dto )(?<!\\d to )(\\d+(?:\\.\\d+)?) ?(?:%|percent|per cent)"
                                 + " (hike|increment|increase|raise|revision|bonus|deduction|cut|discount|less|kom|beshi)"
                                 + " (?:on|of|over|from|in|er upor|upor) (?:the )?(?:basic |salary"
                                 + " |ctc |gross |fixed |current )*"

@@ -2768,18 +2768,19 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (old == null || cur[0] != old.length()) { flashSpace("Put the cursor at the end first"); return; }
         String said = o.seen.substring(o.base.length());
         if (old.startsWith(o.base)) {
-            if (o.kind.equals(Smart.EDIT)) neu = o.chips.get(0).whole;
+            String now = old.substring(o.base.length()), tail = "";
+            boolean same = plainText(now).equals(plainText(said));
+            if (!same && now.toLowerCase(java.util.Locale.ROOT).startsWith(said.toLowerCase(java.util.Locale.ROOT))) { same = true; tail = now.substring(said.length()); }       // an emoji or a pasted text came after it: that stays
+            if (o.kind.equals(Smart.EDIT)) { if (same) neu = o.chips.get(0).whole + tail; }
             else {
-                String now = old.substring(o.base.length()), l = SpeakList.find(now.trim());
-                if (l == null) l = SpeakList.find(said.trim());
+                String l = SpeakList.find(now.trim());
+                if (l == null && same) { l = SpeakList.find(said.trim()); if (l != null) l += tail; }
                 if (l != null) {
                     StringBuilder x = new StringBuilder();
                     for (String line : l.split("\n")) x.append(x.length() == 0 ? "" : "\n").append(Words.ready ? SpokenGrammar.fixAll(line) : line);
                     neu = Smart.listed(o.base, x.toString());
                 }
             }
-            String rest = old.substring(o.base.length());
-            if (VoiceEdit.lev(rest.toLowerCase(java.util.Locale.ROOT), said.toLowerCase(java.util.Locale.ROOT)) > 4 + said.length() / 3) neu = null;         // something else stands there now
         } else if (o.kind.equals(Smart.EDIT)) {
             String end = old.replaceAll("[\\s.?!]+$", "");         // the message before it was corrected in the meantime: the change is made in the corrected text
             if (end.toLowerCase(java.util.Locale.ROOT).endsWith(said.trim().toLowerCase(java.util.Locale.ROOT))) neu = VoiceEdit.apply(end.substring(0, end.length() - said.trim().length()).trim(), said.trim());
@@ -2795,6 +2796,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         stopDue = false;
         afterOffer(old, neu, cur[0], neu.length());
     }
+
+    /** Without spaces and closing marks, in small letters: the timer or the correction may have put those in. */
+    private static String plainText(String t) { return t.toLowerCase(java.util.Locale.ROOT).replaceAll("[\\s.,?!\u0964\u2019']+", ""); }
 
     /** The text was changed by a tap: backspace right after it puts the old text back, and nothing new is offered for what was just written. */
     private void afterOffer(String old, String neu, int cursorOld, int cursorNew) {

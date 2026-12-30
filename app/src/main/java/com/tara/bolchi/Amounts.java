@@ -101,7 +101,7 @@ public final class Amounts {
     private static final Pattern MORE_BEFORE;
     private static final Pattern SPOKEN = Pattern.compile("(?:" + SIGN + " ?)?(?<![\\w.,/-])((?:(?:" + PART + ") |(?:" + BIG + ")[ -])?(?:\\d[\\d,]*(?:\\.\\d+)?|" + String.join("|", SAID.keySet()) + ")) ?" + UNIT + "( ?)$",
             Pattern.CASE_INSENSITIVE);
-    static { MORE_BEFORE = Pattern.compile("(?:\\b(?:" + String.join("|", SAID.keySet()) + "|hundred|thirteen|fourteen|sixteen|seventeen|eighteen|nineteen|and|point|sho|shoto|eksho|" + PART + "|" + BIG + "|lakhs?|lacs?|crores?|koti)|[\\d.])[ -]*$", Pattern.CASE_INSENSITIVE); }
+    static { MORE_BEFORE = Pattern.compile("(?:\\b(?:" + String.join("|", SAID.keySet()) + "|hundred|thirteen|fourteen|sixteen|seventeen|eighteen|nineteen|and|and a|point|sho|shoto|eksho|" + PART + "|" + BIG + "|lakhs?|lacs?|crores?|koti)|[\\d.])[ -]*$", Pattern.CASE_INSENSITIVE); }
     /** Words that say "this is money". */
     private static final Pattern MONEY = Pattern.compile("\\b(rs|inr|taka|rupees?|salary|beton|ctc|amount|total|pay|payment|paid|basic|bonus|budget|cost|price|bill|loan|emi|fees?|provision|gross|net|advance|gratuity|"
             + "arrears?|deduction|tds|tax|balance|dues?|refund|expenses?|premium|rent|fund|turnover|revenue|sales|profit|lakhs?|lacs?|crores?|khoroch|dam|daam)\\b", Pattern.CASE_INSENSITIVE);
@@ -173,7 +173,7 @@ public final class Amounts {
             boolean tens = p.matches(BIG);
             BigDecimal one = SAID.containsKey(num) ? new BigDecimal(SAID.get(num)) : null;
             if (tens && (one == null || !num.matches("one|two|three|four|five|six|seven|eight|nine"))) return null;
-            if (!tens && one != null && (one.scale() > 0 || one.compareTo(BigDecimal.ONE) <= 0 && !p.startsWith("po"))) return null;
+            if (!tens && one != null && one.scale() > 0) return null;
             add = tens ? new BigDecimal(SAID.get(p)) : new BigDecimal(p.startsWith("sa") || p.startsWith("shaa") ? "0.5" : p.startsWith("po") ? "-0.25" : "0.25");
         }
         BigDecimal v;
