@@ -12,6 +12,7 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
 - Signed with the fixed key `app/bolchi.keystore` (password `bolchi123`), so new builds install over old ones.
 - Bump `versionCode`/`versionName` in `app/build.gradle` for each release. GitHub's build number runs ahead of the app version.
 - No Android SDK in Claude's workspace: only GitHub can compile. Pure-Java parts (`Words`, `EmojiHints`, `Calc`, `Spoken`, translit) can be tested locally with `javac`.
+  The WHOLE keyboard can also run on a PC: Robolectric 4.18.1 + its `android-all` jar from Maven Central, compile against the plain `android-all` jar, send real multi-touch MotionEvents to `KeyArea` (done for version 159).
 - Latest release: **app version 158 = build-259** (28 Dec 2026). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
 - Cloud sessions work on their own branch (`ccr-...`). To compile-check without a release, run the workflow on that branch (GitHub Actions `workflow_dispatch`
   of `build.yml`, about 1 minute). To release, fast-forward `main` to the branch. A head commit with `[skip ci]` makes NO build, so the last commit pushed to `main` must not carry it.
@@ -764,7 +765,7 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   (3) `Words.desiFix` uses a pool grouped by first letter, rebuilt at most once a minute (`desiPool`; reset in `forget`) instead of copying the Banglish list and scanning
   her whole word memory on every letter: same answers on 4000 test words, about half the time, much less garbage. NEXT: her diary screenshot after typing on 158 decides the real cause.
 
-- Branch `ccr-spoken-english` (Tara, 30 Dec, on 158: "while speaking in Bengali, if there are any English words, it should pick English words only"; "direct" comes "in Bengali letters only"; NOT released, waits for her OK).
+- Branch `ccr-spoken-english` (Tara, 30 Dec, on 158: "while speaking in Bengali, if there are any English words, it should pick English words only"; "direct" comes "in Bengali letters only"; released in version 159).
   Her Bolchi-app screenshot of the same morning showed "Speak on Bangla writes: Banglish" and mixed listening ON, so the way the Bengali letters got in is NOT proven. Ways found in the code of 158: (a) the বাংলা-letters setting
   (a second tap on the Bangla tab) wrote the listener's text untouched; (b) on the English / Hindi tab Bengali letters from the listener went through untouched; (c) the AI clean-up's answer was never checked for its letters.
   Now: with Speak set to English letters `latin()` lets no Bengali / Hindi letter through on any tab or from the AI (the Bolchi app notes where they came from: `letterWhy`, "Bengali letters came from ..."); with বাংলা letters the
@@ -809,3 +810,16 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   (HTML drawn with Playwright to PNG); long numbered text steps confuse her.
 - She asked to keep token use low and dislikes long waits; say up front that a build takes about 4 minutes.
 - Give the direct APK link after each release; install path: Chrome → My Files → Downloads → newest file → Update.
+- Version 159 (Tara, 30 Dec: "check everything whatever is there in this repo", then "Yes" to releasing the fixes and the spoken-English fix together). Found by running the real 158 code on a PC and by a second reviewer; nothing here was tried on her phone before the release.
+  1. Late space: letters are written on touch-down, the space only when the thumb lifts. When the next key went down first, the space came after it ("how are you today" -> "How rey out day" at 90 ms press / 85 ms step; fine without overlap).
+     Now `finishHeldSpace()` writes the space first. This is the best explanation so far of "wrong letter even if I press the correct one" and of slow, careful typing; how often she overlaps is counted in the diary ("spaces pressed together with the next key").
+  2. "Ty pop ing" (her message of 4 Dec): a slide of 0.75 key width on one letter in the middle of a word started gesture typing. A swipe now starts only on an empty word, after backspace, or after a 700 ms pause with a slide of 1.5 keys. Counted in the diary ("small slides ignored").
+  3. Banglish turned into English ("nijer" -> "nicer", "jor" -> "joe", "matha" -> "martha"), most of all when no Banglish word stood just before: 42 of 203 hand-picked words. `assets/banglish.txt` (about 45,000 spellings, `tools/banglish/`) protects them, whatever stands before
+     (`Words.inBanglish`). Spellings that are more likely a slip in a usual English word are left out. Test on spellings of the Dakshina test part, kept out of the building: changed 14.7% of the time (by use) in 158, 7.2% now. Cost: English slips put right 87.8% -> 87.3%.
+     A word still changed: add it to `HAND` in `tools/banglish/build.py`, or to its sorted place in the file. `isDesi` does NOT use this list on purpose: names are in it, and a name must not hold back corrections in English text.
+  4. The app is now a `release` build (not debuggable) for `arm64-v8a` only: 20 MB instead of 67. Same key and app id, so it installs over 158. The speed gain is not measured. The build prints the kind, size and key of the app as notices.
+  5. Password boxes: the ab->Bangla / Hindi keys no longer ask Google for words there. Private boxes (`IME_FLAG_NO_PERSONALIZED_LEARNING`): nothing learned, no copied-text list, no AI tidy. The ab->Bangla keys still ask Google in private boxes (they cannot write Bangla without it).
+  6. Phone sound stayed muted when the keyboard was switched while speaking: `onDestroy` runs `unhush`.
+  7. Diary: every "hidden" line says why as far as the signs show (Back, screen off, text box left, or closed while the box was still open), and "came back after ... ms".
+  Wrong lead of 158: the keyboard window's own background is see-through by default, so "putting it back" changed nothing. Her diary of 30 Dec has every timed step fast (20 ms or less on average), so the lag on every key is still NOT explained.
+  Looked at and NOT done: correction by finger position (good for English in a simulation, bad for Banglish); a backspace asks the app 5 questions; backup of her learned words. To raise with her: the repo is public and holds the signing key.

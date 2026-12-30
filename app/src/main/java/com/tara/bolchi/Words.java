@@ -1030,6 +1030,51 @@ public final class Words {
         return w.length() >= 5 && w.matches(".*(bo|bi|chi|cho|che|lam|ben|chhi|chho|chhe)$"); // khabo, korchi, bolcho, gelam
     }
 
+    // assets/banglish.txt (made by tools/banglish/build.py): 45,000 Bengali words as people write them in English letters, sorted, one on a line. Kept as plain bytes: it costs no more memory than the file.
+    private static volatile byte[] bang;
+    private static volatile int[] bangAt;
+
+    public static boolean banglishReady() { return bangAt != null; }
+
+    public static void loadBanglish(InputStream in) throws IOException {
+        java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream(1 << 19);
+        byte[] buf = new byte[1 << 15];
+        try { for (int n; (n = in.read(buf)) > 0; ) b.write(buf, 0, n); } finally { in.close(); }
+        byte[] d = b.toByteArray();
+        int lines = 0;
+        for (byte c : d) if (c == '\n') lines++;
+        int[] at = new int[lines];
+        for (int i = 0, k = 0, from = 0; i < d.length; i++) if (d[i] == '\n') { at[k++] = from; from = i + 1; }
+        bang = d;
+        bangAt = at;
+    }
+
+    /** True for a word of that list ("nijer", "matha", "jor"), or an English word with a Bengali ending on it ("officeer", "teamke"). Auto-correct leaves these alone, whatever stands before them. */
+    public static boolean inBanglish(String w) {
+        int[] at = bangAt;
+        byte[] d = bang;
+        if (w == null || at == null) return false;
+        String l = w.toLowerCase(Locale.ROOT);
+        int n = l.length(), lo = 0, hi = at.length - 1;
+        while (lo <= hi) {
+            int mid = (lo + hi) >>> 1, p = at[mid], i = 0, cmp;
+            while (true) {
+                int c = d[p + i];
+                if (i == n) { cmp = c == '\n' ? 0 : -1; break; }
+                if (c == '\n') { cmp = 1; break; }
+                cmp = l.charAt(i) - c;
+                if (cmp != 0) break;
+                i++;
+            }
+            if (cmp == 0) return true;
+            if (cmp < 0) hi = mid - 1; else lo = mid + 1;
+        }
+        if (rank.containsKey(l)) return false;
+        for (String e : ENDING) if (n >= e.length() + 4 && l.endsWith(e)) { Integer r = rank.get(l.substring(0, n - e.length())); if (r != null && r < 10000) return true; }
+        return false;
+    }
+    private static final String[] ENDING = {"er", "ke", "te", "ta", "tar", "der", "gulo", "guli"};
+
     /** True when the word is Bangla/Hindi written in English letters (so she is not writing English just now). */
     public static boolean isDesi(String w) {
         if (w == null || w.isEmpty()) return false;
@@ -1150,7 +1195,7 @@ public final class Words {
     public static String desiFix(String typed) {
         if (typed == null || typed.length() < 4 || typed.length() > 20) return null;
         String w = typed.toLowerCase(Locale.ROOT);
-        if (DESI.contains(w) || isKept(w) || isContact(w) || rank.containsKey(w) || used(w) >= 3) return null;
+        if (DESI.contains(w) || isKept(w) || isContact(w) || rank.containsKey(w) || used(w) >= 3 || inBanglish(w)) return null;
         int n = w.length();
         float max = n == 4 ? 0.85f : 1.0f, bestCost = 99f;
         float[][] d = new float[n + 1][n + 4];
@@ -1274,6 +1319,7 @@ public final class Words {
         }
         if (DESI.contains(w) || PROTECT.contains(w) || isContact(w) || (!ignoreKept && isKept(w))) return null;   // only words she explicitly kept are left alone
         if (looksBanglish(w) && !rank.containsKey(w) && !FIXED.containsKey(w)) return null;   // Bangla/Hindi in English letters is not an English typo
+        if (!FIXED.containsKey(w) && !PROPER.containsKey(w) && inBanglish(w)) return null;    // "nijer", "matha", "jor": never "nicer", "martha", "joe"
         String f = FIXED.get(w);
         if (f != null) return f.equals(typed) ? null : (f.startsWith("I") ? f : matchCase(typed, f));
         String pn = PROPER.get(w);

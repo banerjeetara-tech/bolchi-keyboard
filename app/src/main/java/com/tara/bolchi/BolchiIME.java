@@ -237,6 +237,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                         swFirst = ((TextView) k).getText().toString();
                         swAdd(ev.getX(idx), ev.getY(idx));
                     }
+                    slipId = swId == -1 && k != null && word.length() > 0 && letterKeys.contains(k) ? id : -1;
+                    slipX = ev.getX(idx); slipY = ev.getY(idx);
                     if (k != null) swAfterDel = k == delKeyView;
                     if (k != null && k != spaceKey) finishHeldSpace();      // fast typing: the next key goes down before the thumb leaves the space bar: the space comes first
                     if (k != null) { heldKeys.put(id, k); sendTo(k, MotionEvent.ACTION_DOWN, ev); }
@@ -264,6 +266,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                     heldKeys.remove(id);
                     if (k != null) sendTo(k, MotionEvent.ACTION_UP, ev);
                     if (id == delId) delId = -1;
+                    if (id == slipId) { slipId = -1; if (k != null && Math.hypot(ev.getX(idx) - slipX, ev.getY(idx) - slipY) > k.getWidth() * 0.75f) slideN++; }
                     if (id == swId) {
                         boolean was = swiping;
                         swId = -1; swiping = false; invalidate();
@@ -280,11 +283,13 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         }
     }
 
+    private int overlapN, slideN;      // for the diary: how often the two faults put right in version 159 would have happened
     private boolean spaceHeld;         // the thumb is on the space bar and its space is not written yet
     private Runnable spaceHold;        // opens the keyboard picker when the space bar is held
 
     private void finishHeldSpace() {
         if (!spaceHeld) return;
+        overlapN++;
         spaceHeld = false;
         if (spaceHold != null) handler.removeCallbacks(spaceHold);
         typeSpaceTimed();
@@ -301,6 +306,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     private final float[] swX = new float[600], swY = new float[600];
     private int swN, swId = -1;
     private boolean swiping;
+    private int slipId = -1;
+    private float slipX, slipY;
     private float swKeyW, swNeed = 0.75f;      // how far a slide must go (in key widths) to count as a swiped word
     private boolean swAfterDel;                // the last key was backspace: a swipe may start on the reopened word
     private String swFirst = "";
@@ -951,7 +958,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             for (String l : prefs().getString("kbEvents", "").split("\n")) if (!l.isEmpty()) events.add(l);
         }
         events.add(new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ENGLISH).format(new java.util.Date()) + " " + what);
-        while (events.size() > 12) events.remove(0);
+        while (events.size() > 16) events.remove(0);
         notesDirty = true;
     }
 
@@ -1069,6 +1076,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (!Words.ready || !SpokenEnglish.ready()) new Thread(new Runnable() { @Override public void run() {
             try { if (!SpokenEnglish.ready()) SpokenEnglish.load(getAssets().open("spoken.txt")); } catch (Throwable t) { saveProblem(t); }     // English words inside Bengali speech
             if (Words.ready) return;
+            try { if (!Words.banglishReady()) Words.loadBanglish(getAssets().open("banglish.txt")); } catch (Throwable t) { saveProblem(t); }     // before the word list: no Banglish word is ever changed for want of it
             try { Words.load(getAssets().open("words.txt")); } catch (Throwable t) { saveProblem(t); }
             try {
                 // once: forget the typos that older versions had saved as "her words" (they blocked auto-correct for good)
@@ -1377,9 +1385,12 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 + (spaceN > 0 ? ", space " + (spaceSum / spaceN) + " ms (worst " + spaceMax + ")" : "")
                 + (frameN > 0 ? ", drawing " + (frameSum / frameN) + " ms a frame (worst " + frameMax + ", slow " + frameSlow + " of " + frameN + ")" : "")
                 + (appN > 0 ? ", app took the letter after " + (appSum / appN) + " ms (worst " + appMax + ")" : "")
+                + (overlapN > 0 ? ", " + overlapN + " spaces pressed together with the next key" : "")
+                + (slideN > 0 ? ", " + slideN + " small slides ignored" : "")
                 + memoryLine()
                 + (winLook.isEmpty() ? "" : ", window " + winLook));
         keyN = lagSum = lagMax = workSum = workMax = rowN = rowSum = rowMax = spaceN = spaceSum = spaceMax = 0;
+        overlapN = slideN = 0;
         frameN = frameSum = frameMax = frameSlow = appN = appSum = appMax = commitAt = 0;
         slipSave();
     }
@@ -2322,7 +2333,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             for (String tok : said.trim().split("\\s+")) {
                 String w = bare(tok);
                 if (w.length() < 4 || !w.matches("[a-z']+") || suspectWords.contains(w)) continue;
-                if (Words.inDictionary(w) || Words.known(w) || Words.isDesi(w) || desiWithEnding(w)) continue;
+                if (Words.inDictionary(w) || Words.known(w) || Words.isDesi(w) || Words.inBanglish(w) || desiWithEnding(w)) continue;
                 List<String> c = new ArrayList<>();
                 for (String e : heardAlternatives(w)) if (Words.inDictionary(e) && !c.contains(e)) c.add(e);
                 // A word is pointed at only with a real sign that it was meant as English: the phone itself also heard an English word there, or the
@@ -4525,6 +4536,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
         try { startBox(info, restarting); } catch (Throwable t) { saveProblem(t); }
+        try { noteBack(); } catch (Throwable ignored) { /* a note only */ }
     }
 
     private void startBox(EditorInfo info, boolean restarting) {
@@ -5338,8 +5350,44 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         }
     }
 
+    // ---------- who closed the keyboard: Android does not say it, so the signs around it are written in the diary ----------
+    private long backAt, boxLeftAt, hiddenAt;
+    private String hiddenApp = "";
+
+    @Override
+    public boolean onKeyDown(int code, android.view.KeyEvent ev) {
+        if (code == android.view.KeyEvent.KEYCODE_BACK) backAt = android.os.SystemClock.uptimeMillis();
+        return super.onKeyDown(code, ev);
+    }
+
+    @Override
+    public void onFinishInput() {
+        boxLeftAt = android.os.SystemClock.uptimeMillis();
+        super.onFinishInput();
+    }
+
+    private String whyHidden() {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (backAt != 0 && now - backAt < 1500) return "Back was pressed";
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (pm != null && !pm.isInteractive()) return "the screen went off";
+        } catch (Throwable ignored) { /* the other signs then */ }
+        if (boxLeftAt != 0 && now - boxLeftAt < 1500) return "the text box or the app was left";
+        return "closed by the app or by Android, the text box was still open";
+    }
+
+    /** The keyboard is on the screen again: a quick return means nobody wanted it closed. */
+    private void noteBack() {
+        if (hiddenAt == 0) return;
+        long d = android.os.SystemClock.uptimeMillis() - hiddenAt;
+        hiddenAt = 0;
+        if (d < 5000 && hiddenApp.equals(curApp)) noteEvent("came back after " + d + " ms");
+    }
+
     @Override
     public void onFinishInputView(boolean finishingInput) {
+        if (finishingInput) boxLeftAt = android.os.SystemClock.uptimeMillis();
         try { leaveBox(); } catch (Throwable t) { saveProblem(t); }
         super.onFinishInputView(finishingInput);
     }
@@ -5349,7 +5397,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         super.onWindowHidden();
         try {
             long since = System.currentTimeMillis() - lastTypeAt;
-            noteEvent("hidden in " + curApp + (since < 5000 ? ", " + since + " ms after a key" : ""));
+            noteEvent("hidden in " + curApp + (since < 5000 ? ", " + since + " ms after a key" : "") + ": " + whyHidden());
+            hiddenAt = android.os.SystemClock.uptimeMillis();
+            hiddenApp = curApp;
             flushNotes();
         } catch (Throwable ignored) { /* a help only */ }
     }

@@ -1,0 +1,2 @@
+import com.tara.bolchi.*; import java.io.*; import java.nio.file.*; import java.util.*;
+public class Dump { public static void main(String[] a) throws Exception { SpokenEnglish.load(new FileInputStream(a[0]+"/spoken.txt")); PrintWriter o=new PrintWriter(a[2],"UTF-8"); for(String w:Files.readAllLines(Paths.get(a[1]))){ String[] e=SpokenEnglish.of(w); o.println(w+"\t"+Translit.toBanglish(w)+"\t"+(e==null?"":e[0]));} o.close(); } }
