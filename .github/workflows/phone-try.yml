@@ -1,0 +1,19 @@
+name: Try public files on a pretend phone
+on:
+  push:
+    branches: [ccr-new-key]
+permissions:
+  contents: read
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
+      - run: |
+          R=https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download
+          curl -sSfLo 161.apk $R/build-281/bolchi-keyboard.apk; curl -sSfLo 162.apk $R/build-287/bolchi-keyboard.apk
+      - run: bash signing/phone.sh start
+      - run: bash signing/phone.sh update 161.apk 162.apk
