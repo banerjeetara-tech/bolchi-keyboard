@@ -15,7 +15,7 @@ public final class Smart {
 
     public static final String REMIND = "remind", EDIT = "edit", LIST = "list", SUM = "sum", DATE = "date", DAY = "day", AMOUNT = "amount", ID = "id", LEARN = "learn", GREET = "greet",
             TOTAL = "total", SPLIT = "split", PAY = "pay", EMI = "emi", HOURS = "hours", ABROAD = "abroad", CONTACT = "contact",
-            LOST = "lost", GIST = "gist", READ = "read", MEAN = "mean", ASK = "ask", PHOTO = "photo", VOICE = "voice", WHOM = "whom", KEEP = "keep", LIKE = "like", TRAIN = "train";
+            LOST = "lost", GIST = "gist", READ = "read", MEAN = "mean", ASK = "ask", PHOTO = "photo", VOICE = "voice", WHOM = "whom", KEEP = "keep", LIKE = "like", TRAIN = "train", HANDS = "hands";
 
     /** One thing to tap. `cut` letters before the cursor are replaced by `put`; or the whole box by `whole`; or `at` goes to the calendar. */
     public static final class Chip {

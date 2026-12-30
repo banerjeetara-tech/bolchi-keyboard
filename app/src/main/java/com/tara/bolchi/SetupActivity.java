@@ -417,7 +417,8 @@ public class SetupActivity extends Activity {
                 {Smart.LOST, "Brings back a message left unsent (kept on this phone only, 6 hours)"}, {Smart.MEAN, "Bengali meaning of an English word you tap"}, {Smart.GIST, "Sums up a copied message (sent to your AI service when you tap)"},
                 {Smart.ASK, "Answers a question (sent to your AI service when you tap)"}, {Smart.READ, "Reads a message aloud"}, {Smart.PHOTO, "Words from a photo"}, {Smart.VOICE, "Writes out a shared voice note (sent to your AI service when you tap)"},
                 {Smart.WHOM, "Rahul ke bolo ...: opens the WhatsApp chat with your message (sent to your AI service when you tap)"}, {Smart.KEEP, "Remembers what you tell it (mone rakho ...), on this phone only"},
-                {Smart.LIKE, "Reply as me, from a chat screenshot (sent to your AI service when you tap)"}, {Smart.TRAIN, "Corrects the words you taught it with your voice"}};
+                {Smart.LIKE, "Reply as me, from a chat screenshot (sent to your AI service when you tap)"}, {Smart.TRAIN, "Corrects the words you taught it with your voice"},
+                {Smart.HANDS, "Hands free WhatsApp (does nothing until you switch it on under \u2728)"}};
         for (final String[] sm : smart) {
             final TextView sw = text("", 15, INK);
             sw.setBackground(box(CARD, LINE, 12));

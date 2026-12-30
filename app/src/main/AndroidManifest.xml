@@ -6,6 +6,11 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Hands free: only while she has it switched on -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- A helper library adds a permission of Bolchi's own that Bolchi never uses. It must stay out: Android then refuses the
          change to the new update key ("App not installed", version 162 on Tara's phone), because the old key has no right to it. -->
@@ -94,6 +99,26 @@
                 <data android:mimeType="audio/*" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".HandsFreeActivity"
+            android:exported="false"
+            android:label="Hands free WhatsApp" />
+
+        <service
+            android:name=".HandsFreeRun"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <service
+            android:name=".HandsFreeEar"
+            android:exported="true"
+            android:label="Bolchi hands free (WhatsApp messages)"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
 
         <provider
             android:name=".ShotProvider"
