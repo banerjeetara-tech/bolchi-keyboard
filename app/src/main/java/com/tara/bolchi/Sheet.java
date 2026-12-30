@@ -1,8 +1,12 @@
 package com.tara.bolchi;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Matrix;
 import android.graphics.drawable.GradientDrawable;
+import android.media.ExifInterface;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -10,6 +14,9 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 
 /** The look shared by Bolchi's small screens (photo, voice note, guide): the same colours and buttons as the setup screen. */
 abstract class Sheet extends Activity {
@@ -91,5 +98,35 @@ abstract class Sheet extends Activity {
         int n;
         while ((n = in.read(buf)) > 0) { b.write(buf, 0, n); if (b.size() > most) return null; }
         return b.toByteArray();
+    }
+
+    /** The picture the right way up and at most 1600 dots long: enough to read, quick to send. */
+    static byte[] small(android.content.Context c, android.net.Uri p) throws Exception {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        try (InputStream in = c.getContentResolver().openInputStream(p)) { BitmapFactory.decodeStream(in, null, o); }
+        int big = Math.max(o.outWidth, o.outHeight);
+        if (big <= 0) throw new Converter.UserMessage("This picture cannot be opened");
+        o = new BitmapFactory.Options();
+        o.inSampleSize = 1;
+        while (big / (o.inSampleSize * 2) >= 1600) o.inSampleSize *= 2;
+        Bitmap b;
+        try (InputStream in = c.getContentResolver().openInputStream(p)) { b = BitmapFactory.decodeStream(in, null, o); }
+        if (b == null) throw new Converter.UserMessage("This picture cannot be opened");
+        int turn = 0;
+        try (InputStream in = c.getContentResolver().openInputStream(p)) {
+            int e = new ExifInterface(in).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1);
+            turn = e == ExifInterface.ORIENTATION_ROTATE_90 ? 90 : e == ExifInterface.ORIENTATION_ROTATE_180 ? 180 : e == ExifInterface.ORIENTATION_ROTATE_270 ? 270 : 0;
+        } catch (Throwable ignored) { /* no turning mark in the picture */ }
+        float f = Math.min(1f, 1600f / Math.max(b.getWidth(), b.getHeight()));
+        if (f < 1f || turn != 0) {
+            Matrix m = new Matrix();
+            m.postScale(f, f);
+            m.postRotate(turn);
+            b = Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true);
+        }
+        ByteArrayOutputStream s = new ByteArrayOutputStream();
+        b.compress(Bitmap.CompressFormat.JPEG, 85, s);
+        return s.toByteArray();
     }
 }

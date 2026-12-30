@@ -2853,7 +2853,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             int[] cur = new int[1];
             String all = boxText(ic, cur);
             if (all == null || cur[0] != all.length() || !all.endsWith(said)) return;
-            Smart.Offer o = Smart.spoken(all.substring(0, all.length() - said.length()), said, smartOff);
+            Smart.Offer o = toldOffer(said);
+            if (o == null) o = Smart.spoken(all.substring(0, all.length() - said.length()), said, smartOff);
             if (o == null) return;
             clearRepair();
             spokenOffer = o;
@@ -2960,8 +2961,175 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     }
     private static final java.util.concurrent.ExecutorService lostWriter = java.util.concurrent.Executors.newSingleThreadExecutor();
 
+    // ---------- version 163: "Rahul ke bolo ..." and "mone rakho ..." (Tara, 31 Dec: "1 Tell it whom to message", "7 Bolchi remembers") ----------
+    // Both are only offers above the keys: an order to Bolchi can just as well be an ordinary message to somebody, so nothing happens before she taps, and typing on is always right.
+    private volatile WhomTo.Book contactBook;         // phone book names that have a number, memory only
+    private String toldNo = "";                       // the sentence she said no to
+    private Smart.Offer toldNext;                     // the second question ("which number?"), as long as the sentence stands
+    private String toldFor = "";
+    private int tellJob;
+
+    /** Where the last sentence of a text starts. */
+    private static int lastSentence(String t) {
+        int e = t.length();
+        while (e > 0 && !Character.isLetterOrDigit(t.charAt(e - 1))) e--;
+        int s = 0;
+        for (int i = 0; i < e; i++) {
+            char c = t.charAt(i);
+            if (c == '\n' || (c == '.' || c == '?' || c == '!' || c == '\u0964') && i + 1 < e && Character.isWhitespace(t.charAt(i + 1)) && !(c == '.' && i > 1 && i < 200 && t.substring(Math.max(0, i - 3), i).matches("(?i).*\\b(dr|mr|mrs|ms|rs|st|no)"))) s = i + 1;
+        }
+        while (s < e && Character.isWhitespace(t.charAt(s))) s++;
+        return s;
+    }
+
+    private Smart.Offer toldOffer(final String t) {
+        if (noFix || privateBox || t.length() < 8) return null;
+        boolean whom = contactBook != null && Smart.on(smartOff, Smart.WHOM), keep = Smart.on(smartOff, Smart.KEEP);
+        if (!whom && !keep) return null;
+        int from = lastSentence(t);
+        String s = t.substring(from).trim();
+        if (s.length() < 6 || !toldNo.isEmpty() && s.startsWith(toldNo)) return null;
+        if (toldNext != null) { if (s.equals(toldFor)) return toldNext; toldNext = null; }
+        String roman = hasBengali(s) || hasDevanagari(s) ? Train.letters(s) : s;
+        if (whom) {
+            WhomTo.Hit h = WhomTo.find(roman, contactBook);
+            if (h != null) return whomOffer(t, s, h);
+        }
+        return keep ? keepOffer(t, from, s, roman) : null;
+    }
+
+    private Smart.Chip toldCross(final String s) { return Smart.Chip.run("\u2715", new Runnable() { @Override public void run() { toldNo = s.replaceAll("[\\s.?!\u0964]+$", ""); toldNext = null; dropSpokenOffer(); paintSugs(); } }); }
+
+    private Smart.Offer whomOffer(String t, final String s, WhomTo.Hit h) {
+        final boolean ai = Converter.hasOwn(prefs().getString("aikey", ""));
+        Smart.Offer o = new Smart.Offer(Smart.WHOM, t).read(ai ? "AI writes it to:" : "Write it to:");
+        for (final String name : h.names) o.chips.add(Smart.Chip.run(name, new Runnable() { @Override public void run() { whichNumber(name, s, ai); } }));
+        if (ai && h.names.size() == 1) o.chips.add(Smart.Chip.run("In my words, no AI", new Runnable() { @Override public void run() { whichNumber(h.names.get(0), s, false); } }));
+        o.chips.add(toldCross(s));
+        return o;
+    }
+
+    private void whichNumber(final String name, final String s, final boolean ai) {
+        final List<String> ok = new ArrayList<>();
+        List<String> all = contactNums.get(name);
+        if (all != null) for (String n : all) { String d = WhomTo.number(n); if (d != null && !ok.contains(d)) ok.add(d); }
+        if (ok.size() < 2) { tell(name, ok.isEmpty() ? "" : ok.get(0), s, ai); return; }
+        Smart.Offer o = new Smart.Offer(Smart.WHOM, s).read(name + ":");
+        for (final String d : ok) o.chips.add(Smart.Chip.run("+" + d, new Runnable() { @Override public void run() { tell(name, d, s, ai); } }));
+        o.chips.add(toldCross(s));
+        dropSpokenOffer();
+        toldNext = o;
+        toldFor = s;
+        showOffer(o);
+    }
+
+    /** The order as it stands in the box now: {where it starts, what is to be said}; null when it is not there any more. */
+    private Object[] order(String name) {
+        InputConnection ic = getCurrentInputConnection();
+        int[] cur = new int[1];
+        String all = ic == null ? null : boxText(ic, cur);
+        if (all == null || contactBook == null) return null;
+        String b = all.substring(0, cur[0]);
+        int from = lastSentence(b);
+        String s = b.substring(from).trim();
+        WhomTo.Hit h = WhomTo.find(hasBengali(s) || hasDevanagari(s) ? Train.letters(s) : s, contactBook);
+        return h == null || !h.names.contains(name) ? null : new Object[]{from, h.say};
+    }
+
+    private void tell(final String name, final String number, String s, boolean ai) {
+        dropSpokenOffer();
+        toldNext = null;
+        if (listening) stopListening(null);
+        Object[] o = order(name);
+        if (o == null) { flashSpace("The text has changed"); paintSugs(); return; }
+        final String say = (String) o[1];
+        if (!ai) { openChat(name, number, Character.toUpperCase(say.charAt(0)) + say.substring(1)); return; }
+        final String key = prefs().getString("aikey", ""), how = Smart.on(smartOff, Smart.LIKE) ? LikeActivity.samples(this) : "";
+        final int j = ++tellJob;
+        Smart.Offer w = new Smart.Offer(Smart.WHOM, s).read("Writing to " + name + "\u2026");
+        toldNext = w;
+        toldFor = s;
+        showOffer(w);
+        new Thread(new Runnable() { @Override public void run() {
+            String r = null, bad = null;
+            try { r = AiHelp.message(name, say, how, key); } catch (Throwable t) { if (!(t instanceof Converter.UserMessage)) saveProblem(t); bad = AiHelp.why(t); }
+            final String out = r, why = bad;
+            handler.post(new Runnable() { @Override public void run() {
+                if (j != tellJob) return;
+                toldNext = null;
+                Object[] now = order(name);
+                if (now == null || !say.equals(now[1])) { paintSugs(); return; }             // she went on writing, or another box is open
+                if (why != null) { flashSpace(why); paintSugs(); return; }
+                if (out == null) flashSpace("In your own words: the AI changed them too much");
+                openChat(name, number, out != null ? out : Character.toUpperCase(say.charAt(0)) + say.substring(1));
+            } });
+        } }).start();
+    }
+
+    /** Opens the chat with the message in its box. She reads it and taps Send herself; nothing is sent from here. The order goes out of the box it was given in. */
+    private void openChat(String name, String number, String message) {
+        Object[] o = order(name);
+        for (String app : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) {
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + number + "?text=" + Uri.encode(message)));      // without a number WhatsApp asks whom to
+                i.setPackage(app);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                if (o != null) cutOut((Integer) o[0]);
+                return;
+            } catch (android.content.ActivityNotFoundException e) { /* the other WhatsApp */ }
+        }
+        flashSpace("WhatsApp did not open");
+        paintSugs();
+    }
+
+    /** Takes out what stands from `from` to the cursor; backspace right after brings it back. */
+    private void cutOut(int from) {
+        InputConnection ic = getCurrentInputConnection();
+        int[] cur = new int[1];
+        String old = ic == null ? null : boxText(ic, cur);
+        if (old == null || from > cur[0]) return;
+        ic.deleteSurroundingText(cur[0] - from, 0);
+        afterOffer(old, old.substring(0, from) + old.substring(cur[0]), cur[0], from);
+    }
+
+    private Smart.Offer keepOffer(final String t, final int from, final String s, String roman) {
+        final Facts facts = FactsActivity.facts(this);
+        final String f = Facts.asked(roman);
+        if (f != null) {
+            if (Facts.secret(f)) { Smart.Offer o = new Smart.Offer(Smart.KEEP, t).read("Not kept: this is no safe place for passwords or bank numbers"); o.chips.add(toldCross(s)); return o; }
+            Smart.Offer o = new Smart.Offer(Smart.KEEP, t);
+            o.chips.add(Smart.Chip.run("Remember \u201C" + start(f, 34) + "\u201D", new Runnable() { @Override public void run() {
+                InputConnection ic = getCurrentInputConnection();
+                int[] cur = new int[1];
+                String all = ic == null ? null : boxText(ic, cur);
+                int at = all == null ? -1 : lastSentence(all.substring(0, cur[0]));
+                String now = at < 0 ? null : all.substring(at, cur[0]).trim(), fact = now == null ? null : Facts.asked(hasBengali(now) || hasDevanagari(now) ? Train.letters(now) : now);
+                if (fact == null || Facts.secret(fact)) { flashSpace("The text has changed"); paintSugs(); return; }
+                if (listening) stopListening(null);
+                facts.keep(fact, System.currentTimeMillis());
+                FactsActivity.save(BolchiIME.this);
+                cutOut(at);
+                flashSpace("Bolchi remembers it");
+            } }));
+            o.chips.add(toldCross(s));
+            return o;
+        }
+        final String[] a = facts.answer(roman);
+        if (a == null) return null;
+        Smart.Offer o = new Smart.Offer(Smart.KEEP, t).read("You told me:");
+        boolean asked = a[2].equals("?");
+        o.chips.add(Smart.Chip.write(start(a[0], 40), asked ? t.length() - from : 0, (asked ? "" : " ") + a[0] + " "));
+        final java.util.Calendar day = Facts.day(a[0], java.util.Calendar.getInstance());
+        if (day != null) o.chips.add(Smart.Chip.run("Remind me", new Runnable() { @Override public void run() { day.set(java.util.Calendar.HOUR_OF_DAY, 9); addToCalendar(day, a[1]); } }));
+        o.chips.add(toldCross(s));
+        return o;
+    }
+
     /** Offers that wait for the right box: a lost message, words from a photo. */
     private Smart.Offer waitingOffer(String t) {
+        Smart.Offer told = toldOffer(t);
+        if (told != null) return told;
         final String[] h = Handoff.waiting();
         if (h != null && lastTypeAt < Handoff.since()) {            // once she types it waits on the tools page instead
             Smart.Offer o = new Smart.Offer(Smart.PHOTO, t).read(h[0]);
@@ -3099,6 +3267,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (Smart.on(smartOff, Smart.ASK)) tool(into, "\u2753", "Answer my question", "Type it in the box first. It goes to your AI service when you tap.", new Runnable() { @Override public void run() { ask(); } });
         if (Smart.on(smartOff, Smart.READ) && !talking) tool(into, "\uD83D\uDD0A", "Read aloud", "Your message, or the copied one when the box is empty. Banglish goes to Google first.", new Runnable() { @Override public void run() { aloud(); } });
         if (Smart.on(smartOff, Smart.PHOTO)) tool(into, "\uD83D\uDCF7", "Take words from a photo", "A bill, a notice, a visiting card.", new Runnable() { @Override public void run() { open(PhotoActivity.class); } });
+        if (Smart.on(smartOff, Smart.LIKE)) tool(into, "\u270D", "Reply as me", "From a screenshot of the chat. It goes to your AI only when you tap Send there.", new Runnable() { @Override public void run() { open(LikeActivity.class); } });
+        if (Smart.on(smartOff, Smart.KEEP)) tool(into, "\uD83D\uDCCC", "What Bolchi remembers", "Your list: read it, add to it, take out.", new Runnable() { @Override public void run() { open(FactsActivity.class); } });
+        if (Smart.on(smartOff, Smart.TRAIN)) tool(into, "\uD83C\uDFA4", "Teach Bolchi my voice", "Read 40 short lines aloud, about 5 minutes.", new Runnable() { @Override public void run() { open(TrainActivity.class); } });
         tool(into, "\uD83D\uDCD6", "How to use Bolchi", "Every smart feature with one example.", new Runnable() { @Override public void run() { open(GuideActivity.class); } });
         if (!Smart.on(smartOff, Smart.LOST)) return;
         List<Lost.Text> l = lost.all(System.currentTimeMillis());
@@ -3496,6 +3667,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                         if (!dup && l.size() < 3) l.add(num);
                     }
                     contactNums = nm;
+                    contactBook = new WhomTo.Book(nm.keySet());
                 } catch (Throwable ignored) {
                     // no numbers: the names still work
                 } finally {
@@ -5513,6 +5685,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (mode == MODE_BN) out = voiceScript[0] ? SpokenEnglish.mixed(heard) : latin(Translit.toBanglish(heard), "Bangla tab");      // Bengali letters: the English words still come out in English
         else if (mode == MODE_HI) out = voiceScript[1] ? heard : latin(HindiTranslit.toHinglish(heard), "Hindi tab");
         else out = latin(heard, "English tab");
+        if (Smart.on(smartOff, Smart.TRAIN)) {
+            if (!Train.loaded()) Train.load(prefs().getString("trainFix", ""));
+            out = Train.apply(out);                   // the words she taught it by reading aloud
+        }
         return applyVoiceFix(out);
     }
 
@@ -5576,6 +5752,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             String w = bare(wrong), r = right == null ? "" : right.trim();
             if (w.length() < 2 || r.isEmpty() || w.equalsIgnoreCase(r)) return;
             java.util.HashMap<String, String> m = voiceFixMap();
+            if (!Train.loaded()) Train.load(prefs().getString("trainFix", ""));
+            java.util.Map<String, String> taught = Train.all();
+            if (taught.remove(w) != null) { prefs().edit().putString("trainFix", Train.save(taught)).apply(); Train.load(Train.save(taught)); }       // what she corrects by hand counts more
             m.remove(w);
             m.put(w, r);
             StringBuilder b = new StringBuilder();

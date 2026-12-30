@@ -1,0 +1,177 @@
+package com.tara.bolchi;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * "mone rakho Rina didi anniversary 14 Feb" is kept, and "Rina didi anniversary kobe" weeks later gives "14 Feb". On the phone only (a file that is not backed up). Pure Java, no internet, no AI:
+ * the answer is always her own words, never a guess.
+ */
+final class Facts {
+    static final int MOST = 300;
+
+    static final class Fact { String text; long at; }
+
+    private final List<Fact> list = new ArrayList<>();
+    private final List<List<String>> words = new ArrayList<>();        // of each fact, small letters
+
+    private static final Pattern KEEP = Pattern.compile("^\\s*(?:please\\s+|ektu\\s+|eta\\s+|ye\\s+)?(?:mone\\s+(?:rakho|rekho|rakhbe|rakh|rakhis)|remember(?:\\s+that)?|yaad\\s+(?:rakho|rakhna)|note\\s+(?:rakho|koro|kore\\s+rakho))\\b[\\s,:-]*(?:je\\s+|ki\\s+|that\\s+)?(.+)$", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+    private static final Set<String> ASKS = new HashSet<>(Arrays.asList(("kobe koto kota kothay kothai kon ki ke kar kab kahan kitna kitne kya kaun when where what which who whose how much many bolo janao").split(" ")));
+    private static final Set<String> SMALL = new HashSet<>(Arrays.asList(("is are was the a an of on at in to for er r ta ti te ke holo hocche hochhe chilo ache achhe hai hain ka ki ke my amar tar his her its and ar o == = - : , ? je that").split(" ")));
+
+    /** What she wants kept, or null. */
+    static String asked(String line) {
+        if (line == null || line.length() > 400) return null;
+        Matcher m = KEEP.matcher(line);
+        if (!m.matches()) return null;
+        String f = m.group(1).trim().replaceAll("[\\s.\u0964]+$", "");
+        // "remember me?", "mone rakho kintu": nothing to look up later
+        if (f.matches("(?is)(to|kintu|na|me|this|it|when|how)\\b.*") || f.matches("(?is).*\\b(aaj|aj|kal|kalke|porshu|porsu|parso|today|tomorrow|tonight|yesterday|next (week|month)|this (week|month)|ekhon|now)\\b.*")) return null;      // "kal" means nothing weeks later: the reminder takes those
+        return split(f).size() >= 2 && !f.endsWith("?") && content(split(f)).size() >= 2 ? f : null;
+    }
+
+    /** Passwords, codes, card, Aadhaar and account numbers are not kept: this is a notebook, not a safe. */
+    static boolean secret(String f) {
+        String l = f.toLowerCase(Locale.ROOT);
+        if (l.matches("(?s).*\\b(password|passcode|pwd|pin(?!\\s*code)|otp|cvv|cvc|upi pin|net ?banking|login|account (no|number)|a/c|ifsc|card (no|number)|credit card|debit card|aadhaar|aadhar|adhar)\\b.*")) return true;
+        Matcher m = Pattern.compile("(?<![\\d+])\\d(?:[ -]?\\d){11,18}(?!\\d)").matcher(f);
+        while (m.find()) { String d = m.group().replaceAll("\\D", ""); if (!(d.length() == 12 && d.startsWith("91"))) return true; }
+        return false;
+    }
+
+    synchronized void keep(String f, long now) {
+        List<String> w = split(f);
+        // the same thing said again with another answer ("... 15 Feb"): the newer one counts
+        for (int i = list.size() - 1; i >= 0; i--) if (names(words.get(i)).equals(names(w)) && !names(w).isEmpty()) { list.remove(i); words.remove(i); }
+        Fact x = new Fact();
+        x.text = f;
+        x.at = now;
+        list.add(0, x);
+        words.add(0, w);
+        while (list.size() > MOST) { list.remove(list.size() - 1); words.remove(words.size() - 1); }
+    }
+
+    synchronized void drop(Fact f) { int i = list.indexOf(f); if (i >= 0) { list.remove(i); words.remove(i); } }
+    synchronized List<Fact> all() { return new ArrayList<>(list); }
+    synchronized boolean isEmpty() { return list.isEmpty(); }
+
+    /** {answer, the whole fact, "?" when she asked with a question word} for a line she is writing, or null. All that she names must be in the fact, and the fact must say more than she wrote. */
+    synchronized String[] answer(String line) {
+        if (list.isEmpty() || line == null) return null;
+        String q = line.trim();
+        if (q.length() < 4 || q.length() > 90) return null;
+        List<String> ws = split(q);
+        if (ws.size() < 2 || ws.size() > 9) return null;
+        boolean asks = q.endsWith("?");
+        List<String> want = new ArrayList<>();
+        for (String w : ws) if (ASKS.contains(w)) asks = true; else if (!SMALL.contains(w)) want.add(w);
+        if (want.size() < 2) return null;
+        int best = -1;
+        for (int i = 0; i < list.size(); i++) {
+            List<String> have = words.get(i);
+            boolean all = true;
+            for (String w : want) if (at(have, w) < 0 && !(want.size() > 1 && w.matches("number|nambar|no|phone|mobile") && have.toString().replaceAll("[^0-9]", "").length() >= 5)) { all = false; break; }
+            if (!all) continue;
+            if (!asks && names(have).size() != want.size()) continue;            // without a question word: only when she wrote all of its name ("Rina didi anniversary")
+            if (best >= 0) return null;                                          // two facts fit: no guess
+            best = i;
+        }
+        if (best < 0) return null;
+        String a = rest(list.get(best).text, want);
+        return a.isEmpty() ? null : new String[]{a, list.get(best).text, asks ? "?" : ""};
+    }
+
+    /** The fact without the words she already wrote: "Rina didi anniversary 14 Feb" - "Rina didi anniversary" = "14 Feb". The first or the last piece that is left in one go; the whole fact when it falls apart. */
+    static String rest(String fact, List<String> want) {
+        String[] raw = fact.trim().split("\\s+");
+        int n = raw.length;
+        boolean[] out = new boolean[n];
+        for (int i = 0; i < n; i++) { String w = bare(raw[i]); out[i] = SMALL.contains(w) || w.isEmpty() || at(want, w) >= 0 || isIn(want, w); }
+        int from = -1, to = -1;
+        for (int i = 0; i < n; i++) if (!out[i]) { if (from < 0) from = i; to = i; }
+        if (from < 0) return "";
+        for (int i = from; i <= to; i++) if (out[i] && !SMALL.contains(bare(raw[i])) && !bare(raw[i]).isEmpty()) return fact.trim();
+        StringBuilder b = new StringBuilder();
+        for (int i = from; i <= to; i++) b.append(b.length() > 0 ? " " : "").append(raw[i]);
+        return b.toString().replaceAll("^[\\s=:,-]+|[\\s=:,.-]+$", "");
+    }
+
+    /** The naming words of a fact: what stands before its first number or date, else all but its last two words. */
+    private static List<String> names(List<String> w) {
+        List<String> c = content(w), out = new ArrayList<>();
+        for (String x : c) { if (x.matches(".*\\d.*") || x.matches(MONTH)) break; out.add(x); }
+        if (out.size() == c.size()) out = c.size() > 3 ? new ArrayList<>(c.subList(0, c.size() - 2)) : c.size() > 1 ? new ArrayList<>(c.subList(0, c.size() - 1)) : c;
+        return out;
+    }
+
+    static final String MONTH = "jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?";
+
+    /** The next time a day named in the answer comes round ("14 Feb"), for the calendar; null when it names none. */
+    static Calendar day(String a, Calendar now) {
+        Matcher m = Pattern.compile("(?i)\\b(?:(\\d{1,2})(?:st|nd|rd|th)?\\s+(" + MONTH + ")|(" + MONTH + ")\\s+(\\d{1,2}))\\b(?:,?\\s+(\\d{4}))?").matcher(a);
+        if (!m.find()) return null;
+        String d = null, mo = null, y = null;
+        for (int i = 1; i <= m.groupCount(); i++) {
+            String g = m.group(i);
+            if (g == null) continue;
+            if (g.matches("\\d{1,2}")) d = g; else if (g.matches("\\d{4}")) y = g; else if (mo == null) mo = g;
+        }
+        if (d == null || mo == null) return null;
+        int month = "janfebmaraprmayjunjulaugsepoctnovdec".indexOf(mo.substring(0, 3).toLowerCase(Locale.ROOT)) / 3;
+        Calendar c = (Calendar) now.clone();
+        c.setLenient(false);
+        try {
+            c.set(y != null ? Integer.parseInt(y) : now.get(Calendar.YEAR), month, Integer.parseInt(d), 0, 0, 0);
+            c.set(Calendar.MILLISECOND, 0);
+            c.getTimeInMillis();
+            Calendar today = (Calendar) now.clone();
+            today.set(Calendar.HOUR_OF_DAY, 0); today.set(Calendar.MINUTE, 0); today.set(Calendar.SECOND, 0); today.set(Calendar.MILLISECOND, 0);
+            if (c.before(today)) { c.set(Calendar.YEAR, now.get(Calendar.YEAR)); if (c.before(today)) c.set(Calendar.YEAR, now.get(Calendar.YEAR) + 1); c.getTimeInMillis(); }      // a birthday "14 Feb 1990" comes every year
+            return c;
+        } catch (IllegalArgumentException e) { return null; }
+    }
+
+    private static List<String> split(String t) {
+        List<String> l = new ArrayList<>();
+        for (String x : t.toLowerCase(Locale.ROOT).split("[\\s,;:=?!\u0964]+")) { String w = bare(x); if (!w.isEmpty()) l.add(w); }
+        return l;
+    }
+
+    private static List<String> content(List<String> w) { List<String> l = new ArrayList<>(); for (String x : w) if (!SMALL.contains(x) && !ASKS.contains(x)) l.add(x); return l; }
+
+    private static String bare(String x) { return x.toLowerCase(Locale.ROOT).replaceAll("^[^\\p{L}\\p{N}+]+|[^\\p{L}\\p{N}]+$", "").replaceAll("'(s|er|r)$", ""); }
+
+    private static int at(List<String> have, String w) { for (int i = 0; i < have.size(); i++) if (same(have.get(i), w)) return i; return -1; }
+    private static boolean isIn(List<String> want, String w) { return at(want, w) >= 0; }
+
+    /** The same word, also with a Bengali ending: "Rinar", "anniversaryta", "didir". */
+    private static boolean same(String a, String b) {
+        if (a.equals(b)) return true;
+        if (a.matches(".*\\d.*") || b.matches(".*\\d.*")) return false;
+        String s = a.length() < b.length() ? a : b, l = s == a ? b : a;
+        return s.length() >= 3 && l.startsWith(s) && l.substring(s.length()).matches("s|er|r|ta|ti|te|ke|tar|der|ra|o");
+    }
+
+    synchronized String save() {
+        try { JSONArray a = new JSONArray(); for (Fact f : list) a.put(new JSONObject().put("t", f.text).put("w", f.at)); return a.toString(); } catch (Exception e) { return "[]"; }
+    }
+
+    synchronized void load(String s) {
+        list.clear();
+        words.clear();
+        try {
+            JSONArray a = new JSONArray(s);
+            for (int i = 0; i < a.length() && i < MOST; i++) { Fact f = new Fact(); f.text = a.getJSONObject(i).getString("t"); f.at = a.getJSONObject(i).getLong("w"); list.add(f); words.add(split(f.text)); }
+        } catch (Exception e) { list.clear(); words.clear(); }
+    }
+}

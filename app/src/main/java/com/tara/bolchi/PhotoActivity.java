@@ -2,10 +2,6 @@ package com.tara.bolchi;
 
 import android.content.ClipData;
 import android.content.Intent;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Matrix;
-import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
@@ -13,8 +9,6 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
 
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
 
 /** "Words from a photo": the phone's own camera or picture chooser, so Bolchi needs no camera or gallery permission. English is read on the phone; Bengali or Hindi only by her AI service, after a tap that says so. */
 public class PhotoActivity extends Sheet {
@@ -105,7 +99,7 @@ public class PhotoActivity extends Sheet {
         note.setText("Google's AI is reading the picture\u2026");
         new Thread(new Runnable() { @Override public void run() {
             String t = "", bad = null;
-            try { t = AiHelp.readPicture(small(p), key); } catch (Throwable e) { bad = AiHelp.why(e); }
+            try { t = AiHelp.readPicture(small(PhotoActivity.this, p), key); } catch (Throwable e) { bad = AiHelp.why(e); }
             final String r = t, why = bad;
             runOnUiThread(new Runnable() { @Override public void run() {
                 if (j != job || isFinishing()) return;
@@ -114,35 +108,6 @@ public class PhotoActivity extends Sheet {
         } }).start();
     }
 
-    /** The picture the right way up and at most 1600 dots long: enough to read, quick to send. */
-    private byte[] small(Uri p) throws Exception {
-        BitmapFactory.Options o = new BitmapFactory.Options();
-        o.inJustDecodeBounds = true;
-        try (InputStream in = getContentResolver().openInputStream(p)) { BitmapFactory.decodeStream(in, null, o); }
-        int big = Math.max(o.outWidth, o.outHeight);
-        if (big <= 0) throw new Converter.UserMessage("This picture cannot be opened");
-        o = new BitmapFactory.Options();
-        o.inSampleSize = 1;
-        while (big / (o.inSampleSize * 2) >= 1600) o.inSampleSize *= 2;
-        Bitmap b;
-        try (InputStream in = getContentResolver().openInputStream(p)) { b = BitmapFactory.decodeStream(in, null, o); }
-        if (b == null) throw new Converter.UserMessage("This picture cannot be opened");
-        int turn = 0;
-        try (InputStream in = getContentResolver().openInputStream(p)) {
-            int e = new ExifInterface(in).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1);
-            turn = e == ExifInterface.ORIENTATION_ROTATE_90 ? 90 : e == ExifInterface.ORIENTATION_ROTATE_180 ? 180 : e == ExifInterface.ORIENTATION_ROTATE_270 ? 270 : 0;
-        } catch (Throwable ignored) { /* no turning mark in the picture */ }
-        float f = Math.min(1f, 1600f / Math.max(b.getWidth(), b.getHeight()));
-        if (f < 1f || turn != 0) {
-            Matrix m = new Matrix();
-            m.postScale(f, f);
-            m.postRotate(turn);
-            b = Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true);
-        }
-        ByteArrayOutputStream s = new ByteArrayOutputStream();
-        b.compress(Bitmap.CompressFormat.JPEG, 85, s);
-        return s.toByteArray();
-    }
 
     @Override
     protected void onDestroy() {
