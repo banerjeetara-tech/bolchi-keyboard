@@ -244,6 +244,10 @@ final class SpeechGuard {
             String l = s.get(m - 1).w, f = s.get(b).w;
             boolean kind = DAY.contains(l) && DAY.contains(f) || (NUMBER.contains(l) || hasDigit(l)) && (NUMBER.contains(f) || hasDigit(f));
             boolean neg = negs(s, a, m) > 0;
+            int n1 = 0, n2 = 0;                                                                                    // "1 lakh 40 thousand no no 50 thousand" is not 50 thousand
+            for (int i = a; i < m; i++) if (hasDigit(s.get(i).w)) n1++;
+            for (int i = b; i < Math.min(s.size(), b + 8); i++) if (hasDigit(s.get(i).w)) n2++;
+            if (n1 > n2) return false;
             if (neg && negs(s, b, Math.min(s.size(), b + 8)) == 0) return false;                                  // "Rahul will not come sorry Priya will come": two facts
             for (int i = b; i < Math.min(s.size(), b + 8); i++) if (s.get(i).w.matches("also|too|teo|keo")) return false;       // "... sorry Tuesday closed too"
             if (clean && (again || kind && !neg || len[0] == 2 && m - a <= 2 && !neg)) return true;

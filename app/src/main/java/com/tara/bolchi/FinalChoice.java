@@ -42,16 +42,16 @@ final class FinalChoice {
     private static final String[] MONTHS = {"january januari", "february februari", "march", "april", "may", "june", "july", "august agost", "september", "october", "november", "december"};
     private static final String[] PARTS = {"morning sokal sokale shokal shokale sakal sakale subah", "noon dupur dupure dopahar dupurbela", "afternoon bikel bikele bikal bikale bikelbela", "evening sondhe sondhye sondhebela sandhya shondhe shaam sham", "night rat rate raat raate raatre ratre tonight"};
     private static final String[] NUMS = {"zero shunyo", "one ek ekta", "two dui duto", "three tin tinte tinta", "four char charte charta", "five pach panch pachta panchta", "six choy chhoy chota chhota", "seven sat saat satta", "eight aat aatta", "nine nota noyta",
-            "ten dosh", "eleven egaro", "twelve baro", "thirteen tero", "fourteen choddo", "fifteen ponero", "sixteen sholo", "seventeen shotero", "eighteen atharo", "nineteen unish", "twenty kuri", "thirty tirish trish", "forty chollish", "fifty ponchash panchas", "sixty shat", "seventy shottor", "eighty ashi", "ninety nobboi"};
+            "ten dosh", "eleven egaro", "twelve baro", "thirteen tero", "fourteen choddo", "fifteen ponero", "sixteen sholo", "seventeen shotero", "eighteen atharo", "nineteen unish", "twenty kuri", "thirty tirish trish", "forty chollish", "fifty ponchash panchas", "sixty shat", "seventy shottor", "eighty ashi", "ninety nobboi", "dersho deRsho derso", "dusho duso", "tinsho tinso", "charsho charso", "pachsho panchsho pansho", "chhosho choysho", "satsho", "aatsho", "nosho noysho"};
     private static final Set<String> BIG = set("hundred thousand lakh lakhs lac lacs crore crores million hajar hazar haajar sho");
     /** What may stand behind a number and belongs to it. */
-    private static final Set<String> UNIT = set("am pm a.m p.m o'clock oclock % percent shotangsh shotangsho shatangsho shotangso shatangsha protishot rupees rupee rs taka takar tk days day din diner hours hour ghonta ghontar minutes minute mins min weeks week months month years year bochor bochhor mash mas baje bje jon people pieces piece kg kgs gram grams km litre litres th st nd rd degree degrees ta te tay tar ti to");
+    private static final Set<String> UNIT = set("am pm a.m p.m o'clock oclock % percent shotangsh shotangsho shatangsho shotangso shatangsha protishot rupees rupee rs taka takar tk days day din diner tarikh tarikhe tarikher kilo hours hour ghonta ghontar minutes minute mins min weeks week months month years year bochor bochhor mash mas baje bje jon people pieces piece kg kgs gram grams km litre litres th st nd rd degree degrees ta te tay tar ti to");
     /** Endings of a number word: "pachtay" = at five, "chotar" = of six. */
     private static final String[] NUM_END = {"tay", "tar", "ta", "te", "ti", "to", "tei", "tai", "jon", "th"};
     private static final Set<String> NUM_STEM = set("ek du dui tin char cha pach panch cho choy chho chhoy sat saat aat at no noy dosh egaro baro");
 
     /** Small words that belong to the word before them (Bengali, Hindi). */
-    private static final Set<String> AFTER = set("te e er r ke ta tar tay ei i o ko ka ki se mein me par pe theke jonno jonne sathe shathe kache moddhe por pore age porjonto din");
+    private static final Set<String> AFTER = set("te e er r ke ta tar tay ei o ko ka ki se mein me par pe theke jonno jonne sathe shathe kache moddhe por pore age porjonto din");
     /** ... of these the ones that show the part a word plays: "Rahul ke" / "Priya ke". */
     private static final Set<String> FRAME = set("ke te er r ta theke jonno jonne sathe shathe kache ko se");
     private static final Set<String> BEFORE = set("on at in by for from to till until before after around about the this next last coming of with");
@@ -74,7 +74,7 @@ final class FinalChoice {
     private static final Set<String> ALSO = set("also too teo keo again both either aro");
     private static final Set<String> YES = set("yes yeah hyan hya haan han ha ok okay");
     /** Question words: with one of them "X na Y" asks for a choice. */
-    private static final Set<String> ASKS = set("ki kobe kokhon kon konta konte naki kothay which when what where kab kaun kya who whom kake kothai");
+    private static final Set<String> ASKS = set("ki kobe kokhon kon konta konte naki kothay which when what where kab kaun kya who whom kake kothai jeta jekono jokhon jekhane subidha shubidha ichhe icche whichever whatever");
 
     // ------------------------------------------------------------------ reading
 
@@ -151,6 +151,7 @@ final class FinalChoice {
             boolean s2 = false;
             for (String[] p : SURE2) if (two(t, k, p)) s2 = true;
             if (s2) { m.sure = true; if (w.equals("i") || w.equals("ai")) m.mean = true; k += 2; continue; }
+            if (w.equals("no") && k + 1 < t.size() && t.get(k + 1).w.matches("one|body|more|longer|idea|problem|issue|issues|way|doubt|need|matter|use|point|such")) break;                 // "no one came"
             if (NO.contains(w)) { m.nos++; if (!w.startsWith("no")) m.na = true; k++; continue; }
             if (SORRY.contains(w)) { m.sorry++; k++; continue; }
             if (SURE1.contains(w)) { m.sure = true; k++; continue; }
@@ -175,7 +176,7 @@ final class FinalChoice {
 
     // ------------------------------------------------------------------ a day, a number, a month ...
 
-    private static final class Slot { int kind, from, to, value = -1, day = -1, month = -1, year = -1; char unit; }
+    private static final class Slot { int kind, from, to, value = -1, day = -1, month = -1, year = -1; char unit; int parts = 1; }
 
     private static int in(String[] rows, String w) { for (int i = 0; i < rows.length; i++) if ((" " + rows[i] + " ").contains(" " + w + " ")) return i; return -1; }
     private static String bare(String w) { return w.endsWith("'s") ? w.substring(0, w.length() - 2) : w; }
@@ -208,6 +209,8 @@ final class FinalChoice {
         return 0;
     }
 
+    /** Stand before a number and belong to it: "sare tin", "half past 5". */
+    private static final Set<String> HALF = set("sare saare share poune pone sowa soya soa shoa half quarter around approx approximately");
     private static final Set<String> SPAN = set("week month year weekend");
 
     /** The day, number, date ... that begins at word i, or null. A whole amount ("1 lakh 40 thousand"), time ("9 30 am") or date ("5 January 2026") is one. */
@@ -219,6 +222,15 @@ final class FinalChoice {
         s.to = i + 1;
         if (i + 1 < end && w.matches("next|this|last|coming") && SPAN.contains(t.get(i + 1).w)) { s.kind = REL; s.to = i + 2; s.value = 50 + (w + t.get(i + 1).w).hashCode() % 1000; return s; }
         if (i + 2 < end && w.equals("day") && t.get(i + 1).w.matches("after|before") && t.get(i + 2).w.matches("tomorrow|yesterday")) { s.kind = REL; s.to = i + 3; s.value = t.get(i + 1).w.equals("after") ? 2 : 3; return s; }
+        if (HALF.contains(w)) {
+            int q = i + 1;
+            if (q < end && t.get(q).w.matches("past|to") && w.matches("half|quarter")) q++;
+            Slot n = q < end && number(t.get(q).w) >= 0 ? slot(t, q, end) : null;
+            if (n == null || n.kind != NUM) return null;
+            n.from = i;
+            n.value = n.value * 31 + 7;
+            return n;
+        }
         int k = kindOfWord(w);
         if (k == 0 || k == NUM && number(w) < 0) return null;
         s.kind = k;
@@ -251,12 +263,15 @@ final class FinalChoice {
                 if (BIG.contains(x)) { s.unit = 'M'; s.value = s.value * 31 + x.charAt(0); s.to++; continue; }
                 if (!glued && number(x) >= 0 && (s.unit == 0 || s.unit == 'M')) {                                   // "twenty five", "9 30", "1 lakh 40 thousand"
                     s.value = s.value * 31 + number(x);
+                    s.parts++;
                     glued = x.matches("\\d.*[a-z%]");
                     if (glued) s.unit = unitOf(x.replaceAll("^[\\d,.:]+", ""));
                     s.to++;
                     continue;
                 }
+                if (x.equals("to") && s.to + 1 < end && t.get(s.to + 1).w.equals("theke")) { s.to++; break; }               // "2 to theke 4 te"
                 if (!UNIT.contains(x) || x.equals("to")) break;
+                if (x.equals("ta") && s.to + 1 < end && t.get(s.to + 1).w.matches("[0-5]\\d")) { s.to += 2; s.parts++; s.value = s.value * 31 + number(t.get(s.to - 1).w); glued = true; continue; }          // "6 ta 20"
                 char u = unitOf(x);
                 if (u != 0) s.unit = u;
                 s.to++;
@@ -344,6 +359,7 @@ final class FinalChoice {
         if (!m.strong() && (has(t, a, m.from, YES) || has(t, y, end, YES))) return null;                    // "Saturday yes Sunday no Monday yes"
         if (has(t, y, end, ALSO)) return null;                                                     // "sorry Tuesday also closed" is one more thing
         for (int k = y + 1; k + 1 < end; k++) if (t.get(k).w.equals("o") && kindOfWord(t.get(k - 1).w) > 0) return null;
+        if (!m.strong() && m.sorry == 0 && t.get(a).w.matches("is|are|was|were|did|do|does|has|have|will|can|could|should|would") ) return null;                      // "is today Monday no Tuesday": question and answer
         boolean[] both = new boolean[1];                                                           // two of a kind were seen
         List<Tok> n = kinds(t, m, a, y, paused, both);
         if (n != null) return n;
@@ -370,6 +386,10 @@ final class FinalChoice {
     }
 
     private static boolean r0(List<Tok> t, Slot x, Mark m) { return !(x.to < m.from && AFTER.contains(t.get(x.to).w)) && !t.get(x.to - 1).w.matches("ta|te|tay|tar|ti|.*\\d(ta|te|tay)"); }
+
+    private static final Set<String> JOIN = set("with near about under over beside behind of and sathe shathe kache jonno");
+    private static final String RANGE = "to|theke|till|until|se";
+    private static final Set<String> PREP = set("on at in by for from to till until before after");
 
     /** Words before a number that make "no" mean "number". */
     private static final String LISTED = "no|number|flat|house|room|block|plot|ward|sector|gate|platform|bus|employee|emp|bill|serial|clause|invoice|page|line|id|code|sl|point|question|ticket";
@@ -403,10 +423,32 @@ final class FinalChoice {
         boolean alone = !m.strong() && !paused;
         if (x.value == f.value && x.kind != NUM && (alone || m.mane)) return null;                                     // "sombar mane Monday": the same day in two languages
         if (m.mane && !paused && m.nos + m.sorry == 0 && (x.kind == NUM || x.kind != f.kind)) return null;                              // "5 lakh mane 500000" explains
+        // ranges: "10 to 12 no sorry 2 to 4" changes both ends, "Monday to Friday no Saturday" changes nothing
+        Slot f2 = f.to + 1 < end && t.get(f.to).w.matches(RANGE) ? slot(t, f.to + 1, end) : null, x0 = null;
+        if (x.from - 2 >= a && t.get(x.from - 1).w.matches(RANGE)) { x0 = near(t, a, x.from - 1, x.kind); if (x0 != null && x0.to != x.from - 1) x0 = null; }
+        if (f2 != null && f2.kind == f.kind) {
+            if (x0 == null && !(x.from > a && t.get(x.from - 1).w.equals("from")) || x0 != null && !m.strong()) return null;        // "from Tuesday no Wednesday to Friday"
+            if (x0 != null) {
+                x.from = x0.from;
+                x.parts += x0.parts;
+                f.to = f2.to;
+                f.parts += f2.parts;
+                if (f.unit == 0) f.unit = f2.unit;
+                if (x.unit != 0 && f.unit == 0) return null;
+            }
+        } else if (x0 != null && (!m.strong() || m.mane)) return null;
+        if (f.kind == NUM && x.parts > f.parts) return null;                                          // "1 lakh 40 thousand no no 50 thousand"
         int nx = f.to;
         while (nx < end && AFTER.contains(t.get(nx).w)) nx++;
         if (!m.strong()) for (int k = nx; k < end; k++) if (NO.contains(t.get(k).w) && !verb(t.get(k - 1).w)) { Slot q = k + 1 < end ? slot(t, k + 1, end) : null; if (q == null || q.kind != f.kind) return null; }     // "Monday no Tuesday no any day", "1 no 2 no 3 no"
         if (nx < end && t.get(nx).w.matches("less|more|extra|kom|beshi")) return null;
+        if (!sentence && nx < end && !(x.from == a && x.to == m.from && lead == f.from && t.get(nx).w.equals("ami")) && (SUBJECT.contains(t.get(nx).w) || t.get(nx).w.matches("my|amar|our|amader"))) return null;                                   // "no on Thursday I am travelling"
+        if (!sentence && !m.strong() && f.kind == NUM && nx < end && t.get(nx).w.matches("for|per") && (x.unit == 0 || x.unit != f.unit)) return null;                                                   // "20000 sorry 5000 for parking"
+        if (m.nos + m.sorry == 0 && !m.sure && !m.mane && nx < end && has(t, m.from, m.to, set("actually rather"))) return null;                                                                       // "planned 40 actually 35 joined"
+        if (!sentence && !m.strong() && lead < f.from && x.from > a) {                                                                                 // "by 5 wait till 6"
+            String p1 = t.get(x.from - 1).w.equals("the") && x.from - 2 >= a ? t.get(x.from - 2).w : t.get(x.from - 1).w, p2 = t.get(lead).w;
+            if (PREP.contains(p1) && PREP.contains(p2) && !p1.equals(p2) && !(p1.matches("on|at|in") && p2.matches("on|at|in|to")) && !p2.equals("to")) return null;
+        }
         if (alone && x.from - 2 >= a && t.get(x.from - 1).w.equals("to") && kindOfWord(t.get(x.from - 2).w) == x.kind) return null;                                             // "Monday to Friday no Sunday"
         if (f.kind == NUM) {
             if (x.unit != 0 && f.unit != 0 && x.unit != f.unit) return null;                                                                              // "5 percent no 6 lakh"
@@ -470,7 +512,7 @@ final class FinalChoice {
         while (tail < end && AFTER.contains(t.get(tail).w) && !ends(t.get(tail - 1).raw)) fresh.add(t.get(tail++));                       // its own small word: "Tuesday te"
         // further days / times after it that replace the ones after the first: "Monday 5 pm no Tuesday 6 pm"
         List<Tok> behind = new ArrayList<>(rest);
-        while (tail < end) {
+        while (tail < end && day == null) {
             Slot s = slot(t, tail, end);
             if (s == null && tail + 1 < end && BEFORE.contains(t.get(tail).w)) s = slot(t, tail + 1, end);
             if (s == null) break;
@@ -497,7 +539,8 @@ final class FinalChoice {
         while (!said.isEmpty() && said.get(0).w.matches("it's|its|make|it")) said.remove(0);
         if (!said.isEmpty()) {
             int c = cut;
-            while (c > a && cut - c < 2 && BEFORE.contains(t.get(c - 1).w)) c--;
+            boolean prep = has(said, 0, said.size(), PREP);                                                              // "on the 12th no the 13th": the "on" stays
+            while (c > a && cut - c < 2 && BEFORE.contains(t.get(c - 1).w) && (prep || !PREP.contains(t.get(c - 1).w))) c--;
             boolean to = said.size() == 1 && said.get(0).w.equals("to");
             if (c < cut && to && m.nos > 0 && !t.get(c).w.matches("to|from")) { /* "on Monday no to Tuesday": her "no" and a stray "to" */ }
             else if (c < cut) { cut = c; front = said; }
@@ -528,23 +571,31 @@ final class FinalChoice {
                 int c = z - (k - y);
                 if (k - y == 2 && (c < a || SMALL.contains(t.get(c).w))) c = z - 1;
                 if (c < a || SMALL.contains(t.get(y).w) && !SMALL.contains(t.get(c).w) || verb(t.get(z - 1).w)) return null;
-                if (same(t, c, y, k - y)) return null;
+                if (same(t, c, y, k - y) || !edge(t, a, c)) return null;
                 return begin(join(sub(t, 0, c), sub(t, y, t.size())), t, c);
             }
         }
         // one word with the same ending glued to it
         String f = t.get(y).w;
-        if (!l.equals(f) && !verb(l) && !verb(f) && glued(l, f) && bengali(l) && bengali(f)) return begin(join(sub(t, 0, z), sub(t, y, t.size())), t, z);
+        if (!l.equals(f) && !verb(l) && !verb(f) && glued(l, f) && bengali(l) && bengali(f) && edge(t, a, z)) return begin(join(sub(t, 0, z), sub(t, y, t.size())), t, z);
         // the same verb closes both
         if (end - y >= 2 && end - y <= 4 && t.get(end - 1).w.equals(l) && verb(l) && !FRAME.contains(l)) {
             int c = z - (end - 1 - y);
             if (c < a) return null;
             if (SMALL.contains(t.get(c).w) != SMALL.contains(t.get(y).w)) return null;
-            if (same(t, c, y, end - 1 - y)) return null;
+            if (same(t, c, y, end - 1 - y) || !edge(t, a, c)) return null;
             for (int k = c; k < z; k++) if (verb(t.get(k).w) && !SMALL.contains(t.get(k).w)) return null;
             return begin(join(sub(t, 0, c), sub(t, y, t.size())), t, c);
         }
         return null;
+    }
+
+    /** The word before c is no part of the same name or phrase: "Rahul Das ke na na Priya ke" is not cut behind "Rahul". */
+    private static boolean edge(List<Tok> t, int a, int c) {
+        if (c <= a) return true;
+        String w = t.get(c - 1).w;
+        if (w.matches("er|r|amar|tomar|apnar|tar|or|amader|tomader|my|your|his|her|our|their|mera|tera")) return false;
+        return SMALL.contains(w) || AFTER.contains(w) || BEFORE.contains(w) || verb(w) || kindOfWord(w) > 0 || t.get(c - 1).raw.endsWith(",");
     }
 
     private static boolean bengali(String w) { return !Words.inDictionary(w) || SpeechGuard.surelyBengali(w) || w.matches("amar|tomar|apnar|amader|tomader|amake|tomake|apnake"); }
@@ -556,11 +607,27 @@ final class FinalChoice {
         return false;
     }
 
+    /** A day, time or number, or one more "to / for / from ...", that would be lost: "to Rahul by 5 no sorry to Priya". */
+    private static boolean loses(List<Tok> t, int g, int to, int y, int end) {
+        int p = 0, q = 0;
+        for (int k = g; k < to; k++) {
+            if (PREP.contains(t.get(k).w) || JOIN.contains(t.get(k).w)) p++;
+            Slot s = slot(t, k, to);
+            if (s == null) continue;
+            boolean f = false;
+            for (int j = y; j < end && !f; j++) { Slot n = slot(t, j, end); if (n != null) { f = n.kind == s.kind && (s.kind != NUM || n.parts >= s.parts); j = n.to - 1; } }
+            if (!f) return true;
+            k = s.to - 1;
+        }
+        for (int k = y; k < end; k++) if (PREP.contains(t.get(k).w) || JOIN.contains(t.get(k).w)) q++;
+        return p > q && p > 1;
+    }
+
     /** She begins the phrase again: "send it to Rahul no sorry to Priya". */
     private static List<Tok> restart(List<Tok> t, Mark m, int a, int y) {
         if (!m.strong() || m.afterVerb) return null;
         // "good I mean really good"
-        if (!m.onlyNo() && stop(t, y) - y == 2 && t.get(y + 1).w.equals(t.get(m.from - 1).w) && !SMALL.contains(t.get(y + 1).w)) return begin(join(sub(t, 0, m.from - 1), sub(t, y, t.size())), t, m.from - 1);
+        if (!m.onlyNo() && stop(t, y) - y == 2 && t.get(y + 1).w.equals(t.get(m.from - 1).w) && !SMALL.contains(t.get(y + 1).w) && m.from - 2 >= a && SMALL.contains(t.get(m.from - 2).w)) return begin(join(sub(t, 0, m.from - 1), sub(t, y, t.size())), t, m.from - 1);
         int end = stop(t, y), g = again(t, a, m.from, y);
         if (g < 0) return null;
         int same = 0;
@@ -572,7 +639,7 @@ final class FinalChoice {
         if (SUBJECT.contains(w) && same < 2 && !close) return null;                                                // "I am busy no sorry I can't"
         if (SUBJECT.contains(w) && !close && same < 3 && m.sorry > 0 && !m.sure) return null;
         if (negated(t, g, m.from, m) && !negated(t, y, end, null) && !close) return null;
-        if (m.from - g > 8) return null;
+        if (m.from - g > 8 || loses(t, g, m.from, y, end)) return null;
         return begin(join(sub(t, 0, g), sub(t, y, t.size())), t, g);
     }
 
@@ -583,6 +650,9 @@ final class FinalChoice {
         if (SMALL.contains(x.w) || SMALL.contains(f.w) || x.w.equals(f.w) || AFTER.contains(x.w) || verb(x.w) && !Words.inDictionary(x.w) || verb(f.w) && !Words.inDictionary(f.w)) return null;
         if (kindOfWord(x.w) != kindOfWord(f.w)) return null;
         boolean names = Character.isUpperCase(x.raw.charAt(0)) && Character.isUpperCase(f.raw.charAt(0));
+        Tok b = t.get(m.from - 2);
+        if (names ? m.from - 2 > a && Character.isUpperCase(b.raw.charAt(0)) && !b.w.equals("i") : !SMALL.contains(b.w)) return null;                          // "to Samar Saha no Debasish"
+        if (t.get(a).w.matches("thanks|thank|hi|hello|dear|good|sorry|congratulations|happy|welcome")) return null;
         if (!names && (m.onlyNo() || !m.strong() || !SentenceFix.isTotalEnglish(write(t)))) return null;
         if (names && m.weakWord && !m.strong()) return null;
         return begin(join(sub(t, 0, m.from - 1), sub(t, y, t.size())), t, m.from - 1);
@@ -680,11 +750,17 @@ final class FinalChoice {
             if (m.oneNa() && !twice && (asks || has(t, a, end, YOU) || has(t, a, end, SETTLE) || has(t, a, end, ASKS) || !has(t, a, end, HERSELF) && !has(t, y, end, ORDER))) continue;
             if (has(t, y, end, ALSO)) continue;
             if (!strong && kindOfWord(t.get(y).w) == NUM) { boolean list = false; for (int k = a + 1; k < m.from; k++) list |= number(t.get(k).w) >= 0 && t.get(k - 1).w.matches(LISTED); if (list) continue; }       // "no 45 no 46 and no 47"
+            if (!strong && !twice && m.sorry == 0 && t.get(a).w.matches("is|are|was|were|did|do|does|has|have|will|can|could|should|would")) continue;
+            int ny = y;
+            while (ny < end && LEAD.contains(t.get(ny).w) && slot(t, ny, end) == null) ny++;
+            Slot nf = slot(t, ny, end);
+            if (nf != null && nf.to < end && (SUBJECT.contains(t.get(nf.to).w) || m.nos + m.sorry == 0 && !m.sure && !m.mane)) continue;                    // "sorry on Tuesday I have a meeting", "40 actually 35 joined"
             boolean no2 = negated(t, y, end, null), no0 = negated(t, a, m.from, null);
             for (int c = m.from - 1; c >= Math.max(a, m.from - 8); c--) {
                 if (no0 && !(no2 && !negated(t, a, c, null))) continue;                                              // a "not" of hers never goes, and never comes to stand before the new word
                 boolean noun = one && m.from - c <= 2 && !SUBJECT.contains(t.get(y).w) && !SMALL.contains(t.get(c).w) && !has(t, y, Math.min(end, y + 2), FINITE) && kindOfWord(t.get(c).w) == 0;       // "book the cab sorry hotel for Friday"
                 if (!strong && !noun && !level(t, c, y)) continue;
+                if (loses(t, c, m.from, y, end)) continue;
                 if (has(t, c, m.from, FINITE) && !shared(t, c, m.from, y, end)) continue;                               // a sentence of its own: "the vendor is angry sorry sorry I will call him"
                 out.add(write(join(sub(t, 0, c), sub(t, y, t.size()))));
             }
