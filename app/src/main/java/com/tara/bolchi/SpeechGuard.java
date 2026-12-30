@@ -44,7 +44,7 @@ final class SpeechGuard {
             + "pan pale some tale toke tome theke kane mama papa dada didi baba kaka ta ti te o e ei je ki ke na ne se tui tumi ami gale chile bhai kal aj aaj ar er dekhi dine "
             + "sathe pathe hate mathe ghar char bari gari ho hum tum tha thi mere jab tab ab kab sab bhi pal pas hai lo la gelo shob besh bhul chup ore kobe koto pete dik diye");
     /** A stretch with these is spoken English, not English words inside Bengali. */
-    private static final Set<String> CLAUSE = set("i you he we they it is am was were the will would can could should have had does did please this that my your his our their for with from of and but not because when what if very already still last next every all why how where who everybody everyone nobody someone they're we're "
+    private static final Set<String> CLAUSE = set("i you he we they it is am was were the will would can could should have has had does did please this that my your his our their for with from of and but not because when what if very already still last next every all why how where who everybody everyone nobody someone they're we're "
             + "don't didn't doesn't isn't can't i'm it's he's a an in at");
 
     private static final class Tok { String raw, w; boolean bn, sign; }
@@ -127,7 +127,7 @@ final class SpeechGuard {
     private static boolean hasDigit(String w) { for (int i = 0; i < w.length(); i++) if (Character.isDigit(w.charAt(i))) return true; return false; }
 
     // ----- one English word in two forms -----
-    private static final String[] IRREGULAR = {"go goes went gone going goed", "buy buys bought buying", "bring brings brought bringing brang", "think thinks thought thinking", "teach teaches taught teaching",
+    private static final String[] IRREGULAR = {"have has had having", "go goes went gone going goed", "buy buys bought buying", "bring brings brought bringing brang", "think thinks thought thinking", "teach teaches taught teaching",
             "catch catches caught catching", "see sees saw seen seeing", "eat eats ate eaten eating", "say says said saying", "tell tells told telling", "sell sells sold selling", "leave leaves left leaving",
             "feel feels felt feeling", "keep keeps kept keeping", "sleep sleeps slept sleeping", "meet meets met meeting", "lose loses lost losing", "pay pays paid paying", "hear hears heard hearing",
             "stand stands stood standing", "understand understands understood understanding", "write writes wrote written writing", "speak speaks spoke spoken speaking", "break breaks broke broken breaking",
