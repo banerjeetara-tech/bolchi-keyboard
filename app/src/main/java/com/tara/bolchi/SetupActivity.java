@@ -160,6 +160,27 @@ public class SetupActivity extends Activity {
         col.addView(text("If it says voice is not set up: open the Google app, go to Settings, Voice, "
                 + "Languages, and add Bengali (India) and Hindi (India). Voice typing needs internet.", 14, MUTED));
 
+        // version 162: her words, habits and settings as one file, so a reinstall or a new phone loses nothing
+        col.addView(text("Keep your words safe", 17, INK));
+        col.addView(text("Save my words puts your learned words, your own words, numbers and replies, colours and settings in one file. Choose Drive or your phone as the place. "
+                + "Keep the file private: anyone who opens it can read it. Your AI and GIF keys are not in it.", 14, MUTED));
+        TextView keep = button("Save my words");
+        keep.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("text/plain")
+                    .putExtra(Intent.EXTRA_TITLE, "Bolchi words " + new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date()) + ".txt");
+            try { startActivityForResult(i, KEEP); } catch (Exception e) { keptView.setText("Your phone opened no place to save the file."); }
+        } });
+        col.addView(keep);
+        TextView back = button("Bring them back");
+        back.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+            try { startActivityForResult(i, BRING); } catch (Exception e) { keptView.setText("Your phone opened no list of files."); }
+        } });
+        col.addView(back);
+        String last = getSharedPreferences("bolchi", Context.MODE_PRIVATE).getString("keptNote", "");
+        keptView = text(last, 14, INK);
+        col.addView(keptView);
+
         // AI key for the converter
         col.addView(text("5. Converter key (for Translate and Bangla script)", 17, INK));
         col.addView(text("Get a free key at aistudio.google.com/apikey, copy it, paste it here and tap Save.", 14, MUTED));
@@ -484,7 +505,7 @@ public class SetupActivity extends Activity {
         myBox.setText(prefs.getString("myWords", ""));
         col.addView(myBox, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        TextView saveMy = button("Save my words");
+        TextView saveMy = button("Save this list");
         saveMy.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 prefs.edit().putString("myWords", myBox.getText().toString().trim()).apply();
@@ -533,6 +554,85 @@ public class SetupActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         refresh();
+    }
+
+    static final int KEEP = 21, BRING = 22;
+    private TextView keptView;
+    /** The keyboard holds her words and settings in memory: it starts afresh with what was brought back. */
+    static Runnable restart = new Runnable() { @Override public void run() { android.os.Process.killProcess(android.os.Process.myPid()); } };
+
+    @Override
+    protected void onActivityResult(int what, int result, Intent data) {
+        super.onActivityResult(what, result, data);
+        final android.net.Uri at = result == RESULT_OK && data != null ? data.getData() : null;
+        if (at == null || what != KEEP && what != BRING) return;
+        keptView.setText(what == KEEP ? "Saving\u2026" : "Reading the file\u2026");
+        new Thread(new Runnable() { @Override public void run() { if (what == KEEP) keepWords(at); else readWords(at); } }).start();
+    }
+
+    private void sayKept(final String s, final boolean stays) {
+        if (stays) getSharedPreferences("bolchi", Context.MODE_PRIVATE).edit().putString("keptNote", s).apply();
+        runOnUiThread(new Runnable() { @Override public void run() { keptView.setText(s); } });
+    }
+
+    private static String today() { return new java.text.SimpleDateFormat("d MMM yyyy, h:mm a", java.util.Locale.US).format(new java.util.Date()); }
+
+    private String readFile(android.net.Uri at) throws java.io.IOException {
+        try (java.io.InputStream in = getContentResolver().openInputStream(at)) {
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+            byte[] b = new byte[16384];
+            for (int n; (n = in.read(b)) > 0; ) { o.write(b, 0, n); if (o.size() > 8000000) throw new java.io.IOException("too big"); }
+            return o.toString("UTF-8");
+        }
+    }
+
+    void keepWords(android.net.Uri at) {
+        try {
+            String day = today();
+            String all = Backup.write(getSharedPreferences("bolchi", Context.MODE_PRIVATE).getAll(), getSharedPreferences("bolchi_usage", Context.MODE_PRIVATE).getAll(),
+                    Words.exportUsage(), BuildConfigInfo.version(this), day);
+            try (java.io.OutputStream o = getContentResolver().openOutputStream(at, "wt")) { o.write(all.getBytes("UTF-8")); }
+            // read again from where it was put: "Saved" is said only when the whole file is there
+            if (!all.equals(readFile(at))) throw new java.io.IOException("not whole");
+            sayKept("Saved on " + day + ": " + Backup.words(Backup.read(all)) + " words, and your settings.", true);
+        } catch (Throwable t) { sayKept("The file was not saved. Try again, or choose another place.", false); }
+    }
+
+    void readWords(android.net.Uri at) {
+        org.json.JSONObject f = null;
+        try { f = Backup.read(readFile(at)); } catch (Throwable t) { /* told below */ }
+        if (f == null) { sayKept("That is not a whole Bolchi words file. Nothing was changed.", false); return; }
+        final org.json.JSONObject file = f;
+        runOnUiThread(new Runnable() { @Override public void run() {
+            keptView.setText("");
+            if (isFinishing()) return;
+            new android.app.AlertDialog.Builder(SetupActivity.this).setTitle("Bring your words back?")
+                    .setMessage(Backup.words(file) + " words, saved on " + file.optString("saved") + ". They are added to the words Bolchi has now. Colours and settings become those of the file.\n\nBolchi closes for a moment. Open it again to see the result.")
+                    .setNegativeButton("Not now", null)
+                    .setPositiveButton("Bring back", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { bringWords(file); } })
+                    .show();
+        } });
+    }
+
+    void bringWords(org.json.JSONObject file) {
+        try {
+            SharedPreferences main = getSharedPreferences("bolchi", Context.MODE_PRIVATE), use = getSharedPreferences("bolchi_usage", Context.MODE_PRIVATE);
+            java.util.Map<String, Object> all = Backup.bringBack(file, main.getAll(), use.getAll(), Words.exportUsage());
+            SharedPreferences.Editor m = main.edit(), u = use.edit();
+            for (java.util.Map.Entry<String, Object> e : all.entrySet()) {
+                String k = e.getKey();
+                Object v = e.getValue();
+                if (k.equals("usage") || k.equals("mend")) u.putString(k, (String) v);
+                else if (v instanceof String) m.putString(k, (String) v);
+                else if (v instanceof Integer) m.putInt(k, (Integer) v);
+                else if (v instanceof Float) m.putFloat(k, (Float) v);
+                else m.putBoolean(k, (Boolean) v);
+            }
+            m.putString("keptNote", "Brought back on " + today() + ": " + Backup.words(file) + " words from the file of " + file.optString("saved") + ".");
+            Words.importUsage((String) all.get("usage"));          // a save by the keyboard in this very moment keeps them too
+            if (!u.commit() || !m.commit()) { keptView.setText("Your phone could not store the words. Try again."); return; }
+            restart.run();
+        } catch (Throwable t) { keptView.setText("Something went wrong and not everything was brought back. Try again."); }
     }
 
     private TextView offView;
