@@ -9,7 +9,11 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
 - Plain Java, no Kotlin, no AndroidX libraries; UI is built in code (no XML layouts).
 - Every push to `main` makes GitHub Actions build an APK and publish a release `build-N` with `bolchi-keyboard.apk`.
   Push to `next` to test-compile without a release. Add `[skip ci]` to commits that change only docs.
-- Signed with the fixed key `app/bolchi.keystore` (password `bolchi123`), so new builds install over old ones.
+- Signing, from version 162 on: the app is built unsigned and signed by `signing/sign.sh` on GitHub with the NEW key, from two locked secrets (`BOLCHIKEY` = the locked key text, `BOLCHICODE` = the 20 numbers that open it). Nobody but Tara has them:
+  she made the key on her own page "Bolchi key maker", the spare file is in her Drive, the numbers are on her paper. Never ask for either, never print them, never add a step to `build.yml` that could show them.
+  The OLD key (`app/bolchi.keystore`, up to 161) has been public since the first build: it only writes the handover note (APK signing lineage: old key = "installed data" only, NO rollback) and must never sign an app again.
+  `signing/gate.sh` stops a release unless the signer is the new key alone, the note is old then new, and the old key has no other right. Do not loosen it: a wrong note locks her out of updates or leaves the old key working.
+  Without the secrets a push to `main` makes no release (the sign job stops). A branch run signs once with throwaway keys and publishes nothing; never hand out a file from a branch run.
 - Bump `versionCode`/`versionName` in `app/build.gradle` for each release. GitHub's build number runs ahead of the app version.
 - No Android SDK in Claude's workspace: only GitHub can compile. Pure-Java parts (`Words`, `EmojiHints`, `Calc`, `Spoken`, translit) can be tested locally with `javac`.
   The WHOLE keyboard can also run on a PC: Robolectric 4.18.1 + its `android-all` jar from Maven Central, compile against the plain `android-all` jar, send real multi-touch MotionEvents to `KeyArea` (done for version 159).
@@ -867,3 +871,9 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   of 86 wrong ones the rules refuse 24, send 32 to the comparison and mark 8, the other 22 only the comparison can catch (done by Claude on the first set it caught all but 2). Awkward good answers written to trip the rules: 5 of 139 still refused (90 mins = an hour and a half, 1200 to 1500 = 300 more).
   A second try never goes to the open service without a key.
   Not tested: her own AI service, which compares less well than Claude; her phone; the time it takes there. If a good answer is refused, add the word to the lists in `RewriteCheck` (SOFT_NOT, NUM, DAY, HE / SHE) rather than loosening a rule.
+- Branch `ccr-new-key` = version 162 (Tara, 30 Dec: "Yes, plan it", then "Get it ready"). NOT released: needs her two secrets on GitHub and her separate yes.
+  (1) New update key inside a normal update, see "How it ships". Checked with Android 17's own installer code (Robolectric `android-all` 17: `ApkSignatureVerifier`, `PackageManagerServiceUtils.verifySignatures`): 161 takes 162; 162 refuses the old key alone, and the old key handing over to somebody else's. Only her phone can show the real install.
+  (2) `Backup` + "Save my words" / "Bring them back" in the Bolchi app (`SetupActivity`): learned words, own words, numbers, replies, pinned texts, habits, thumb measurements, colours and switches as one text file through Android's own file picker. Bringing back adds to what is there, then Bolchi restarts itself (`restart`).
+  Not in the file: AI and GIF keys, SMS codes, copied texts, unsent messages, diary. A NEW setting must be added to the lists in `Backup`, otherwise it is not saved.
+  (3) `minSdk` 28 (the handover needs Android 9+), dex kept packed so the size stays as in 161.
+  After the first release with the new key: take the note out of the released file (`apksigner lineage --in bolchi-keyboard.apk --out signing/handover.lineage`), put the new fingerprint in `signing/new-cert.sha256`, commit both; only then can `app/bolchi.keystore` and the old password go (her yes first). Removing them does not make the old key safe.

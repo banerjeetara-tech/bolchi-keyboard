@@ -27,6 +27,7 @@ android {
             minifyEnabled false
         }
     }
+    packaging { dex { useLegacyPackaging true } }     // the code stays packed as before: with minSdk 28 the file would be about 6 MB bigger
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
