@@ -63,6 +63,7 @@ jobs:
         run: |
           export OLDPASS=$(sed -nE "s/.*storePassword ['\"]([^'\"]+).*/\1/p" app/build.gradle)
           mkdir note && NOTE_OUT=note bash signing/sign.sh unsigned.apk bolchi-keyboard.apk
+          echo "Handover note (public, for signing/handover.lineage): $(base64 -w0 < note/handover.lineage)"
       - name: Look at the finished app
         run: |
           F=bolchi-keyboard.apk; [ -f $F ] || F=unsigned.apk
@@ -70,7 +71,7 @@ jobs:
           if echo "$B" | grep -q application-debuggable; then echo "STOP: a test build"; exit 1; fi
           $BT/zipalign -c -P 16 4 $F
           echo "::notice title=APK::$F $(echo "$B" | grep -o "versionName='[^']*'") $(echo "$B" | grep -E "^(sdkVersion|minSdkVersion)") $(echo "$B" | grep native-code) size=$(stat -c %s $F)"
-          if [ $F != unsigned.apk ]; then echo "::notice title=KEY::new key $(cut -c1-8 note/new-cert.sha256 | tr a-f A-F), old key only hands over"; fi
+          if [ $F != unsigned.apk ]; then echo "::notice title=KEY::new key $(cat signing/expected-key), old key only hands over"; fi
       - name: Publish as a release (easy phone download)
         if: github.ref == 'refs/heads/main'
         env:

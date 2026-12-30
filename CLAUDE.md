@@ -9,11 +9,12 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
 - Plain Java, no Kotlin, no AndroidX libraries; UI is built in code (no XML layouts).
 - Every push to `main` makes GitHub Actions build an APK and publish a release `build-N` with `bolchi-keyboard.apk`.
   Push to `next` to test-compile without a release. Add `[skip ci]` to commits that change only docs.
-- Signing, from version 162 on: the app is built unsigned and signed by `signing/sign.sh` on GitHub with the NEW key, from two locked secrets (`BOLCHIKEY` = the locked key text, `BOLCHICODE` = the 20 numbers that open it). Nobody but Tara has them:
+- Signing, from version 162 on: the app is built unsigned and signed by `signing/sign.sh` on GitHub with the NEW key, from two locked secrets (`BOLCHIKEY` = the locked key text, `BOLCHICODE` = the 18 numbers that open it). Nobody but Tara has them:
   she made the key on her own page "Bolchi key maker", the spare file is in her Drive, the numbers are on her paper. Never ask for either, never print them, never add a step to `build.yml` that could show them.
   The OLD key (`app/bolchi.keystore`, up to 161) has been public since the first build: it only writes the handover note (APK signing lineage: old key = "installed data" only, NO rollback) and must never sign an app again.
   `signing/gate.sh` stops a release unless the signer is the new key alone, the note is old then new, and the old key has no other right. Do not loosen it: a wrong note locks her out of updates or leaves the old key working.
-  Without the secrets a push to `main` makes no release (the sign job stops). A branch run signs once with throwaway keys and publishes nothing; never hand out a file from a branch run.
+  `signing/expected-key` names the key (8 signs, the name the key page showed her). Before the first release put there exactly what SHE reports; `sign.sh` signs with no other key.
+  Without the secrets, or without that file, a push to `main` makes no release (the sign job stops). A branch run signs once with throwaway keys and publishes nothing; never hand out a file from a branch run.
 - Bump `versionCode`/`versionName` in `app/build.gradle` for each release. GitHub's build number runs ahead of the app version.
 - No Android SDK in Claude's workspace: only GitHub can compile. Pure-Java parts (`Words`, `EmojiHints`, `Calc`, `Spoken`, translit) can be tested locally with `javac`.
   The WHOLE keyboard can also run on a PC: Robolectric 4.18.1 + its `android-all` jar from Maven Central, compile against the plain `android-all` jar, send real multi-touch MotionEvents to `KeyArea` (done for version 159).
@@ -876,4 +877,4 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   (2) `Backup` + "Save my words" / "Bring them back" in the Bolchi app (`SetupActivity`): learned words, own words, numbers, replies, pinned texts, habits, thumb measurements, colours and switches as one text file through Android's own file picker. Bringing back adds to what is there, then Bolchi restarts itself (`restart`).
   Not in the file: AI and GIF keys, SMS codes, copied texts, unsent messages, diary. A NEW setting must be added to the lists in `Backup`, otherwise it is not saved.
   (3) `minSdk` 28 (the handover needs Android 9+), dex kept packed so the size stays as in 161.
-  After the first release with the new key: take the note out of the released file (`apksigner lineage --in bolchi-keyboard.apk --out signing/handover.lineage`), put the new fingerprint in `signing/new-cert.sha256`, commit both; only then can `app/bolchi.keystore` and the old password go (her yes first). Removing them does not make the old key safe.
+  After the first release with the new key: put the handover note from the sign job's log (line "Handover note", base64) in `signing/handover.lineage` and commit it; check it with one more branch run. Only then can `app/bolchi.keystore` and the old password go (her yes first). Removing them does not make the old key safe.

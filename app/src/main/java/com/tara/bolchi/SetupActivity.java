@@ -162,7 +162,7 @@ public class SetupActivity extends Activity {
 
         // version 162: her words, habits and settings as one file, so a reinstall or a new phone loses nothing
         col.addView(text("Keep your words safe", 17, INK));
-        col.addView(text("Save my words puts your learned words, your own words, numbers and replies, colours and settings in one file. Choose Drive or your phone as the place. "
+        col.addView(text("Save my words puts your learned words, your own words, numbers, replies and pinned texts, colours and settings in one file. Choose Drive or your phone as the place. "
                 + "Keep the file private: anyone who opens it can read it. Your AI and GIF keys are not in it.", 14, MUTED));
         TextView keep = button("Save my words");
         keep.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
@@ -591,7 +591,9 @@ public class SetupActivity extends Activity {
             String day = today();
             String all = Backup.write(getSharedPreferences("bolchi", Context.MODE_PRIVATE).getAll(), getSharedPreferences("bolchi_usage", Context.MODE_PRIVATE).getAll(),
                     Words.exportUsage(), BuildConfigInfo.version(this), day);
-            try (java.io.OutputStream o = getContentResolver().openOutputStream(at, "wt")) { o.write(all.getBytes("UTF-8")); }
+            byte[] b = all.getBytes("UTF-8");
+            all = new String(b, "UTF-8");                          // half an emoji somewhere becomes a "?": it must not stop the saving
+            try (java.io.OutputStream o = getContentResolver().openOutputStream(at, "wt")) { o.write(b); }
             // read again from where it was put: "Saved" is said only when the whole file is there
             if (!all.equals(readFile(at))) throw new java.io.IOException("not whole");
             sayKept("Saved on " + day + ": " + Backup.words(Backup.read(all)) + " words, and your settings.", true);
@@ -605,7 +607,7 @@ public class SetupActivity extends Activity {
         final org.json.JSONObject file = f;
         runOnUiThread(new Runnable() { @Override public void run() {
             keptView.setText("");
-            if (isFinishing()) return;
+            if (isFinishing() || isDestroyed()) return;
             new android.app.AlertDialog.Builder(SetupActivity.this).setTitle("Bring your words back?")
                     .setMessage(Backup.words(file) + " words, saved on " + file.optString("saved") + ". They are added to the words Bolchi has now. Colours and settings become those of the file.\n\nBolchi closes for a moment. Open it again to see the result.")
                     .setNegativeButton("Not now", null)

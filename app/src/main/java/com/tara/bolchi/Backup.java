@@ -19,8 +19,10 @@ final class Backup {
     static final String MARK = "bolchi words";
     /** Lists: name, what stands between two entries. Both sides are kept, the phone's own first. */
     static final String[][] LISTS = {{"ownWords", " "}, {"keptWords", " "}, {"myWords", "\n"}, {"myNumbers", "\n"}, {"quickReplies", "\u0001"}, {"clipPins", "\u0001"}};
-    /** Learned habits: the file's are taken only where the phone has none yet. */
-    static final String[] HABITS = {"voiceFix", "phonPick", "slipStats", "recent"};
+    /** Learned habits, one "what<mark>result" on a line: both sides are kept; for the same "what" the phone's own stays. "mend" is of this kind too. */
+    static final String[][] HABITS = {{"voiceFix", "="}, {"phonPick", "="}};
+    /** Taken from the file only where the phone has none yet. */
+    static final String[] SMALL = {"slipStats", "recent"};
     static final String[] TEXTS = {"themeName", "smartOff"};
     static final String[] NUMBERS = {"theme", "mode", "layout", "touchUp", "engineMarks"};
     /** The last four say that a one-time change was already made: without them a fresh app would make it again over her choice. */
@@ -33,7 +35,8 @@ final class Backup {
         try {
             JSONObject words = new JSONObject();
             for (String[] l : LISTS) copy(main, l[0], words, String.class);
-            for (String k : HABITS) copy(main, k, words, String.class);
+            for (String[] h : HABITS) copy(main, h[0], words, String.class);
+            for (String k : SMALL) copy(main, k, words, String.class);
             for (String k : TEXTS) copy(main, k, words, String.class);
             for (String k : NUMBERS) copy(main, k, words, Integer.class);
             for (String k : TOUCH_COUNTS) copy(main, k, words, Integer.class);
@@ -76,19 +79,20 @@ final class Backup {
         JSONObject w = file.optJSONObject("words");
         Map<String, Object> out = new LinkedHashMap<>();
         for (String[] l : LISTS) if (w.has(l[0])) out.put(l[0], main.get(l[0]) instanceof String ? join(text(main, l[0]), w.optString(l[0]), l[1]) : w.optString(l[0]));
-        for (String k : HABITS) if (w.has(k) && text(main, k).isEmpty()) out.put(k, w.optString(k));
+        for (String[] h : HABITS) if (w.has(h[0])) out.put(h[0], lines(text(main, h[0]), w.optString(h[0]), h[1]));
+        for (String k : SMALL) if (w.has(k) && text(main, k).isEmpty()) out.put(k, w.optString(k));
         for (String k : TEXTS) if (w.has(k)) out.put(k, w.optString(k));
-        for (String k : NUMBERS) if (w.opt(k) instanceof Integer) out.put(k, w.optInt(k));
+        for (String k : NUMBERS) if (w.opt(k) instanceof Integer && w.optInt(k) >= -1 && w.optInt(k) <= (k.equals("touchUp") ? 11 : 100000)) out.put(k, w.optInt(k));
         for (String k : SWITCHES) if (w.opt(k) instanceof Boolean) out.put(k, w.optBoolean(k));
         Object n = main.get("touchN");
         if (w.optInt("touchN") > (n instanceof Integer ? (Integer) n : 0)) {
-            for (String k : TOUCH_COUNTS) out.put(k, w.optInt(k));
+            for (String k : TOUCH_COUNTS) out.put(k, Math.max(0, w.optInt(k)));
             for (String k : TOUCH_SHIFTS) { double d = w.optDouble(k, 0); out.put(k, Double.isNaN(d) || Math.abs(d) > 40 ? 0f : (float) d); }
         }
         String here = text(use, "usage");
         if (here.isEmpty()) here = text(main, "usage");
         out.put("usage", counts(counts(here, live == null ? "" : live), w.optString("usage", "")));
-        if (w.has("mend") && text(use, "mend").isEmpty()) out.put("mend", w.optString("mend"));
+        if (w.has("mend")) out.put("mend", lines(text(use, "mend"), w.optString("mend"), "\t"));
         return out;
     }
 
@@ -99,6 +103,16 @@ final class Backup {
         for (String x : (a + between + b).split(between)) if (!x.trim().isEmpty()) all.add(x);
         StringBuilder s = new StringBuilder();
         for (String x : all) { if (s.length() > 0) s.append(between); s.append(x); }
+        return s.toString();
+    }
+
+    private static String lines(String own, String more, String mark) {
+        LinkedHashMap<String, String> hers = new LinkedHashMap<>(), all = new LinkedHashMap<>();
+        for (String l : own.split("\n")) { int at = l.indexOf(mark); if (at > 0) hers.put(l.substring(0, at), l); }
+        for (String l : more.split("\n")) { int at = l.indexOf(mark); if (at > 0 && !hers.containsKey(l.substring(0, at))) all.put(l.substring(0, at), l); }
+        all.putAll(hers);                                // the phone's own last: when the list is full the keyboard drops the first ones
+        StringBuilder s = new StringBuilder();
+        for (String l : all.values()) s.append(l).append('\n');
         return s.toString();
     }
 
@@ -122,7 +136,7 @@ final class Backup {
                     key = p[0] + " " + p[1] + "\t" + p[2] + "\t";
                 }
                 try {
-                    int n = Integer.parseInt(l.substring(at + 1).trim());
+                    int n = Math.max(0, Math.min(1000000, Integer.parseInt(l.substring(at + 1).trim())));
                     Integer had = all.get(part).get(key);
                     if (had == null || had < n) all.get(part).put(key, n);
                 } catch (NumberFormatException ignored) { /* a damaged line */ }
