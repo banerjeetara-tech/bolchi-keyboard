@@ -13,7 +13,7 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
 - Bump `versionCode`/`versionName` in `app/build.gradle` for each release. GitHub's build number runs ahead of the app version.
 - No Android SDK in Claude's workspace: only GitHub can compile. Pure-Java parts (`Words`, `EmojiHints`, `Calc`, `Spoken`, translit) can be tested locally with `javac`.
   The WHOLE keyboard can also run on a PC: Robolectric 4.18.1 + its `android-all` jar from Maven Central, compile against the plain `android-all` jar, send real multi-touch MotionEvents to `KeyArea` (done for version 159).
-- Latest release: **app version 158 = build-259** (28 Dec 2026). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
+- Latest release: **app version 159 = build-266** (30 Dec 2026). Link pattern: `https://github.com/banerjeetara-tech/bolchi-keyboard/releases/download/build-N/bolchi-keyboard.apk`.
 - Cloud sessions work on their own branch (`ccr-...`). To compile-check without a release, run the workflow on that branch (GitHub Actions `workflow_dispatch`
   of `build.yml`, about 1 minute). To release, fast-forward `main` to the branch. A head commit with `[skip ci]` makes NO build, so the last commit pushed to `main` must not carry it.
 
@@ -810,7 +810,7 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   (HTML drawn with Playwright to PNG); long numbered text steps confuse her.
 - She asked to keep token use low and dislikes long waits; say up front that a build takes about 4 minutes.
 - Give the direct APK link after each release; install path: Chrome → My Files → Downloads → newest file → Update.
-- Version 159 (Tara, 30 Dec: "check everything whatever is there in this repo", then "Yes" to releasing the fixes and the spoken-English fix together). Found by running the real 158 code on a PC and by a second reviewer; nothing here was tried on her phone before the release.
+- Version 159 = build-266 (Tara, 30 Dec: "check everything whatever is there in this repo", then "Yes" to releasing the fixes and the spoken-English fix together). Found by running the real 158 code on a PC and by a second reviewer; nothing here was tried on her phone before the release.
   1. Late space: letters are written on touch-down, the space only when the thumb lifts. When the next key went down first, the space came after it ("how are you today" -> "How rey out day" at 90 ms press / 85 ms step; fine without overlap).
      Now `finishHeldSpace()` writes the space first. This is the best explanation so far of "wrong letter even if I press the correct one" and of slow, careful typing; how often she overlaps is counted in the diary ("spaces pressed together with the next key").
   2. "Ty pop ing" (her message of 4 Dec): a slide of 0.75 key width on one letter in the middle of a word started gesture typing. A swipe now starts only on an empty word, after backspace, or after a 700 ms pause with a slide of 1.5 keys. Counted in the diary ("small slides ignored").
