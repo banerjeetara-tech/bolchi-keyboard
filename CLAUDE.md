@@ -787,7 +787,10 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   PC test: human-labelled spoken-English words 271 of 291 right (158: 166); with those labels kept out of the building, 256 of 291. A second checker's 281 plain Bengali sentences: only real loanwords change (table, police, glass). Not tested on a phone.
   Known left: whole English phrases ("আই লাভ ইউ", "লেট মি নো") are only partly right; "কল" (tap) still reads call.
 
-## Version 164 (NOT released; branch `ccr-hands-free`, made from 163)
+## Version 164 (released 31 Dec 2026 as build-301, f36454c, on Tara's typed "Release 164")
+- The finished file updated the public 159, 161 and 163 on the Android 17 emulator with words, keyboard choice, app and keyboard fine. Not tried on a real phone, with real WhatsApp notifications or with real AI answers.
+- Offers now come 500 ms after the last key without a space (`restJob`, `resting()`, `wholeWord()`), and also on ab to Bangla/Hindi keys (`scriptOffer` in paintCands0). In 163 only 9 of the 21 guide lines worked as written.
+- "gratuity" and other HR words are in `Words.PROTECT`. Hands free first reads the WhatsApp messages still waiting (`HandsFreeEar.waiting()`).
 Tara picked five of eight bigger ideas (31 Dec 2026: "1 Tell it whom to message / 2 Reply like you / 3 Hands free WhatsApp / 7 Bolchi remembers / 8 Learns how you speak"). No key and no row was added; each has a switch (`Smart.WHOM, KEEP, LIKE, TRAIN, HANDS`).
 - `WhomTo` + `toldOffer/whomOffer/tell/openChat` in `BolchiIME`: "Rahul ke bolo ..." (spoken or typed) offers the phone book names; a tap has her own AI write it and opens `wa.me/<number>?text=`. She taps Send in WhatsApp, Bolchi never sends. Only real orders: "bole diyechi", "message korechilam", "sobai ke bolo" give no offer. The AI's text is dropped for her own words when a number or a "na" is different.
 - `Facts` + `FactsActivity`: "mone rakho X 14 Feb" / "X kobe". File `facts.json` in the no-backup folder, never sent. Refuses passwords, PINs, card, account, Aadhaar, PAN, passport numbers.
