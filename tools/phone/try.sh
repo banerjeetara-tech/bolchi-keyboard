@@ -11,6 +11,7 @@ mk box com.whatsapp chat; mk box com.tara.notesbox notes; mk trial com.tara.tria
 $ADB shell wm size 1248x1972; $ADB shell wm density 480; sleep 3
 A="$1"; shift; if ! $BT/apksigner verify "$A" >/dev/null 2>&1; then $BT/apksigner sign --ks $W/k --ks-pass pass:testtest "$A"; fi; $ADB install -r "$A" || exit 1
 P=com.tara.bolchi; for x in RECORD_AUDIO READ_CONTACTS RECEIVE_SMS POST_NOTIFICATIONS; do $ADB shell pm grant $P android.permission.$x; done
+for x in com.tara.trial $P; do $ADB shell cmd appops set --uid $x RECORD_AUDIO allow; $ADB shell cmd appops set $x RECORD_AUDIO allow; done
 $ADB shell ime enable $P/.BolchiIME; $ADB shell ime set $P/.BolchiIME; $ADB shell settings put secure show_ime_with_hard_keyboard 1
 $ADB shell settings put secure voice_recognition_service com.tara.trial/trial.Ear; $ADB shell settings put global window_animation_scale 0; $ADB shell cmd time_zone_detector set_auto_detection_enabled false 2>/dev/null; $ADB shell setprop persist.sys.timezone Asia/Kolkata; $ADB shell settings put system screen_off_timeout 1800000
 $ADB shell cmd tts 2>/dev/null; $ADB shell pm list packages | grep -iE "tts|chrome|quicksearch|messaging|calendar|photos|documentsui|mediapicker" | tr "\n" " "; echo

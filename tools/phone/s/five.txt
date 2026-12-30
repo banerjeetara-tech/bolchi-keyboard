@@ -3,6 +3,9 @@ contact	Rahul Sen|+919830012345
 contact	Rahul Das|+919830054321
 contact	Rina Didi|+919831000111
 shell	am force-stop com.tara.bolchi
+shell	ime enable com.tara.bolchi/.BolchiIME
+shell	ime set com.tara.bolchi/.BolchiIME
+wait	2000
 open	notes
 wait	3000
 type	rahul ke bolo kal sokale report ta pathate

@@ -30,20 +30,20 @@ public class Trial extends Instrumentation {
   void step(String k, String v) throws Exception {
     if (k.startsWith("#")) { id = k.substring(1); put("CASE", v); return; }
     switch (k) {
-      case "open": { String[] a = v.split(" ", 2); String x = a.length > 1 ? " " + a[1].replace(' ', '\u00a0').replace("\u00a0--es\u00a0copy\u00a0", " --es copy ").replace("\u00a0--ei\u00a0type\u00a0", " --ei type ") : ""; if (x.startsWith(" --ei\u00a0type\u00a0")) x = x.replace('\u00a0', ' ');  if (x.startsWith(" --es\u00a0copy\u00a0")) x = " --es copy " + x.substring(" --es\u00a0copy\u00a0".length()); // no quoting in a shell command run from here sh("input keyevent 3"); SystemClock.sleep(700);
+      case "open": { String[] a = v.split(" ", 2); String x = a.length > 1 ? " " + a[1].replace(' ', '\u00a0').replace("\u00a0--es\u00a0copy\u00a0", " --es copy ").replace("\u00a0--ei\u00a0type\u00a0", " --ei type ") : ""; if (x.startsWith(" --ei\u00a0type\u00a0")) x = x.replace('\u00a0', ' ');  if (x.startsWith(" --es\u00a0copy\u00a0")) x = " --es copy " + x.substring(" --es\u00a0copy\u00a0".length()); sh("input keyevent 3"); SystemClock.sleep(700);
         String pk = a[0].equals("chat") ? "com.whatsapp" : a[0].equals("notes") ? "com.tara.notesbox" : a[0];
-        sh("am force-stop " + pk); sh("am start -n " + pk + "/box.BoxActivity" + x); for (int i = 0; i < 25 && ime() == null; i++) SystemClock.sleep(300); SystemClock.sleep(900); if (ime() == null) { put("PROBLEM", "the keyboard did not come up"); pic("nokeys"); } break; }
+        sh("am force-stop " + pk); sh("am start -n " + pk + "/box.BoxActivity" + x); for (int i = 0; i < 4 && !steady(6000); i++) { AccessibilityNodeInfo e = box(); if (e != null) { Rect q = at(e); touch(q.centerX(), q.centerY(), 60); } } SystemClock.sleep(500); if (!steady(3000)) { put("PROBLEM", "the keyboard did not come up"); pic("nokeys"); } break; }
       case "shell": put("SHELL", new String(sh(v), "UTF-8").trim()); break;
       case "wait": SystemClock.sleep(Long.parseLong(v.trim())); break;
       case "speed": { String[] a = v.trim().split(" "); hold = Integer.parseInt(a[0]); gap = Integer.parseInt(a[1]); break; }
       case "type": type(v); break;
-      case "tab": case "key": tapText(v); SystemClock.sleep(500); break;
+      case "tab": case "key": tapText(v); SystemClock.sleep(700); break;
       case "longkey": { Rect r = find(v); if (r == null) throw new Exception("not there: " + v); touch(r.centerX(), r.centerY(), 900); SystemClock.sleep(500); break; }
       case "tapword": { AccessibilityNodeInfo e = box(); Bundle b = new Bundle(); String t = String.valueOf(e.getText()); int at = t.indexOf(v); b.putInt(AccessibilityNodeInfo.EXTRA_DATA_TEXT_CHARACTER_LOCATION_ARG_START_INDEX, at + v.length() / 2); b.putInt(AccessibilityNodeInfo.EXTRA_DATA_TEXT_CHARACTER_LOCATION_ARG_LENGTH, 1); e.refreshWithExtraData(AccessibilityNodeInfo.EXTRA_DATA_TEXT_CHARACTER_LOCATION_KEY, b);
         Parcelable[] p = e.getExtras().getParcelableArray(AccessibilityNodeInfo.EXTRA_DATA_TEXT_CHARACTER_LOCATION_KEY); RectF f = (RectF) p[0]; touch((int) f.centerX(), (int) f.centerY(), 60); SystemClock.sleep(900); break; }
       case "say": Ear.SAY.clear(); Ear.SAY.addAll(Arrays.asList(v.split("\\|"))); tapText("Speak"); SystemClock.sleep(2300 * (v.split("\\|").length) + 900); see("while speaking"); if (find("Stop") != null) tapText("Stop"); SystemClock.sleep(1500); break;
-      case "see": SystemClock.sleep(450); see(v); break;
-      case "pic": SystemClock.sleep(350); see(v); pic(v); break;
+      case "see": SystemClock.sleep(1300); see(v); break;
+      case "pic": SystemClock.sleep(1300); see(v); pic(v); break;
       case "scrollto": { for (int i = 0; i < 14 && find(v) == null; i++) { swipe(w() / 2, h() * 3 / 4, w() / 2, h() / 3); SystemClock.sleep(700); } if (find(v) == null) throw new Exception("not there: " + v); break; }
       case "scrollime": { for (int i = 0; i < 8; i++) { Rect r = find(v); AccessibilityNodeInfo m = ime(); Rect kb = at(m); if (r != null && r.height() > 30 && r.bottom < kb.bottom - 380) break; swipe(kb.centerX(), kb.top + 420, kb.centerX(), kb.top + 120); SystemClock.sleep(600); } break; }
       case "page": { List<AccessibilityNodeInfo> l = new ArrayList<>(); ui.clearCache(); walk(app(), l); StringBuilder b = new StringBuilder(); for (AccessibilityNodeInfo n : l) if (n.getText() != null && n.getText().length() > 0) b.append(" | ").append(n.getText()); else if (n.getContentDescription() != null) b.append(" | <").append(n.getContentDescription()).append(">"); put("PAGE " + v, b.toString()); pic(v); break; }
@@ -78,14 +78,18 @@ public class Trial extends Instrumentation {
   void scan() { keys.clear(); List<AccessibilityNodeInfo> l = new ArrayList<>(); walk(ime(), l); for (AccessibilityNodeInfo n : l) { CharSequence t = n.getText(); if (t == null) continue; String x = t.toString(); Rect r = at(n); if (x.length() == 1) { String k = x.toLowerCase(); Rect o = keys.get(k); if (o == null || r.top > o.top) keys.put(k, r); } else if (!x.isEmpty() && !keys.containsKey(x)) keys.put(x, r); }
     // the space bar has a changing name: the widest thing in the row of the full stop
     Rect dot = keys.get("."); if (dot != null) { Rect best = null; for (AccessibilityNodeInfo n : l) { Rect r = at(n); if (n.getChildCount() == 0 && Math.abs(r.centerY() - dot.centerY()) < 20 && (best == null || r.width() > best.width())) best = r; } keys.put(" ", best); } }
+  /** True when the keys stand still: the same places in two looks, 250 ms apart. */
+  boolean steady(long max) { long end = SystemClock.uptimeMillis() + max; String was = ""; while (SystemClock.uptimeMillis() < end) { scan(); String now = new TreeMap<>(keys).toString(); if (keys.size() > 20 && keys.get(" ") != null && now.equals(was)) return true; was = now; SystemClock.sleep(250); } return false; }
+  /** Taps a key that turns the page and waits until the page has really turned. */
+  void page(String by, String want) { press(by); long end = SystemClock.uptimeMillis() + 4000; while (SystemClock.uptimeMillis() < end) { SystemClock.sleep(150); scan(); if (keys.containsKey(want) && !(keys.containsKey(by))) break; } steady(1500); }
   void press(String k) { Rect r = keys.get(k); touch(r.centerX(), r.centerY() + r.height() / 10, hold); SystemClock.sleep(gap); }
-  void type(String s) throws Exception { scan();
+  void type(String s) throws Exception { if (!steady(8000)) put("PROBLEM", "the keys never stood still");
     for (int i = 0; i < s.length(); i++) { String c = String.valueOf(s.charAt(i));
       if (c.equals("{")) { int e = s.indexOf('}', i); String n = s.substring(i + 1, e); i = e; c = n.equals("space") ? " " : n.equals("del") ? "\u232B" : n; if (c.equals("enter")) { sh("input keyevent 66"); continue; } }
-      String k = c.toLowerCase(); boolean letterPage = keys.containsKey("q") && keys.containsKey("m");
-      if (!keys.containsKey(k)) { if (keys.containsKey("ABC") && Character.isLetter(k.charAt(0))) { press("ABC"); SystemClock.sleep(250); scan(); } else if (keys.containsKey("!#1")) { press("!#1"); SystemClock.sleep(250); scan(); if (!keys.containsKey(k) && keys.containsKey("1/2")) { press("1/2"); SystemClock.sleep(250); scan(); } } }
-      else if (!letterPage && c.equals(" ") && keys.containsKey("ABC")) { press(" "); SystemClock.sleep(200); scan(); continue; }
-      if (!keys.containsKey(k)) { put("PROBLEM", "no key for " + c); continue; }
+      String k = c.toLowerCase(); boolean letters = keys.containsKey("q") && keys.containsKey("m");
+      if (!letters && c.equals(" ") && keys.containsKey("ABC")) { press(" "); SystemClock.sleep(300); steady(3000); continue; }
+      if (!keys.containsKey(k)) { if (keys.containsKey("ABC") && Character.isLetter(k.charAt(0))) page("ABC", k); else if (keys.containsKey("!#1")) { page("!#1", k); if (!keys.containsKey(k) && keys.containsKey("1/2")) page("1/2", k); } }
+      if (!keys.containsKey(k)) { put("PROBLEM", "no key for " + c + " among " + keys.size()); continue; }
       press(k); } }
   /** What stands above the letters in the keyboard, and the text of the box. */
   void see(String note) { AccessibilityNodeInfo r = ime(); String row = "(no keyboard)"; if (r != null) { List<AccessibilityNodeInfo> l = new ArrayList<>(); walk(r, l); int top = Integer.MAX_VALUE; for (AccessibilityNodeInfo n : l) { String t = String.valueOf(n.getText()); if (t.equals("1") || t.equalsIgnoreCase("q") || t.equals("+")) top = Math.min(top, at(n).top); }
