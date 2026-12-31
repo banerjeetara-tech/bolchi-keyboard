@@ -2035,7 +2035,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         java.util.regex.Matcher m = Rx.of("(?:^|(?<=\\s))([A-Za-z][A-Za-z0-9_]*)\\. ([A-Za-z0-9_]+)$").matcher(b);
         if (!m.find()) return;
         String one = m.group(1), before = b.subSequence(0, m.start()).toString().toLowerCase(java.util.Locale.ROOT);
-        if (one.length() > 1 && Words.inDictionary(one.toLowerCase(java.util.Locale.ROOT)) && !before.matches("(?s).*\\b(?:mail|email|id|gmail|address)(?: is| ta| id| address| to| at|:|-)* $")
+        if (one.length() > 1 && Words.inDictionary(one.toLowerCase(java.util.Locale.ROOT)) && !one.matches("(?i)hr|info|admin|support|sales|accounts?|payroll") && !before.matches("(?s).*\\b(?:mail|email|id|gmail|address|to|cc|bcc|at)(?: is| ta| id| address| to| at|:|-)* $")
                 || m.group(2).toLowerCase(java.util.Locale.ROOT).matches("hr|info|admin|support|contact|sales|care|help|jobs?|careers?|accounts?|payroll|office|team")) return;       // "Call me. tara@": two sentences
         String put = (one + "." + m.group(2)).toLowerCase(java.util.Locale.ROOT);
         ic.beginBatchEdit();
