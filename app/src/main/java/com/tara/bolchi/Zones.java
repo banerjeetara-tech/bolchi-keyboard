@@ -205,7 +205,7 @@ final class Zones {
             String v = turn(h, mi, back ? here : there, back ? there : here, now, on != null && on.day ? on.at : null);
             if (v == null) return null;
             int d = v.indexOf('|');
-            r[1 + i / 2] = (z.length > 2 && !back ? z[i] + ": " : "") + v.substring(0, d) + (back ? " in " + z[i] : z.length > 2 ? "" : india ? " India time" : " here") + v.substring(d + 1);
+            r[1 + i / 2] = (z.length > 2 && !back ? z[i] + ": " : "") + v.substring(0, d) + (back ? " in " + (p.equals("georgia") ? "Georgia " + z[i].replace("Country", "(the country)") : z[i]) : z.length > 2 ? "" : india ? " India time" : " here") + v.substring(d + 1);
         }
         return r;
     }

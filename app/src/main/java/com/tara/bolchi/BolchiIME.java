@@ -2741,8 +2741,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (typedAs.isEmpty() || t.trim().equals(smartDone)) return null;
         String line = t.substring(t.lastIndexOf('\n') + 1);
         if (!hasBengali(line) && !hasDevanagari(line)) return null;
-        StringBuilder b = new StringBuilder();
-        for (String w : line.split("(?<= )|(?= )")) { String l = typedAs.get(w); b.append(l == null ? w : l); }
+        StringBuffer b = new StringBuffer();
+        java.util.regex.Matcher w = Rx.of("[\\u0900-\\u09FF\\u200C\\u200D]+").matcher(line);
+        while (w.find()) { String l = typedAs.get(w.group()); w.appendReplacement(b, java.util.regex.Matcher.quoteReplacement(l == null ? w.group() : l)); }
+        w.appendTail(b);
         String read = b.toString();
         if (read.equals(line)) return null;
         if (read.equals(typedLine) && t.equals(typedText)) return typedOffer;
