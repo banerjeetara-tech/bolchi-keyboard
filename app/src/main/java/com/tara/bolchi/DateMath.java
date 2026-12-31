@@ -132,7 +132,7 @@ public final class DateMath {
         }
         if ((m = DOJ.matcher(t)).find()) {
             c = d(m, 1, now, true);
-            if (c == null || c.after(now)) return null;
+            if (c == null || c.after(now) || m.group(3) == null && m.group(6) == null && m.group(9) == null && t.contains("joining")) return null;        // "joining 1 feb": it is still to come
             int mo =
                     (now.get(Calendar.YEAR) - c.get(Calendar.YEAR)) * 12
                             + now.get(Calendar.MONTH)

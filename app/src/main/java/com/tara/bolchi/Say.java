@@ -222,7 +222,7 @@ final class Say {
         }
         if (Rx.of("\\b(por|pore|moddhe|within|late|deri|ago|age|agei|after|before|by|theke|notice|advance|every|protidin|daily)\\b").matcher(t).find()) return null;
         if (!cut && !Rx.of("\\b(salary|sal|wages?|beton|maine|basic|gross|days? pay|encash(?:ment)?|worked|kaj)\\b").matcher(t).find()) return null;
-        if (Rx.of("\\b(in|for next|next) \\d+ (?:days?|din)\\b").matcher(t).find()) return null;                                              // "salary will come in 2 days"
+        if (Rx.of("\\b(in|for next|next) \\d+ (?:days?|din)\\b(?! month)").matcher(t).find()) return null;                                              // "salary will come in 2 days"
         t = Rx.of("(\\d{1,2}) ?(?:of|out of|/) ?(28|29|30|31|26) ?(?:days?|din)\\b").matcher(t).replaceFirst("$1 days $2 days month");
         String of = null;
         Matcher k = Rx.of(",? ?\\(?(?:in a |for a |of a |month of )?\\b(28|29|30|31|26)(?: days?)?(?: er| diner)? ?(?:month|mash|mase|days? month)\\b\\)?").matcher(t);
