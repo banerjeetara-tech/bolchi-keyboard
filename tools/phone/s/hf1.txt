@@ -9,9 +9,9 @@ shell	cmd statusbar click-tile com.tara.bolchi/com.tara.bolchi.HandsFreeTile
 wait	9000
 page	back in the notes
 ear	হ্যাঁ আমি আসছি|হ্যাঁ
-shell	am broadcast -n com.whatsapp/box.Answer --es who Rahul --es text kal office ashbe?
+shell	am broadcast -n com.whatsapp/box.Answer --es who RAHUL --es text kal
 wait	24000
 ear	আমি পরে জানাব|হ্যাঁ
-shell	am broadcast -n com.whatsapp/box.Answer --es who Rina --es text lunch kokhon?
+shell	am broadcast -n com.whatsapp/box.Answer --es who Priya --es text lunch
 wait	24000
 shell	dumpsys activity services com.tara.bolchi/.HandsFreeRun

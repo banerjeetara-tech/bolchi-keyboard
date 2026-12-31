@@ -1,0 +1,15 @@
+#tr	teach Bolchi: three lines one after another
+ear	আমি কাল পেরোল এর ফাইল টা পাঠাব|আমি কাল পেরোল এর ফাইল টা পাঠাব|আমি কাল পেরোল এর ফাইল টা পাঠাব|আমি কাল পেরোল এর ফাইল টা পাঠাব
+open	chat
+key	🙂
+wait	700
+key	✨
+wait	900
+scrollime	Teach Bolchi
+key	Teach Bolchi
+wait	2500
+appkey	Start
+wait	3000
+page	first line
+wait	7000
+page	later

@@ -9,7 +9,6 @@ shell	cmd statusbar expand-settings
 wait	1500
 shell	cmd statusbar expand-settings
 wait	2000
-shell	input swipe 1100 1000 120 1000 200
 wait	2000
 page	panel
 appkey	Hands free
