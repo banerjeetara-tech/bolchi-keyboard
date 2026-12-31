@@ -1,0 +1,22 @@
+#w1	nothing heard, then "na" to the question, then a new answer
+shell	cmd notification allow_listener com.tara.bolchi/com.tara.bolchi.HandsFreeEar
+shell	am start -n com.tara.bolchi/.SetupActivity
+wait	3000
+appkey	Open Hands free
+wait	2500
+appkey	Switch on
+wait	7000
+ear	|আমি আসছি|না|কাল আসব|হ্যাঁ
+shell	am broadcast -n com.whatsapp/box.Answer --es who Rahul --es text kal
+wait	48000
+page	after the new answer
+#w2	na at once: skipped; a name in Bengali letters
+ear	না
+shell	am broadcast -n com.whatsapp/box.Answer --es who প্রিয়া --es text lunch
+wait	16000
+page	skipped
+#w3	bondho koro
+ear	বন্ধ করো
+shell	am broadcast -n com.whatsapp/box.Answer --es who Rahul --es text hello
+wait	15000
+page	stopped
