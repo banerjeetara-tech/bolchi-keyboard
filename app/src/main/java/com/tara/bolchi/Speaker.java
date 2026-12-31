@@ -77,16 +77,22 @@ final class Speaker {
     static List<String[]> pieces(String text, String lang, boolean english) {
         List<String[]> out = new ArrayList<>();
         for (String p : parts(text, 1500)) {
-            if (!english || lang.equals("en")) { out.add(new String[]{lang, p}); continue; }
-            java.util.regex.Matcher m = LATIN.matcher(p);
+            if (!english) { out.add(new String[]{lang, p}); continue; }
+            java.util.regex.Matcher m = (lang.equals("en") ? INDIAN : LATIN).matcher(p);           // and a name in Bengali letters in an English sentence goes to the Bengali voice
             int from = 0;
-            while (m.find()) { own(out, lang, p.substring(from, m.start())); out.add(new String[]{"en", m.group()}); from = m.end(); }
+            while (m.find()) { own(out, lang, p.substring(from, m.start())); out.add(new String[]{lang.equals("en") ? m.group().charAt(0) >= '\u0980' ? "bn" : "hi" : "en", m.group()}); from = m.end(); }
             own(out, lang, p.substring(from));
         }
         return out;
     }
 
     private static final java.util.regex.Pattern LATIN = java.util.regex.Pattern.compile("[A-Za-z][A-Za-z.'\u2019&-]*(?: +[A-Za-z][A-Za-z.'\u2019&-]*)*");
+
+    private static final java.util.regex.Pattern INDIAN = java.util.regex.Pattern.compile("[\\u0980-\\u09FF]+(?:[ \\u200C\\u200D]+[\\u0980-\\u09FF]+)*|[\\u0900-\\u097F]+(?:[ \\u200C\\u200D]+[\\u0900-\\u097F]+)*");
+
+    static final String NO_BENGALI = "\u26A0 Your phone has no Bengali voice yet. Phone Settings, search \u201Ctext to speech\u201D, install it there";
+    /** True also while the voice is not ready: only a clear no counts. */
+    boolean has(String lang) { try { return tts == null || !ready || tts.isLanguageAvailable(new Locale(lang, "IN")) >= 0; } catch (Throwable t) { return true; } }
 
     private static void own(List<String[]> out, String lang, String s) {
         for (int i = 0; i < s.length(); i++) if (Character.isLetterOrDigit(s.charAt(i))) { out.add(new String[]{lang, s.trim()}); return; }

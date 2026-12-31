@@ -91,7 +91,8 @@ public class HandsFreeRun extends Service implements HandsFree.World {
             Sheet.loadWords(getApplicationContext());
             if (!Train.loaded()) Train.load(getSharedPreferences("bolchi", MODE_PRIVATE).getString("trainFix", ""));
             handler.postDelayed(watch, 3000);
-            say("\u09B9\u09CD\u09AF\u09BE\u09A8\u09CD\u09A1\u09B8 \u09AB\u09CD\u09B0\u09BF \u099A\u09BE\u09B2\u09C1", "", new Runnable() { @Override public void run() {        // without a Bengali voice it is of no use, and says so before she drives off
+            say("Hands free is on", "", new Runnable() { @Override public void run() {        // without a Bengali voice it is of no use, and says so before she drives off
+                if (spoken && !speaker.has("bn")) { spoken = false; last = Speaker.NO_BENGALI; }        // Banglish messages could not be read
                 if (!spoken) { String why = last; off(); last = why; return; }
                 HandsFreeEar.waiting();
             } });
@@ -140,13 +141,13 @@ public class HandsFreeRun extends Service implements HandsFree.World {
     @Override public boolean spoken() { return spoken; }
 
     @Override
-    public void say(final String bengali, final String text, final Runnable then) {
+    public void say(final String own, final String text, final Runnable then) {
         stayAwake();
-        speak(bengali, "bn", new Runnable() { @Override public void run() {
+        speak(own, "en", new Runnable() { @Override public void run() {
             if (text.isEmpty() || !spoken) { then.run(); return; }
             boolean words = false;
             for (int i = 0; i < text.length() && !words; i++) words = Character.isLetterOrDigit(text.charAt(i));
-            aloud(words ? text : "\u098F\u0995\u099F\u09BE \u0987\u09AE\u09CB\u099C\u09BF", then);
+            aloud(words ? text : "an emoji", then);
         } });
     }
 

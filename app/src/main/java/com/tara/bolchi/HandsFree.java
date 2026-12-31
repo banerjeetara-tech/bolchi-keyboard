@@ -16,7 +16,7 @@ final class HandsFree {
     }
 
     interface World {
-        void say(String bengali, String text, Runnable then);     // a Bengali sentence of Bolchi, then a text as it was written (may be empty)
+        void say(String own, String text, Runnable then);         // an English sentence of Bolchi (Tara, 31 Dec: "Yes, English"), then a text as it was written (may be empty)
         boolean spoken();                                         // was the last text really read aloud? (no voice, or it stopped)
         void listen();                                            // the answer comes back through heard()
         boolean send(Msg m, String text);
@@ -64,18 +64,21 @@ final class HandsFree {
         return b.toString();
     }
 
+    /** No end of this may be a yes by itself ("... send it?" would be): the listener may catch the last words of Bolchi's own voice. */
+    static final String ASK = "Should this go to them?";
+
     private void read() {
         state = READING;
         final Msg m = now;
         w.show(m.who + ": " + m.text);
-        w.say(called(m.who) + " \u09B2\u09BF\u0996\u09C7\u099B\u09C7:", m.text, new Runnable() { @Override public void run() { if (m != now || state != READING) return; if (!w.spoken()) { leave(); return; } ask("\u0989\u09A4\u09CD\u09A4\u09B0 \u09AC\u09B2\u09C1\u09A8"); } });
+        w.say(called(m.who) + " wrote:", m.text, new Runnable() { @Override public void run() { if (m != now || state != READING) return; if (!w.spoken()) { leave(); return; } ask("What's your answer?"); } });
     }
 
     /** "Tell me your answer" (or why she has to say it again), then listens. */
-    private void ask(String bengali) {
+    private void ask(String own) {
         state = READING;
         final Msg m = now;
-        w.say(bengali, "", new Runnable() { @Override public void run() { if (m == now && state == READING) { state = ANSWER; w.listen(); } } });
+        w.say(own, "", new Runnable() { @Override public void run() { if (m == now && state == READING) { state = ANSWER; w.listen(); } } });
     }
 
     private void sure() {
@@ -83,10 +86,10 @@ final class HandsFree {
         final Msg m = now;
         w.show("To " + m.who + ": " + answer);
         // the question comes last, so that the end of her own answer ("... thik ache") is never heard as the yes
-        w.say("\u0986\u09AA\u09A8\u09BE\u09B0 \u0989\u09A4\u09CD\u09A4\u09B0:", answer, new Runnable() { @Override public void run() {
+        w.say("Your answer:", answer, new Runnable() { @Override public void run() {
             if (m != now || state != READING) return;
             if (!w.spoken()) { leave(); return; }                 // she did not hear what would go out
-            w.say("\u09AA\u09BE\u09A0\u09BE\u09AC\u09CB?", "", new Runnable() { @Override public void run() { if (m != now || state != READING) return; if (!w.spoken()) { leave(); return; } state = SURE; w.listen(); } });
+            w.say(ASK, "", new Runnable() { @Override public void run() { if (m != now || state != READING) return; if (!w.spoken()) { leave(); return; } state = SURE; w.listen(); } });
         } });
     }
 
@@ -95,9 +98,9 @@ final class HandsFree {
         if (state != ANSWER && state != SURE) return;
         String s = said == null ? "" : said.trim();
         String l = s.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N} ]+", " ").replaceAll("\\s+", " ").trim();
-        if (stops(l)) { state = CLOSING; now = null; waiting.clear(); w.say("\u09AC\u09A8\u09CD\u09A7 \u0995\u09B0\u09B2\u09BE\u09AE", "", new Runnable() { @Override public void run() { w.off(); } }); return; }
+        if (stops(l)) { state = CLOSING; now = null; waiting.clear(); w.say("Hands free is off", "", new Runnable() { @Override public void run() { w.off(); } }); return; }
         if (state == ANSWER) {
-            if (l.isEmpty()) { if (tries++ == 0) ask("\u09B6\u09C1\u09A8\u09A4\u09C7 \u09AA\u09BE\u0987\u09A8\u09BF, \u0986\u09AC\u09BE\u09B0 \u09AC\u09B2\u09C1\u09A8"); else leave(); return; }
+            if (l.isEmpty()) { if (tries++ == 0) ask("I didn't hear you. What's your answer?"); else leave(); return; }
             if (again(l)) { read(); return; }
             if (skips(l)) { leave(); return; }
             answer = plain(s);
@@ -110,11 +113,11 @@ final class HandsFree {
             w.show(ok ? "Sent to " + now.who + ": " + answer : "Not sent to " + now.who);
             state = READING;
             now = null;                       // done with: a call coming in now does not bring it up again
-            w.say(ok ? "\u09AA\u09BE\u09A0\u09BF\u09AF\u09BC\u09C7 \u09A6\u09BF\u09B2\u09BE\u09AE" : "\u09AA\u09BE\u09A0\u09BE\u09A8\u09CB \u0997\u09C7\u09B2 \u09A8\u09BE", "", new Runnable() { @Override public void run() { next(); } });
+            w.say(ok ? "It has gone" : "It could not go out", "", new Runnable() { @Override public void run() { next(); } });
             return;
         }
         if (l.matches("(cancel|thak|thak na|lagbe na|baad dao|bad dao|chere dao|rehne do|skip)( .*)?")) { leave(); return; }
-        if (l.matches("(na|no|nah|nahi|bhul|vul|wrong|change)( .*)?")) { if (tries++ < 2) ask("\u0986\u09AC\u09BE\u09B0 \u09AC\u09B2\u09C1\u09A8"); else leave(); return; }
+        if (l.matches("(na|no|nah|nahi|bhul|vul|wrong|change)( .*)?")) { if (tries++ < 2) ask("Tell me what to write instead"); else leave(); return; }
         if (tries++ < 1) sure(); else leave();                   // not a clear yes: asked once more, then not sent
     }
 
@@ -122,7 +125,7 @@ final class HandsFree {
         w.show("No answer sent to " + now.who);
         state = READING;
         now = null;
-        w.say("\u0986\u099A\u09CD\u099B\u09BE, \u09AA\u09BE\u09A0\u09BE\u09B2\u09BE\u09AE \u09A8\u09BE", "", new Runnable() { @Override public void run() { next(); } });
+        w.say("Nothing was sent", "", new Runnable() { @Override public void run() { next(); } });
     }
 
     void stop() { state = IDLE; now = null; waiting.clear(); }
