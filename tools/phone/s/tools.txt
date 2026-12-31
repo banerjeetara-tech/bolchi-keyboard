@@ -7,6 +7,47 @@ key	Send
 say	আমার কার নিয়ে বাড়ি যাব|সোমবার নয় মঙ্গলবার
 wait	2500
 pic	said two
+#fin	take the final one
+open	notes
+say	send it on Monday no to Tuesday
+wait	2500
+pic	monday no to tuesday
+key	Send
+say	call me at 5|no no at 6
+wait	2500
+pic	five no six
+key	Send
+say	there is no problem on Monday
+wait	2500
+pic	must stay as said
+key	Send
+#finb	take the final one in Bengali
+open	chat
+say	কাল আসব|না না পরশু আসব
+wait	2500
+pic	kal na porshu
+key	Send
+say	সোমবার না মঙ্গলবার মিটিং হবে
+wait	2500
+pic	sombar na mongolbar
+key	Send
+#hin	the Hindi tab
+open	chat
+key	Hindi
+wait	700
+type	kal 5 lakh dena hai
+wait	900
+pic	hindi lakh
+key	Send
+type	12 lpa monthly
+wait	900
+pic	hindi salary
+key	Send
+say	मुझे सोमवार नहीं मंगलवार को आना है
+wait	2500
+pic	hindi spoken
+key	Bangla
+wait	500
 #ear2	speak English
 open	notes
 say	send this on Sunday no Monday
