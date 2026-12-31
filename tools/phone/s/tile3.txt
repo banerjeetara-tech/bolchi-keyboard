@@ -1,0 +1,32 @@
+#n2	from the home screen, on and off
+shell	cmd notification allow_listener com.tara.bolchi/com.tara.bolchi.HandsFreeEar
+shell	cmd statusbar add-tile com.tara.bolchi/com.tara.bolchi.HandsFreeTile
+wait	3000
+shell	input keyevent 3
+wait	2000
+shell	cmd statusbar click-tile com.tara.bolchi/com.tara.bolchi.HandsFreeTile
+wait	1500
+page	starting from home
+wait	5000
+page	home again
+shell	dumpsys activity services com.tara.bolchi/.HandsFreeRun
+shell	cmd statusbar click-tile com.tara.bolchi/com.tara.bolchi.HandsFreeTile
+wait	2500
+shell	dumpsys activity services com.tara.bolchi/.HandsFreeRun
+#n3	a second time, then locked: off works
+shell	cmd statusbar click-tile com.tara.bolchi/com.tara.bolchi.HandsFreeTile
+wait	6000
+shell	dumpsys activity services com.tara.bolchi/.HandsFreeRun
+shell	input keyevent 223
+wait	2000
+shell	input keyevent 224
+wait	2000
+page	lock screen
+shell	cmd statusbar click-tile com.tara.bolchi/com.tara.bolchi.HandsFreeTile
+wait	3000
+shell	dumpsys activity services com.tara.bolchi/.HandsFreeRun
+#n4	locked and off: a tap waits for the unlock
+shell	cmd statusbar click-tile com.tara.bolchi/com.tara.bolchi.HandsFreeTile
+wait	4000
+shell	dumpsys activity services com.tara.bolchi/.HandsFreeRun
+page	after a tap on the locked phone

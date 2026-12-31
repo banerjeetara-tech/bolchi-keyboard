@@ -19,4 +19,5 @@ $ADB push -q pics /sdcard/Pictures/ 2>/dev/null; $ADB shell cmd media_session vo
 $ADB logcat -c; for s in "$@"; do echo "=== $s"; $ADB shell "rm -rf /data/local/tmp/trialout; mkdir -p /data/local/tmp/trialout; chmod 777 /data/local/tmp/trialout; setenforce 0"; $ADB push -q $s /data/local/tmp/trial.txt >/dev/null; $ADB shell am instrument -w com.tara.trial/trial.Trial
   rm -rf $W/o; $ADB pull -q /data/local/tmp/trialout $W/o >/dev/null; echo "<<<LOG"; cat $W/o/log.txt; echo "LOG>>>"; for f in $W/o/*.webp; do [ -f "$f" ] && echo "PICTURE $(basename $f) $(base64 -w0 $f)"; done; done
 echo "=== crashes"; $ADB logcat -d -b crash | head -80; echo "=== bolchi notes"; $ADB shell cat /data/data/$P/shared_prefs/bolchi.xml | grep -E "kbEvents|crash|problem|nextWhy|fixWhy" | cut -c1-1500; $ADB logcat -d -s TRIAL | tail -60
+echo "=== tile"; $ADB logcat -d | grep -iE "Background activity|BAL_|HandsFree|TileLifecycle|TileService|CustomTile|ForegroundServiceStart" | grep -v "dumpsys" | cut -c1-260 | tail -60
 exit 0
