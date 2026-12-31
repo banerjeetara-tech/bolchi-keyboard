@@ -1,0 +1,16 @@
+#h2	on by the page, then the home screen, two messages
+shell	cmd notification allow_listener com.tara.bolchi/com.tara.bolchi.HandsFreeEar
+shell	am start -n com.tara.bolchi/.SetupActivity
+wait	3000
+appkey	Open Hands free
+wait	2500
+appkey	Switch on
+wait	7000
+shell	input keyevent 3
+wait	2000
+ear	হ্যাঁ আমি আসছি|হ্যাঁ
+shell	am broadcast -n com.whatsapp/box.Answer --es who Rahul --es text kal office ashbe?
+wait	24000
+ear	আমি পরে জানাব|হ্যাঁ
+shell	am broadcast -n com.whatsapp/box.Answer --es who Rina --es text lunch kokhon?
+wait	24000

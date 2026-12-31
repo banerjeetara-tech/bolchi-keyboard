@@ -1,0 +1,17 @@
+#h1	on by the switch while in another app, two messages
+shell	cmd notification allow_listener com.tara.bolchi/com.tara.bolchi.HandsFreeEar
+shell	cmd statusbar add-tile com.tara.bolchi/com.tara.bolchi.HandsFreeTile
+shell	am start -n com.tara.bolchi/.SetupActivity
+wait	2500
+open	notes
+wait	1500
+shell	cmd statusbar click-tile com.tara.bolchi/com.tara.bolchi.HandsFreeTile
+wait	9000
+page	back in the notes
+ear	হ্যাঁ আমি আসছি|হ্যাঁ
+shell	am broadcast -n com.whatsapp/box.Answer --es who Rahul --es text kal office ashbe?
+wait	24000
+ear	আমি পরে জানাব|হ্যাঁ
+shell	am broadcast -n com.whatsapp/box.Answer --es who Rina --es text lunch kokhon?
+wait	24000
+shell	dumpsys activity services com.tara.bolchi/.HandsFreeRun

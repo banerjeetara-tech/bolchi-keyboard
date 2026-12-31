@@ -1,0 +1,20 @@
+#h3	Bolchi was closed by the phone, then a finger tap in the panel
+shell	cmd notification allow_listener com.tara.bolchi/com.tara.bolchi.HandsFreeEar
+shell	cmd statusbar add-tile com.tara.bolchi/com.tara.bolchi.HandsFreeTile
+wait	3000
+shell	input keyevent 3
+shell	am crash com.tara.bolchi
+wait	4000
+shell	cmd statusbar expand-settings
+wait	1500
+shell	cmd statusbar expand-settings
+wait	2000
+shell	input swipe 1100 1000 120 1000 200
+wait	2000
+page	panel
+appkey	Hands free
+wait	2500
+page	starting
+wait	5000
+shell	dumpsys activity services com.tara.bolchi/.HandsFreeRun
+page	home
