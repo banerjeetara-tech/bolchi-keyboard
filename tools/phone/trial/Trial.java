@@ -42,8 +42,8 @@ public class Trial extends Instrumentation {
       case "tapword": { AccessibilityNodeInfo e = box(); Bundle b = new Bundle(); String t = String.valueOf(e.getText()); int at = t.indexOf(v); b.putInt(AccessibilityNodeInfo.EXTRA_DATA_TEXT_CHARACTER_LOCATION_ARG_START_INDEX, at + v.length() / 2); b.putInt(AccessibilityNodeInfo.EXTRA_DATA_TEXT_CHARACTER_LOCATION_ARG_LENGTH, 1); e.refreshWithExtraData(AccessibilityNodeInfo.EXTRA_DATA_TEXT_CHARACTER_LOCATION_KEY, b);
         Parcelable[] p = e.getExtras().getParcelableArray(AccessibilityNodeInfo.EXTRA_DATA_TEXT_CHARACTER_LOCATION_KEY); RectF f = (RectF) p[0]; touch((int) f.centerX(), (int) f.centerY(), 60); SystemClock.sleep(900); break; }
       case "say": Ear.SAY.clear(); Ear.SAY.addAll(Arrays.asList(v.split("\\|"))); tapText("Speak"); SystemClock.sleep(2300 * (v.split("\\|").length) + 900); see("while speaking"); if (find("Stop") != null) tapText("Stop"); SystemClock.sleep(1500); break;
-      case "see": SystemClock.sleep(1300); see(v); break;
-      case "pic": SystemClock.sleep(1300); see(v); pic(v); break;
+      case "see": SystemClock.sleep(1900); see(v); break;
+      case "pic": SystemClock.sleep(1900); see(v); pic(v); break;
       case "scrollto": { for (int i = 0; i < 14 && find(v) == null; i++) { swipe(w() / 2, h() * 3 / 4, w() / 2, h() / 3); SystemClock.sleep(700); } if (find(v) == null) throw new Exception("not there: " + v); break; }
       case "scrollime": { for (int i = 0; i < 8; i++) { Rect r = find(v); AccessibilityNodeInfo m = ime(); Rect kb = at(m); if (r != null && r.height() > 30 && r.bottom < kb.bottom - 380) break; swipe(kb.centerX(), kb.top + 420, kb.centerX(), kb.top + 120); SystemClock.sleep(600); } break; }
       case "page": { List<AccessibilityNodeInfo> l = new ArrayList<>(); ui.clearCache(); walk(app(), l); StringBuilder b = new StringBuilder(); for (AccessibilityNodeInfo n : l) if (n.getText() != null && n.getText().length() > 0) b.append(" | ").append(n.getText()); else if (n.getContentDescription() != null) b.append(" | <").append(n.getContentDescription()).append(">"); put("PAGE " + v, b.toString()); pic(v); break; }
