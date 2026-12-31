@@ -1574,6 +1574,11 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 sum = sc == null ? null : Calc.tail(sc.getTextBeforeCursor(400, 0));
                 ans = sum == null ? null : Calc.eval(sum);
             }
+            if (ans != null && sum.matches("\\d{1,2}/(?:1[0-2]|[1-9])")) {       // "tuesday 13/1" is a date, not a sum
+                InputConnection dc = getCurrentInputConnection();
+                CharSequence db = sum.endsWith("/1") || dc == null ? null : dc.getTextBeforeCursor(sum.length() + 12, 0);
+                if (sum.endsWith("/1") || db != null && db.toString().toLowerCase(java.util.Locale.ENGLISH).matches("(?s).*\\b(?:mon|tues?|wed|thu|thurs|fri|sat|sun|(?:mon|tues|wednes|thurs|fri|satur|sun)day|on)\\s+" + sum)) ans = null;
+            }
             if (ans != null) { v[1] = "= " + ans; slotCalc[1] = true; ownSlot[1] = true; bold = true; calcHasEq = sum.trim().endsWith("="); }
         }
         // a word that has emojis (being typed, or just finished with a space): offer them, never over her saved words
