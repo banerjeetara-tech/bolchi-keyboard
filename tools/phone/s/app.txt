@@ -1,0 +1,21 @@
+#hands0	the button in the Bolchi app, before the permission
+shell	am start -n com.tara.bolchi/.SetupActivity
+wait	3000
+page	app top
+appkey	Open Hands free
+wait	2500
+page	needs permission
+#hands1	allowed, switched on, back in the app
+shell	cmd notification allow_listener com.tara.bolchi/com.tara.bolchi.HandsFreeEar
+wait	2500
+page	allowed
+appkey	Switch on
+wait	6000
+page	switched on
+ear	হ্যাঁ আমি আসছি|হ্যাঁ
+shell	am broadcast -n com.whatsapp/box.Answer --es who Rahul --es text kal office ashbe?
+wait	25000
+page	after a message
+shell	input keyevent 4
+wait	2500
+page	back in the app
