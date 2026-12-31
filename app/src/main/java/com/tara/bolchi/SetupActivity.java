@@ -563,6 +563,15 @@ public class SetupActivity extends Activity {
         refresh();
     }
 
+    /** The quick panel was pulled down over this page and pushed up again: Hands free may have been switched there. */
+    @Override
+    public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        if (has) hands();
+    }
+
+    private void hands() { if (handsBtn != null) handsBtn.setText(HandsFreeRun.now != null ? "\u2713 Hands free is ON, tap to open" : "Open Hands free"); }
+
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -702,7 +711,7 @@ public class SetupActivity extends Activity {
     }
 
     private void refresh() {
-        handsBtn.setText(HandsFreeRun.now != null ? "\u2713 Hands free is ON, tap to open" : "Open Hands free");
+        hands();
         if (diagView != null && diagView.getText().toString().startsWith("Installed version")) diagView.setText(diagText());
         if (offView != null && !downloadingOffline) {
             new Thread(new Runnable() { @Override public void run() {

@@ -103,6 +103,7 @@
         <activity
             android:name=".HandsFreeActivity"
             android:exported="false"
+            android:taskAffinity="com.tara.bolchi.hands"
             android:label="Hands free WhatsApp" />
 
         <service
