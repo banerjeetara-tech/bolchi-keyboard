@@ -157,7 +157,7 @@ public final class Amounts {
         if (!numberBox && m.find()) return said(t, m);
         if (!numberBox) {                                                       // "bonus hobe rs 2.5": lakh or crore, nobody pays 2 rupees 50
             Matcher p = Rx.of("(?i)(?:\\brs\\b\\.? ?|\\binr\\b ?|\u20B9 ?)(\\d{1,3}\\.\\d{1,2})( ?)$").matcher(t);
-            if (p.find() && new BigDecimal(p.group(1)).compareTo(BigDecimal.ONE) >= 0) {
+            if (p.find() && p.group(1).matches("\\d{1,2}\\.\\d") && new BigDecimal(p.group(1)).compareTo(BigDecimal.ONE) >= 0 && Rx.of("(?i)\\b(salary|bonus|ctc|budget|provision|cost|payout|package|revenue|turnover|profit|sales|sanction)\\b").matcher(t).find()) {
                 Help h = new Help();
                 h.cut = p.group(1).length() + p.group(2).length();
                 BigDecimal v = new BigDecimal(p.group(1));

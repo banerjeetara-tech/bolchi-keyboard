@@ -238,6 +238,9 @@ public final class Remind {
                     Integer.parseInt(m.group(2)) - 1,
                     Integer.parseInt(m.group(1)));
             day = true;
+        } else if ((m = Rx.of("\\b(?:on|by) (\\d{1,2})/(\\d{1,2})\\b(?!/)").matcher(t)).find() && Integer.parseInt(m.group(2)) >= 1 && Integer.parseInt(m.group(2)) <= 12) {
+            d = date(now, Integer.parseInt(m.group(2)) - 1, Integer.parseInt(m.group(1)));
+            day = true;
         } else if ((m =
                                 Rx.of(
                                                 "\\b(\\d{1,2}) ?(?:th |st |nd |rd"
@@ -371,9 +374,10 @@ public final class Remind {
             if (hh >= 0 && hh <= 12) {
                 if ("am".equals(part)) hh %= 12;
                 else if ("pm".equals(part)) {
-                    if (hh == 12 && t.matches(".*\\b(rat|raat|night|rate)\\b.*")) {
-                        hh = 0;
-                        d.add(Calendar.DATE, 1);
+                    if ((hh == 12 || hh < 5) && t.matches(".*\\b(rat|raat|night|rate|raate|tonight)\\b.*")) {
+                        if (hh < 5 && day && !wk && !today) return null;                                  // "kal raat 2 ta": the night before or after that day? not guessed
+                        hh %= 12;                                                                          // "raat 2 ta" is 2 in the night, never 2 in the afternoon
+                        if (day || hh == 0) d.add(Calendar.DATE, 1);
                     } else if (hh < 12) hh += 12;
                 } else if (hh >= 1 && hh <= 7) hh += 12;
             }

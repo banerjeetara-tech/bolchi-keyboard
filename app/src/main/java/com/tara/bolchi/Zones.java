@@ -98,19 +98,25 @@ final class Zones {
             "Africa/Nairobi kenya nairobi;" +
             "Africa/Lagos nigeria lagos;" +
             "Indian/Mauritius mauritius";
-    private static final String SHORT = "gmt|utc|est|edt|et|cst|pst|pdt|sgt|cet|cest|cdt|mst|mdt|jst|aest|aedt";
+    private static final String SHORT = "gmt|utc|bst|est|edt|et|cst|pst|pdt|sgt|cet|cest|cdt|mst|mdt|jst|aest|aedt";
     /** One name, two clocks: {what the chip says, zone, ...}. */
     private static final String[][] TWO = {
-        {"georgia", "Georgia US", "America/New_York", "Georgia country", "Asia/Tbilisi"},
+        {"georgia", "US", "America/New_York", "Country", "Asia/Tbilisi"},
         {"us", "New York", "America/New_York", "California", "America/Los_Angeles"}, {"usa", "New York", "America/New_York", "California", "America/Los_Angeles"},
         {"america", "New York", "America/New_York", "California", "America/Los_Angeles"}, {"canada", "Toronto", "America/Toronto", "Vancouver", "America/Vancouver"},
         {"australia", "Sydney", "Australia/Sydney", "Perth", "Australia/Perth"}, {"bst", "UK", "Europe/London", "Bangladesh", "Asia/Dhaka"}};
     /** Also a person's name, an everyday word or an Indian one: only with "time" after it. */
-    private static final String RISKY = "jordan|austin|virginia|charlotte|florence|rio|et|eastern|us|kl|ny|hk|turkey|wales|leeds|china|cst|bst|portland|phoenix|houston|dallas|denver|perth|milan|colombo";
+    private static final String RISKY = "jordan|austin|virginia|charlotte|florence|rio|et|eastern|us|kl|ny|hk|turkey|wales|leeds|china|cst|bst|portland|phoenix|houston|dallas|denver|perth|milan|colombo|bali|boston|manchester|birmingham";
+    /** These stand for a clock of their own anywhere in the message; the others only right beside the time ("meeting with Boston team at 4 pm" is her own four o'clock). */
+    private static final String OLD = "london|uk|england|gmt|utc|est|edt|new york|toronto|pst|pdt|california|chicago|dubai|uae|abu dhabi|singapore|sgt|sydney|melbourne|tokyo|japan|germany|berlin|paris|france|cet|dhaka|bangladesh|qatar|doha|saudi|riyadh|hong kong|malaysia|bangkok|thailand|nepal|kathmandu|ireland|dublin|bst|cst|aest|jst";
+    /** The letters that name summer time (or its absence) mean just that, whatever the date. */
+    private static final String FIXED = " edt GMT-4 cdt GMT-5 mdt GMT-6 pdt GMT-7 cest GMT+2 aedt GMT+11 aest GMT+10 ";
     private static final Map<String, String[]> AT = new HashMap<>();                 // name -> {label, zone, label, zone}
     private static final Pattern END, FIRST, BACK, NAMED, PLACE;
     static {
         for (String l : LIST.split(";")) { String[] w = l.trim().split(" "); for (int i = 1; i < w.length; i++) { String k = w[i].replace('_', ' '); AT.put(k, new String[] {name(k), w[0]}); } }
+        String[] fx = FIXED.trim().split(" ");
+        for (int i = 0; i < fx.length; i += 2) AT.put(fx[i], new String[] {name(fx[i]), fx[i + 1]});
         for (String[] t : TWO) AT.put(t[0], new String[] {t[1], t[2], t[3], t[4]});
         java.util.List<String> k = new java.util.ArrayList<>(AT.keySet());
         java.util.Collections.sort(k, (a, b) -> b.length() - a.length());                      // the longer name first: "new york" before "ny"
@@ -121,7 +127,7 @@ final class Zones {
         FIRST = Pattern.compile("\\b(" + all + ")(?:'?s)?(?: te| e| time| is| at| in|:|-)* (\\d{1,2})(?:[:.](\\d{2}))? ?(am|pm)$");
         BACK = Pattern.compile(T + "(?:ist|india time|indian time|india|kolkata time|kolkata)(?: is| mane| means| =|,)* (?:what time )?(?:in |at |to |on )(?:the )?(" + all + ")(?: time| somoy| e| te)?$");
         NAMED = Pattern.compile("(?<![\\d.:/])\\d{1,2}(?:[:.]\\d{2})? ?(?:am|pm) (?:in |at )?(?:(" + all + ")(?:'?s)? (?:time|somoy)|(" + SHORT.replace("|et|", "|") + "|et(?= |$)))\\b");
-        PLACE = Pattern.compile("\\b(" + sure + "|gst time)\\b|(?:am|pm) (?!(?:india|indian|ist|kolkata|local|our|my|office|meeting|interview|call|lunch|dinner|class|start|end|the|some|any|good|this|same|that)\\b)[a-z]+ time\\b");
+        PLACE = Pattern.compile("\\b(" + OLD + "|gst time)\\b|\\d ?(?:am|pm) (?:in |at )?(?:" + sure + ")\\b|\\b(?:" + sure + ")(?: te| e| time| at|:)* \\d{1,2}(?:[:.]\\d{2})? ?(?:am|pm)\\b|(?:am|pm) (?!(?:india|indian|ist|kolkata|local|our|my|office|meeting|interview|call|lunch|dinner|class|start|end|the|some|any|good|this|same|that)\\b)[a-z]+ time\\b");
     }
 
     private static String name(String k) {
@@ -132,7 +138,17 @@ final class Zones {
     }
 
 
+    private static volatile String[] kept;
+
     private static String clean(String text) {
+        String[] k = kept;
+        if (k != null && k[0].equals(text)) return k[1];
+        String r = plainer(text);
+        kept = new String[] {text, r};
+        return r;
+    }
+
+    private static String plainer(String text) {
         String s = text.toLowerCase(Locale.ROOT).replaceAll("[,;]", " ").replaceAll("\\s+", " ").trim().replaceAll("\\b(?:12 )?noon\\b", "12 pm").replaceAll("\\bmidnight\\b", "12 am");
         if (s.length() > 110) s = s.substring(s.length() - 110);
         s = s.replaceAll("\\b([ap])\\.m\\.?", "$1m").replaceAll("[?.!]+$", "").replaceAll("(?: (?:mane|means|hole|so|thats|that is))*(?: (?:ekhane|here|india te|india|in india|in ist|india time|indian time|to ist|ist|our time|amader|amader time|amader somoy))?(?: (?:tokhon|koto|kotota|kota|ki|hobe|hoy|bajbe|baje|what time|when|how much))*$", "")
@@ -153,10 +169,24 @@ final class Zones {
 
     /** {words to read, chip ...}; a chip "Georgia US: 1:30 AM India time next day" writes what stands after ": ". */
     static String[] find(String text, Calendar now) {
-        String t = clean(text);
+        String t = clean(text), raw = text.toLowerCase(Locale.ROOT);
+        Matcher clocks = Rx.of("\\d ?[ap]\\.?m\\b").matcher(raw);
+        int n = 0;
+        while (clocks.find()) n++;
+        if (n > 1 || Rx.of("\\d ?(?:-|to|and|or|theke) ?\\d{1,2}(?:[:.]\\d{2})? ?[ap]\\.?m\\b").matcher(raw).find()) return null;                       // two times: "3 pm london, 8.30 pm india time"
         Matcher m = BACK.matcher(t);
         boolean back = m.find();
-        if (!back) { m = END.matcher(t); if (!m.find()) { Matcher q = FIRST.matcher(t); if (!q.find()) return null; m = END.matcher(q.group(2) + (q.group(3) == null ? "" : ":" + q.group(3)) + " " + q.group(4) + " " + q.group(1)); if (!m.find()) return null; } }      // "tokyo 9am"
+        if (!back) {
+            m = END.matcher(t);
+            if (!m.find()) {                                                                  // "tokyo 9am"; "call with london at 3 pm IST" is India's three o'clock
+                Matcher q = FIRST.matcher(t);
+                if (!q.find()) return null;
+                back = Rx.of("\\d ?[ap]\\.?m\\.? (?:ist|india(?:n)?(?: time)?|our time|amader|here|kolkata)\\b").matcher(raw).find();
+                String at = q.group(2) + (q.group(3) == null ? "" : ":" + q.group(3)) + " " + q.group(4) + " ";
+                m = back ? BACK.matcher(at + "ist in " + q.group(1)) : END.matcher(at + q.group(1));
+                if (!m.find()) return null;
+            }
+        }
         String p = m.group(4), after = back ? "" : m.group(5);
         boolean said = back || after != null && after.matches(".*(?:time|somoy)") || p.matches(SHORT);
         if (!said && p.matches(RISKY)) return null;
@@ -164,17 +194,18 @@ final class Zones {
         if (h < 1 || h > 12 || mi > 59) return null;
         h = h % 12 + (m.group(3).equals("pm") ? 12 : 0);
         String[] z = AT.get(p);
-        String[] r = new String[1 + z.length / 2];
-        r[0] = z.length > 2 ? "which one?" : said ? "=" : z[0] + " time =";
-        Remind.Hit on = Remind.look(text, Remind.midnight(now));                // "5 April 3 pm London time": summer time there on that day
         TimeZone here = now.getTimeZone();
+        String[] r = new String[1 + z.length / 2];
+        boolean india = here.getID().matches("Asia/(Kolkata|Calcutta)");
+        r[0] = z.length > 2 && !back ? (india ? "India time:" : "Here:") : said ? "=" : z[0] + " time =";
+        Remind.Hit on = Remind.look(text, Remind.midnight(now));                // "5 April 3 pm London time": summer time there on that day
+        if ((on == null || !on.day) && Rx.of("\\b\\d{1,2}/\\d{1,2}\\b").matcher(raw).find()) return null;                  // a date that was not understood: summer time could be wrong
         for (int i = 0; i < z.length; i += 2) {
             TimeZone there = TimeZone.getTimeZone(z[i + 1]);
             String v = turn(h, mi, back ? here : there, back ? there : here, now, on != null && on.day ? on.at : null);
             if (v == null) return null;
-            boolean india = here.getID().matches("Asia/(Kolkata|Calcutta)");
             int d = v.indexOf('|');
-            r[1 + i / 2] = (z.length > 2 && !back ? z[i] + ": " : "") + v.substring(0, d) + (back ? " in " + z[i] : india ? " India time" : " here") + v.substring(d + 1);
+            r[1 + i / 2] = (z.length > 2 && !back ? z[i] + ": " : "") + v.substring(0, d) + (back ? " in " + z[i] : z.length > 2 ? "" : india ? " India time" : " here") + v.substring(d + 1);
         }
         return r;
     }

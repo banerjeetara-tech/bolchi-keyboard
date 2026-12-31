@@ -60,8 +60,12 @@ public final class DayDate {
      */
     public static String[] check(String msg, Calendar now) {
         String t = msg.toLowerCase(Locale.ROOT);
-        Matcher sl = Rx.of("\\b" + DAY + "[ ,]+(\\d{1,2})/(\\d{1,2})(?![\\d/])").matcher(t);         // "tuesday 13/1"
-        if (sl.find() && I(sl.group(3)) >= 1 && I(sl.group(3)) <= 12) t = t.substring(0, sl.start(2)) + sl.group(2) + " " + new String[] {"jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"}[I(sl.group(3)) - 1] + t.substring(sl.end());
+Matcher sl = Rx.of("\\b" + DAY + "[ ,]+(\\d{1,2})/(\\d{1,2})(?=[ .,?!]*$| (?:at|e|te|on|theke|from)\\b)").matcher(t);         // "tuesday 13/1", but not "friday 1/2 day leave" or "5/10 marks"
+        int moved = Integer.MAX_VALUE;
+        if (sl.find() && I(sl.group(3)) >= 1 && I(sl.group(3)) <= 12 && !sl.group(3).equals("10") && !(sl.group(2) + "/" + sl.group(3)).matches("1/[234]|3/4")) {
+            moved = sl.start(2);
+            t = t.substring(0, sl.start(2)) + sl.group(2) + " " + new String[] {"jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"}[I(sl.group(3)) - 1] + t.substring(sl.end());
+        }
         for (int i = 0; i < P.length; i++) {
             Matcher m = P[i].matcher(t);
             while (m.find()) {
@@ -147,19 +151,13 @@ public final class DayDate {
                     continue;
                 }
                 int w = c.get(Calendar.DAY_OF_WEEK);
-                if (wd(day) > 0 && wd(day) != w)
-                    return new String[] {
-                        msg.substring(m.start(i < 4 ? 1 : 4), m.end(i < 4 ? 1 : 4)),
-                        like(msg.substring(m.start(i < 4 ? 1 : 4), m.end(i < 4 ? 1 : 4)), w),
-                        d
-                                + " "
-                                + new java.text.SimpleDateFormat("MMM yyyy", Locale.ENGLISH)
-                                        .format(c.getTime())
-                                + " is "
-                                + NM[w],
-                        "" + m.start(i < 4 ? 1 : 4),
-                        "" + m.end(i < 4 ? 1 : 4)
-                    };
+                if (wd(day) > 0 && wd(day) != w) {
+                    int g = i < 4 ? 1 : 4, from = m.start(g), to = m.end(g);
+                    if (from >= moved) { from += msg.length() - t.length(); to += msg.length() - t.length(); }         // "13/1" was read as "13 jan", one letter longer
+                    if (from < 0 || to > msg.length() || !msg.substring(from, to).equalsIgnoreCase(day)) continue;        // never write anywhere but on the day itself
+                    return new String[] {msg.substring(from, to), like(msg.substring(from, to), w),
+                        d + " " + new java.text.SimpleDateFormat("MMM yyyy", Locale.ENGLISH).format(c.getTime()) + " is " + NM[w], "" + from, "" + to};
+                }
             }
         }
         return null;

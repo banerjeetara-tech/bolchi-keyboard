@@ -1343,7 +1343,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         handler.removeCallbacks(restMore);
         if (layout == 0 && word.length() > 1 && !wholeWord(word.toString())) handler.postDelayed(restMore, 900);
         if (layout == 0 && page != PAGE_EMOJI && sugRow != null) paintSugs();
-        else if (layout != 0 && page != PAGE_EMOJI && phon.length() == 0 && numTyped.length() > 0) paintCands();       // "Rs 25" on the Bangla keys
+        else if (layout != 0 && page != PAGE_EMOJI && phon.length() == 0) paintCands();       // "Rs 25" on the Bangla keys
     } };
     /** The last word is not in any list ("... report ta pathate"): after a longer pause it counts as finished all the same. */
     private long settledAt;
@@ -2020,15 +2020,18 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         return Character.isDigit(c) || c == '@' || c == '_' || token.lastIndexOf("@", at) >= 0;
     }
 
+    private boolean dotOpen;           // the last mark was a full stop, with no space pressed after it and only letters and digits since
+
     /** "riya.sen@": the full stop put a space and a capital in the middle of an address; the @ shows what it is and joins it again. */
     private void joinAddress(InputConnection ic) {
-        if (uriBox || plainField || fontOn() || layout != 0) return;
+        if (!dotOpen || uriBox || plainField || fontOn() || layout != 0) return;
         CharSequence b = ic.getTextBeforeCursor(60, 0);
         if (b == null) return;
         java.util.regex.Matcher m = Rx.of("(?:^|(?<=\\s))([A-Za-z][A-Za-z0-9_]*)\\. ([A-Za-z0-9_]+)$").matcher(b);
         if (!m.find()) return;
         String one = m.group(1), before = b.subSequence(0, m.start()).toString().toLowerCase(java.util.Locale.ROOT);
-        if (one.length() > 1 && Words.inDictionary(one.toLowerCase(java.util.Locale.ROOT)) && !before.matches("(?s).*\\b(?:mail|email|id|at|to|gmail|address)(?: is| ta| id| address|:|-)* $")) return;       // "Call me. tara@": two sentences
+        if (one.length() > 1 && Words.inDictionary(one.toLowerCase(java.util.Locale.ROOT)) && !before.matches("(?s).*\\b(?:mail|email|id|gmail|address)(?: is| ta| id| address| to| at|:|-)* $")
+                || m.group(2).toLowerCase(java.util.Locale.ROOT).matches("hr|info|admin|support|contact|sales|care|help|jobs?|careers?|accounts?|payroll|office|team")) return;       // "Call me. tara@": two sentences
         String put = (one + "." + m.group(2)).toLowerCase(java.util.Locale.ROOT);
         ic.beginBatchEdit();
         ic.deleteSurroundingText(b.length() - m.start(), 0);
@@ -2730,6 +2733,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     /** Bengali or Hindi word -> the English letters she typed for it, so that "10% hike on 45000" is understood on the Bangla keys as well, where it stands as Bengali letters. In memory only. */
     private final java.util.LinkedHashMap<String, String> typedAs = new java.util.LinkedHashMap<String, String>() { @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, String> e) { return size() > 200; } };
 
+    private String typedLine, typedText;
+    private Smart.Offer typedOffer;
+
     /** The offers for the line as she typed it. Only those that add something at the end, or change digits that stand the same in both. */
     private Smart.Offer asTyped(String t) {
         if (typedAs.isEmpty() || t.trim().equals(smartDone)) return null;
@@ -2739,15 +2745,18 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         for (String w : line.split("(?<= )|(?= )")) { String l = typedAs.get(w); b.append(l == null ? w : l); }
         String read = b.toString();
         if (read.equals(line)) return null;
-        Smart.Offer o = smartFor(read);
+        if (read.equals(typedLine) && t.equals(typedText)) return typedOffer;
+        typedLine = read;
+        typedText = t;
+        typedOffer = null;
+        Smart.Offer o = Smart.find(read, java.util.Calendar.getInstance(), smartOff, amountBox);
         if (o == null || o.base != null) return null;
         Smart.Offer n = new Smart.Offer(o.kind, t).read(o.read);
         n.warn = o.warn;
-        for (Smart.Chip c : o.chips) {
-            if (c.whole != null || c.cut > t.length() || c.cut > read.length() || !t.endsWith(read.substring(read.length() - c.cut))) return null;
-            n.add(c);
-        }
-        return n;
+        for (Smart.Chip c : o.chips) if (c.whole == null && c.cut <= t.length() && c.cut <= read.length() && t.endsWith(read.substring(read.length() - c.cut))) n.add(c);
+        if (n.chips.isEmpty() && !o.chips.isEmpty()) return null;                    // nothing left that can be written in the right place
+        if (n.kind.equals(Smart.REMIND)) { remindKept = n.chips.get(0); remindText = read.trim(); remindAt = System.currentTimeMillis(); }
+        return typedOffer = n;
     }
 
     /** The amount that ends right at the cursor; also written with Bengali or Hindi letters and digits. */
@@ -5039,6 +5048,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (pickedSpace) {
             pickedSpace = false;
             if (" ".equals(s)) {
+                dotOpen = false;                                                        // she ended the sentence herself
                 CharSequence pb = ic.getTextBeforeCursor(1, 0);
                 if (pb != null && pb.length() == 1 && pb.charAt(0) == ' ') return;     // the space is already there
             }
@@ -5089,6 +5099,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (digit) numTyped.append(s); else numTyped.setLength(0);
         if (digit && shift && shiftAuto && !capsLock) { shift = false; if (page == PAGE_ABC) updateShift(); }       // "10% Hike", "3Pm", "1St": the sentence has begun with the digit
         if ("@".equals(s)) joinAddress(ic);
+        if (!digit) dotOpen = false;
         if (" ".equals(s)) { spaceEnd = true; endWord(ic); spaceEnd = false; tokenEnd(); }
         else { resetWord(); lastWord = ""; if (s.length() == 1) token.append(s); else token.setLength(0); }
         ic.commitText(s, 1);
@@ -5135,6 +5146,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         CharSequence before = ic.getTextBeforeCursor(1, 0);
         if (before != null && before.length() == 1 && before.charAt(0) == ' ') ic.deleteSurroundingText(1, 0);
         ic.commitText(m + " ", 1);
+        dotOpen = ".".equals(m);
         pickedSpace = true;                    // the space bar after a mark adds no second space ("lunch 250,  tea 40" on the test phone, 31 Dec)
         // the symbol pages stay open (like Gboard and Samsung) until she taps ABC, so "???" or "!!!" can be typed in a row;
         // before, ? ! , . jumped back to the letters after one mark (Tara, 22 Dec)
@@ -5575,7 +5587,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             if (b == null || b.length() == 0) start = true;
             else {
                 String s = b.toString();
-                start = s.endsWith("\n") || s.endsWith(". ") || s.endsWith("? ") || s.endsWith("! ");
+                start = s.endsWith("\n") || s.endsWith(". ") && !s.endsWith(".. ") || s.endsWith("? ") || s.endsWith("! ");
             }
         }
         if (shift != start) { shift = start; shiftAuto = start; updateShift(); }

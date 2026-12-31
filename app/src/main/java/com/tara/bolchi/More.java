@@ -110,6 +110,7 @@ public final class More {
             return new String[] {(young ? "\u26A0 under 5 years. " : g.compareTo(new BigDecimal(2000000)) > 0 ? "\u26A0 above 20 lakh. " : "") + "15/26 x " + y + " years =", SalaryMath.f(g)};
         }
         if (!Rx.of(PAYWORD).matcher(t).find()) return null;
+        if (Rx.of("\\d ?(?:of|out of|/) ?\\d+ ?(?:days?|din)\\b|\\b(?:annum|yearly|annual|lpa|ctc)\\b").matcher(t).find()) return null;                       // "worked 22 of 31 days": Say knows it
         BigDecimal b;
         int d;
         if ((m = DAYS.matcher(t)).find()) { d = Integer.parseInt(m.group(1)); b = SalaryMath.n(m.group(2), m.group(3)); }
@@ -126,6 +127,7 @@ public final class More {
     public static String[] emi(String text) {
         String t = low(text);
         if (!Rx.of("\\bemi\\b").matcher(t).find()) return null;
+        if (Rx.of("down ?payment|\\bflat (?:rate|\\d)|\\d ?% flat|\\b(?:hike|increment|discount|experience|processing|fees?|every)\\b|(?:%|percent|per cent|pct) ?(?:per month|monthly|a month|mashe|p\\.?m\\b)(?! emi)").matcher(t).find()) return null;       // a monthly or flat rate, or a percent of something else
         t = t.substring(Math.max(0, t.lastIndexOf(". ", t.length() - 40) + 1));                  // a new sentence, never the dot of "5.5 lakh" (that gave the EMI of 5 lakh)
         Matcher r = Rx.of("(?<![\\d.])(\\d{1,2}(?:\\.\\d{1,2})?) ?(?:%|percent|per cent|pct)").matcher(t), y = Rx.of("(?<![\\d.])(\\d{1,3}(?:\\.5)?) ?(years?|yrs?|bochor|bochhor|months?|mash|maas)\\b").matcher(t);
         if (!r.find() || !y.find()) return null;

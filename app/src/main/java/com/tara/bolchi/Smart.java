@@ -43,7 +43,7 @@ public final class Smart {
 
     /** A quick look first: nearly every message holds no digit and none of these words, and stops here. */
     private static final Pattern GATE = Pattern.compile("\\d|@|\\b(?:kal|kalke|porshu|parshu|poroshu|aaj|aj|ajke|aajke|tomorrow|tmrw|tmr|today|tonight|(?:sun|mon|tues|wednes|thurs|fri|satur)day"
-            + "|\\w{3,}bar|ghonta|hour|lakhs?|lacs?|crores?|crs?|koti|hazar|hajar|thousand)\\b", Pattern.CASE_INSENSITIVE);
+            + "|\\w{3,}bar|ghonta|hour|lakhs?|lacs?|crores?|crs?|koti|hazar|hajar|thousand|working days|noon|midnight)\\b", Pattern.CASE_INSENSITIVE);
 
     /** The offer for the text before the cursor, or null. `off` holds the kinds she switched off (",sum,day,"). `amountBox`: the box asks for an amount. */
     public static Offer find(String before, Calendar now, String off, boolean amountBox) {
@@ -65,10 +65,11 @@ public final class Smart {
                 String mob = More.mobile(t);
                 if (mob != null) { Offer o = new Offer(CONTACT, before).read("\u26A0 " + mob); o.warn = true; return o; }
             }
+            final String q = Say.fold(t);                                            // for reading only: "1 lakh 20 thousand" is one amount
             int sp = line.length() - t.length();                                    // spaces she typed after it are part of what is replaced
             if (on(off, SUM)) {
-                String[] r = Rx.of("(?i)\\d ?(?:-|to|theke) ?\\d+(?:\\.\\d+)? ?lpa$").matcher(t).find() ? null : SalaryMath.find(t);        // "12-15 lpa" is two figures
-                if (r == null) r = Say.sum(t);
+                String[] r = Say.unclear(q) ? null : SalaryMath.find(q);        // "12-15 lpa" is two figures
+                if (r == null) r = Say.sum(q);
                 if (r != null && r[0].startsWith("a ")) {                                    // "ctc 15 lakh": the month, and the digits of the lakh as before
                     Offer o = new Offer(SUM, before).read(r[0]).add(Chip.write(r[1], sp, " = " + r[1] + " " + r[0] + " "));
                     if (r.length > 2) o.add(Chip.write(r[2], sp, " (" + r[2] + ") "));
@@ -81,20 +82,20 @@ public final class Smart {
                     if (r.length > 2) o.add(Chip.write(r[2], sp, " (" + r[2] + ") "));
                     return o;
                 }
-                r = Say.convert(t);
+                r = Say.convert(q);
                 if (r != null) return chips(SUM, before, r, sp, " = ", " ");
             }
-            Offer x = on(off, EMI) ? chips(EMI, before, or(More.emi(t), () -> Say.emi(t)), sp, " (EMI ", ") ") : null;
+            Offer x = on(off, EMI) ? chips(EMI, before, or(More.emi(q), () -> Say.emi(q)), sp, " (EMI ", ") ") : null;
             if (x != null) x.chips.get(1).put = " (" + x.chips.get(1).show + ") ";
             if (x == null && on(off, PAY)) {
-                x = chips(PAY, before, or(More.pay(t), () -> Say.pay(t, now)), sp, " = ", " ");
+                x = chips(PAY, before, or(More.pay(q), () -> Say.pay(q, now)), sp, " = ", " ");
                 if (x != null) for (Chip c : x.chips) if (c.show.contains(" days: ")) c.put = " = " + c.show.replaceAll("^\\d+ days: ", "") + " ";            // "30 days: 25,500" writes 25,500
             }
-            if (x == null && on(off, SPLIT)) x = chips(SPLIT, before, or(More.split(t), () -> Say.split(t)), sp, " = ", " each ");
+            if (x == null && on(off, SPLIT)) x = chips(SPLIT, before, or(More.split(q), () -> Say.split(q)), sp, " = ", " each ");
             if (x == null && on(off, HOURS)) x = chips(HOURS, before, or(More.hours(t), () -> Say.hours(t)), sp, " (", ") ");
             if (x == null && on(off, ABROAD)) {
                 x = chips(ABROAD, before, Zones.find(t, now), sp, " (", ") ");
-                if (x != null) for (Chip c : x.chips) c.put = " (" + c.show.substring(c.show.indexOf(": ") < 0 ? 0 : c.show.indexOf(": ") + 2) + ") ";
+                if (x != null) for (Chip c : x.chips) c.put = " (" + (c.show.indexOf(": ") < 0 ? c.show : c.show.substring(c.show.indexOf(": ") + 2).replaceFirst("([AP]M)", "$1" + (x.read.startsWith("India") ? " India time" : " here"))) + ") ";        // two places: short on the chip, so that both fit, whole in the message
             }
             if (x == null && on(off, DATE)) {
                 String[] r = Rx.of("(?i)koto ?din|how many days").matcher(t).find() ? or(Say.date(t, now), () -> DateMath.find(t, now)) : or(DateMath.find(t, now), () -> Say.date(t, now));
@@ -103,8 +104,8 @@ public final class Smart {
             if (x != null) return x;
         }
         if (on(off, TOTAL)) {
-            String again = before.length() >= 160 ? null : Say.total(before);
-            Offer x = chips(TOTAL, before, or(More.total(before, before.length() >= 160), () -> again == null ? null : More.total(again, false)), before.length() - before.replaceAll("[\\s:=?-]+$", "").length(), " = ", " ");
+            final String whole = Say.fold(before), again = before.length() >= 160 ? null : Say.total(whole);
+            Offer x = chips(TOTAL, before, or(More.total(whole, before.length() >= 160), () -> again == null ? null : More.total(again, false)), before.length() - before.replaceAll("[\\s:=?-]+$", "").length(), " = ", " ");
             if (x != null) return x;
         }
         if (on(off, CONTACT) && t.indexOf('@') >= 0) {

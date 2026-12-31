@@ -21,7 +21,7 @@ public final class DateMath {
     static final Pattern
             ADD =
                     Pattern.compile(
-                            "(\\d{1,3}) ?"
+                            "(?<![\\d.\u2013-])(?<!\\d (?:to|or) )(?<!years? )(?<!years? and )(\\d{1,3}) ?"
                                     + U
                                     + "(?: notice(?: period)?)? (?:from|after|since|starting(?:"
                                     + " from)?|counting from) "
@@ -35,7 +35,7 @@ public final class DateMath {
                                     + "(?: por| pore| baad)?$"),
             REL =
                     Pattern.compile(
-                            "(\\d{1,3}) ?"
+                            "(?<![\\d.\u2013-])(?<!\\d (?:to|or) )(?<!years? )(?<!years? and )(\\d{1,3}) ?"
                                     + U
                                     + " (?:por|pore|baad|bade|later|from now|from today)$"),
             REL2 = Pattern.compile("\\b(?:after|in|within) (\\d{1,3}) ?" + U + "$"),
@@ -47,7 +47,7 @@ public final class DateMath {
                                     + "|(\\d{1,2})(?:st|nd|rd|th)?) (?:to|till|until|theke|-) "
                                     + D
                                     + "(?: porjonto)?(?: chuti| chhuti| leave| holiday)?$"),
-            BEFORE = Pattern.compile("(\\d{1,3}) ?" + U + " before " + D + "$"),
+            BEFORE = Pattern.compile("(?<![\\d.-])(\\d{1,3}) ?" + U + " before " + D + "$"),
             BORN = Pattern.compile("\\b(?:born(?: on)?|dob|date of birth|birth date|jonmo|jonmodin)(?: is| was| on|:|-)* " + D + "$"),
             LEFT = Pattern.compile("\\b(?:how many days|koto din|days left)(?: left| more| baki)?(?: to| till| until| before)? " + D + "$"),
             LEFT2 = Pattern.compile("(?<!\\d)" + D + "(?: er| te| ashte| aste)?(?: ar| r| aar)? koto din(?: baki| left| ache)*$"),

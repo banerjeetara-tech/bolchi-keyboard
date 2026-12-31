@@ -23,10 +23,50 @@ final class Say {
 
     /** Lower case, one space, no question words at the end ("mane mashe koto", "koto hobe"). */
     static String low(String t) {
+        String[] k = kept;                                         // the same line is asked about by every kind of sum: made plain once
+        if (k != null && k[0].equals(t)) return k[1];
+        String r = plainer(t);
+        kept = new String[] {t, r};
+        return r;
+    }
+
+    private static volatile String[] kept;
+
+    private static String plainer(String t) {
         String s = t.toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").trim();
         if (s.length() > 130) s = s.substring(s.indexOf(' ', s.length() - 130) + 1);
         s = s.replaceAll("(\\d) ?(?:thousand|hazar|hajar|hazaar|hajaar)\\b", "$1k").replaceAll("[?.! ]+$", "");
         return s.replaceAll("(?: (?:mane|means))?(?: (?:mashe|month e|per month|monthly|ekhane|here))?(?: (?:koto|kotota|how much|what|ki|kobe|hobe|hoy|holo|hochhe|hochche|hocche|bolo|bolben|please|pls|plz|dekho|dekhun|so|is|will be|katbe|pabe|amt|amount))+$", "").trim();
+    }
+
+    // ---------- "1 crore 20 lakh", "1 lakh 20k", "12 hazar" ----------
+    private static final Pattern PARTS = Pattern.compile("(?<![\\w.,/:-])(?:(\\d{1,3}(?:\\.\\d+)?) ?(?:crores?|cr)\\b)?(?: ?(?:and |ar |aar )?(\\d{1,3}(?:\\.\\d+)?) ?(?:lakhs?|lacs?|lac)\\b)?(?: ?(?:and |ar |aar )?(\\d{1,3}(?:\\.\\d+)?) ?(?:k|thousand|hazar|hajar|hazaar|hajaar)\\b)?(?: ?(?:and |ar |aar )?(\\d{1,3})(?= (?:only|in words?|words? e|kothay|taka|rupees)\\b))?", Pattern.CASE_INSENSITIVE);
+
+    /** An amount said in parts, or with "thousand", as one row of digits, so that no sum takes only its last part. For reading only: never written. */
+    static String fold(String t) {
+        if (!Rx.of("(?i)\\d ?(?:crores?|cr|lakhs?|lacs?|lac|k|thousand|haz\\w+|haj\\w+)\\b").matcher(t).find()) return t;
+        Matcher m = PARTS.matcher(t);
+        StringBuffer b = new StringBuffer();
+        while (m.find()) {
+            int n = 0;
+            BigDecimal v = BigDecimal.ZERO;
+            long[] by = {10000000, 100000, 1000, 1};
+            for (int i = 0; i < 4; i++) if (m.group(i + 1) != null) { n++; v = v.add(new BigDecimal(m.group(i + 1)).multiply(new BigDecimal(by[i]))); }
+            boolean plain = n == 1 && m.group(3) != null && !m.group().toLowerCase(Locale.ROOT).endsWith("k");
+            if (n < 2 && !plain || v.stripTrailingZeros().scale() > 0) continue;
+            String lead = m.group().startsWith(" ") ? " " : "";
+            m.appendReplacement(b, Matcher.quoteReplacement(lead + v.setScale(0).toPlainString()));
+        }
+        m.appendTail(b);
+        return b.toString();
+    }
+
+    /** Wordings in which the plain patterns would take a year's figure for a month's, or only one of two percents. */
+    static boolean unclear(String text) {
+        String t = low(text);
+        return Rx.of("\\d ?(?:-|to|theke) ?\\d+(?:\\.\\d+)? ?lpa$").matcher(t).find()
+                || Rx.of("\\b(?:mashe|monthly|per month|every month|a month)\\b[^\\d%]{0,14}\\d[\\d,.]* ?(?:k|lakhs?|lacs?)? ?(?:per annum|per year|a year|yearly|annually|annual|bochore|bochhore|p\\.?a)").matcher(t).find()
+                || Rx.of("\\d ?(?:%|percent)\\D.*\\d ?(?:%|percent)").matcher(t).find();
     }
 
     private static String amount(String n, String u) { return n + (u == null ? "" : u); }
@@ -34,6 +74,8 @@ final class Say {
     // ---------- hike, percent, a month, a year ----------
     static String[] sum(String text) {
         String t = low(text);
+        if (Rx.of("\\d ?(?:%|percent)\\D.*\\d ?(?:%|percent)").matcher(t).find()) return null;
+        boolean after = Rx.of("\\b(?:new|revised|notun|now|ekhon|after hike|after increment)\\b").matcher(t).find();           // "new salary 55000, hike 10%": it is in already
         Matcher m = Rx.of("(?<![\\w.,/-])" + N + " (?:to|theke|thekey|->) " + N + "(?: hole| holo| hoyeche| koto| how much| is| what| so)* ?(?:%|percent)(?: " + RISE + ")?$").matcher(t);
         if (m.find()) return SalaryMath.find("hike from " + amount(m.group(1), m.group(2)) + " to " + amount(m.group(3), m.group(4)));
         m = Rx.of("(?<![\\d.,])(\\d+(?:\\.\\d+)?) ?lpa(?: er| r)?(?: upor| opor| upore| with| \\+| plus)* (\\d{1,2}(?:\\.\\d+)?) ?(?:%|percent) " + RISE + "$").matcher(t);
@@ -60,17 +102,17 @@ final class Say {
             BigDecimal a = month(m.group(1), "l"), b = month(m.group(2), "l");
             return a.compareTo(b) >= 0 ? null : new String[] {"a month", SalaryMath.f(a) + " to " + SalaryMath.f(b)};
         }
-        m = Rx.of("(?<![\\w.,/-])" + N + ",? (?:er |r |ta )?(?:upor|opor|upore|opore|on|with|\\+|(?:and )?give (?:him|her|them)) (?:a )?(\\d{1,2}(?:\\.\\d+)?) ?(?:%|percent)(?: " + RISE + ")?$").matcher(t);
-        if (m.find()) return SalaryMath.find(m.group(3) + "% hike on " + amount(m.group(1), m.group(2)));
-        m = Rx.of("\\b(?:present|current|old|ekhon|now|basic|salary|ctc|gross|beton|maine)(?: salary| ctc| basic| gross| pay| is| ta| holo)* " + N + ",? ?(?:and |ar |with )?" + RISE + " (?:of |hobe |dile |holo )?(\\d{1,2}(?:\\.\\d+)?) ?(?:%|percent)$").matcher(t);
-        if (m.find()) return SalaryMath.find(m.group(4) + "% " + m.group(3) + " on " + amount(m.group(1), m.group(2)));
+        m = Rx.of("(?<![\\w.,/-])" + N + ",? (?:er |r |ta )?(?:upor|opor|upore|opore|on|with|\\+|(?:and )?give (?:him|her|them)) (?:a )?(\\d{1,2}(?:\\.\\d+)?) ?(?:%|percent)( " + RISE + ")?$").matcher(t);
+        if (m.find() && !after && (m.group(4) != null || m.group().contains("+"))) return SalaryMath.find(m.group(3) + "% hike on " + amount(m.group(1), m.group(2)));
+        m = Rx.of("\\b(?:present|current|old|basic|salary|ctc|gross|beton|maine)(?: salary| ctc| basic| gross| pay| is| ta| holo)* " + N + ",? ?(?:and |ar |with )?" + RISE + " (?:of |hobe |dile |holo )?(\\d{1,2}(?:\\.\\d+)?) ?(?:%|percent)$").matcher(t);
+        if (m.find() && !after) return SalaryMath.find(m.group(4) + "% " + m.group(3) + " on " + amount(m.group(1), m.group(2)));
         m = Rx.of("(?<![\\w.,/-])" + N + " (?:(?:basic|salary|ctc|gross|pay|beton) )?(?:er |ta |te |ke )?(\\d{1,2}(?:\\.\\d+)?) ?(?:%|percent) (barle|barbe|barale|baralo|barano|barabe|beshi|increase korle|hike korle|hike dile|hike pele|hike hole|increment dile|increment pele|increment hole|komle|kombe|komale|komalo|kom|cut korle)$").matcher(t);
         if (m.find()) return SalaryMath.find(m.group(3) + "% " + (m.group(4).startsWith("kom") || m.group(4).startsWith("cut") ? "cut" : "hike") + " on " + amount(m.group(1), m.group(2)));
         m = Rx.of("(?<![\\w.,/-])" + N + " (?:er|r) (\\d{1,2}(?:\\.\\d+)?) ?(?:%|percent)$").matcher(t);
         if (m.find()) return SalaryMath.find(m.group(3) + "% of " + amount(m.group(1), m.group(2)));
         String[] y = yearMonth(text.toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").replaceAll("[?.! ]+$", ""));
         if (y != null) return y;
-        return text.trim().toLowerCase(Locale.ROOT).equals(t) ? null : SalaryMath.find(t);                 // only the question words were in the way
+        return text.trim().toLowerCase(Locale.ROOT).equals(t) || unclear(text) ? null : SalaryMath.find(t);                 // only the question words were in the way
     }
 
     /** One figure that is for a month or for a year, and the other one asked for: "ctc 9 lakh monthly", "85000 pm yearly", "mashe 62500 hole bochore", "85k per month", "ctc 15 lakh". */
@@ -83,18 +125,24 @@ final class Say {
         BigDecimal a = SalaryMath.n(num, unit);
         if (a.compareTo(new BigDecimal(1000)) < 0 || SalaryMath.year(num, unit)) return null;
         String M = "(?:per month|/ ?month|a month|monthly|every month|prati mashe|mashe|mash e|month e|in a month|pm|per mash)", Y = "(?:per annum|per year|a year|yearly|annually|annual|p\\.?a\\.?|bochore|bochhore|bochor e|lpa)", ASK = "(?: ?[,=]| so| thats| that's| that is| mane| means| hole| to| in| is| ki| koto| kotota| how much| ctc| salary| hobe| hoy| what)*";
-        boolean pay = !Rx.of("\\b(rent|emi|fees?|loan|bhara|bill|kisti|instal?lment|maid|sip|school)\\b").matcher(u).find();
-        boolean month = Rx.of("^ ?(?:rs )?" + M + "\\b").matcher(tail).find(), year = Rx.of("^ ?(?:rs )?(?:ctc )?" + Y).matcher(tail).find(), headYear = Rx.of(" (?:ctc|package|annual|yearly|bochore|bochhore)(?: ctc| salary| package| pay| is| ta| hobe| of| =|:)* $").matcher(head).find(), headMonth = Rx.of(" (?:mashe|monthly|per month|every month)(?: salary| pay| gross| is| ta| =|:)* $").matcher(head).find();
+        boolean month = Rx.of("^ ?(?:rs )?" + M + "\\b").matcher(tail).find(), year = Rx.of("^ ?(?:rs )?(?:ctc )?" + Y).matcher(tail).find(), headYear = Rx.of(" (?:ctc|package|annual|yearly|bochore|bochhore)(?: ctc| salary| package| pay| is| ta| hobe| of| =|:)* $").matcher(head).find(), headMonth = Rx.of(" (?:mashe|monthly|per month|every month)(?: salary| pay| gross| ctc| package| is| ta| =|:)* $").matcher(head).find();
+        if (headMonth && Rx.of("^" + ASK + " ?" + Y + ASK + " $").matcher(tail).find()) return yearly(a, u);
+        if (headMonth) return null;
+        // "ctc 1.5 lakh per month", "ctc 85000 pm": the figure itself is a month's, whatever she calls it
+        if (headYear && !year && Rx.of("^ ?(?:rs )?(?:per month|/ ?month|a month|monthly|mashe|pm) $").matcher(tail).find() && a.compareTo(new BigDecimal(300000)) < 0) return yearly(a, u);
+        if (headYear && !year && Rx.of("^ ?(?:rs )?(?:per month|/ ?month|a month|pm) $").matcher(tail).find()) return null;
         if (year || headYear) {                                                                   // for a year: what is that a month?
             boolean asked = Rx.of("^ ?(?:rs )?(?:ctc )?(?:" + Y + ")?" + ASK + " ?" + M + ASK + " $").matcher(tail).find();
-            if (asked || !year && tail.trim().isEmpty() && unit != null && !unit.equals("k")) return new String[] {"a month", SalaryMath.f(month(num, unit))};
+            if (asked || !year && tail.trim().isEmpty() && unit != null && !unit.equals("k") && a.compareTo(new BigDecimal(300000)) >= 0) return new String[] {"a month", SalaryMath.f(month(num, unit))};
             return null;
         }
-        if (month && Rx.of("^ ?(?:rs )?" + M + "(?:" + ASK + " ?" + Y + ASK + ")? $").matcher(tail).find() || headMonth && Rx.of("^" + ASK + " ?" + Y + ASK + " $").matcher(tail).find()) {
-            BigDecimal y = a.multiply(new BigDecimal(12));
-            return pay && y.compareTo(new BigDecimal(100000)) >= 0 ? new String[] {"a year", SalaryMath.f(y), plain(y.divide(new BigDecimal(100000), 2, RoundingMode.HALF_UP)) + " LPA"} : new String[] {"a year", SalaryMath.f(y)};
-        }
-        return null;
+        return month && Rx.of("^ ?(?:rs )?" + M + "(?:" + ASK + " ?" + Y + ASK + ")? $").matcher(tail).find() ? yearly(a, u) : null;
+    }
+
+    private static String[] yearly(BigDecimal a, String u) {
+        BigDecimal y = a.multiply(new BigDecimal(12));
+        boolean pay = Rx.of("\\b(salary|sal|ctc|gross|basic|pay|beton|maine|stipend|earns?|earning|package|offer|candidate|expected|asking|lpa|fixed|he|she|gets?)\\b").matcher(u).find() && !Rx.of("\\b(rent|emi|fees?|loan|bhara|bill|kisti|instal?lment|maid|sip|school|target|savings?)\\b").matcher(u).find();
+        return pay && y.compareTo(new BigDecimal(100000)) >= 0 ? new String[] {"a year", SalaryMath.f(y), plain(y.divide(new BigDecimal(100000), 2, RoundingMode.HALF_UP)) + " LPA"} : new String[] {"a year", SalaryMath.f(y)};
     }
 
     private static BigDecimal month(String n, String u) { return SalaryMath.n(n, u).divide(new BigDecimal(12), 0, RoundingMode.HALF_UP); }
@@ -144,9 +192,13 @@ final class Say {
         return o;
     }
 
+    private static final BigDecimal MONTH_MOST = new BigDecimal(500000);              // more than that is a year's pay, whatever the sentence says
+
     static String[] pay(String text, Calendar now) {
         String t = low(text);
+        if (Rx.of("\\b(annum|yearly|annual|annually|lpa|p\\.?a|bochore|bochhore|ctc|package)\\b").matcher(t).find()) return null;                // a year's figure is no month's pay
         if (t.indexOf("gratuity") >= 0) {
+            if (Rx.of("\\b(gross|net|salary)\\b").matcher(t).find()) return null;                                                          // it is worked out on the basic
             Matcher y = Rx.of("(?<![\\w.,/-])(\\d{1,2}) ?(?:years?|yrs?|bochor|bochhor|bachhor)\\b(?: ?(?:and |ar )?(\\d{1,2}) ?(?:months?|mash|maas))?").matcher(t);
             if (!y.find()) return null;
             String rest = t.substring(0, y.start()) + ";" + t.substring(y.end());
@@ -154,20 +206,24 @@ final class Say {
             if (a.size() != 1 || new BigDecimal(a.get(0)[3]).compareTo(new BigDecimal(1000)) < 0 || rest.replaceAll("\\D", "").length() != a.get(0)[0].replaceAll("\\D", "").length()) return null;
             return More.pay("gratuity " + a.get(0)[0] + " " + y.group(1) + " years" + (y.group(2) == null ? "" : " " + y.group(2) + " months"));
         }
-        if (!Rx.of("\\b(salary|sal|pay|wages?|beton|maine|basic|gross|lop|lwp|absent|worked|kaj|per month|month|mashe|pm|encash(?:ment)?)\\b").matcher(t).find()) return null;
-        boolean cut = Rx.of("\\b(lop|lwp|absent|kamai|loss of pay)\\b").matcher(t).find();
-        Matcher j = Rx.of("\\b(join\\w*|doj|last (?:working )?day|lwd|resign\\w*|release\\w*)(?: date)?(?: on| from| is| was| korlam| korechi| korbe| korchhe| korche| hobe| :| -)* " + DateMath.D + "\\b").matcher(t);
+        if (Rx.of("\\b(advance|bonus|release|allowance|incentive|reimburse\\w*|hotel|rent|fees?|loan)\\b").matcher(t).find()) return null;
+        boolean cut = Rx.of("\\b(lop|lwp|absent|kamai|loss of pay)\\b").matcher(t).find(), money = Rx.of("\\b(salary|sal|wages?|beton|maine|basic|gross|days? pay|encash(?:ment)?)\\b").matcher(t).find() || Rx.of("\\d ?(?:k|lakhs?)?(?: ?/ ?| per | a )?(?:month|pm|mashe|monthly)\\b").matcher(t).find();
+        Matcher j = Rx.of("\\b(join\\w*|doj|last (?:working )?day|lwd|relieved|reliev\\w*)(?: date)?(?: on| from| is| was| korlam| korechi| korbe| korchhe| korche| hobe| :| -)* " + DateMath.D + "\\b").matcher(t);
+        if (!money && !cut) return null;
         if (j.find()) {
             Calendar c = DateMath.d(j, 2, now, false);
             String side = t.substring(0, j.start()) + " ; " + t.substring(j.end());
             List<String[]> a = amounts(side);
-            if (c == null || a.size() != 1 || new BigDecimal(a.get(0)[3]).compareTo(new BigDecimal(1000)) < 0 || a.get(0)[0].replaceAll("\\D", "").length() != side.replaceAll("\\D", "").length()) return null;
+            if (c == null || a.size() != 1 || new BigDecimal(a.get(0)[3]).compareTo(new BigDecimal(1000)) < 0 || new BigDecimal(a.get(0)[3]).compareTo(MONTH_MOST) > 0 || a.get(0)[0].replaceAll("\\D", "").length() != side.replaceAll("\\D", "").length()) return null;
             if (Math.abs(c.getTimeInMillis() - now.getTimeInMillis()) > 120L * 86400000) return null;                                // years ago: nobody asks for that month's pay now
             int last = c.getActualMaximum(Calendar.DATE), d = c.get(Calendar.DATE), days = j.group(1).startsWith("join") || j.group(1).equals("doj") ? last - d + 1 : d;
             if (days == last) return null;
             return new String[] {days + " of " + last + " days =", SalaryMath.f(new BigDecimal(a.get(0)[3]).multiply(new BigDecimal(days)).divide(new BigDecimal(last), 0, RoundingMode.HALF_UP))};
         }
         if (Rx.of("\\b(por|pore|moddhe|within|late|deri|ago|age|agei|after|before|by|theke|notice|advance|every|protidin|daily)\\b").matcher(t).find()) return null;
+        if (!cut && !Rx.of("\\b(salary|sal|wages?|beton|maine|basic|gross|days? pay|encash(?:ment)?|worked|kaj)\\b").matcher(t).find()) return null;
+        if (Rx.of("\\b(in|for next|next) \\d+ (?:days?|din)\\b").matcher(t).find()) return null;                                              // "salary will come in 2 days"
+        t = Rx.of("(\\d{1,2}) ?(?:of|out of|/) ?(28|29|30|31|26) ?(?:days?|din)\\b").matcher(t).replaceFirst("$1 days $2 days month");
         String of = null;
         Matcher k = Rx.of(",? ?\\(?(?:in a |for a |of a |month of )?\\b(28|29|30|31|26)(?: days?)?(?: er| diner)? ?(?:month|mash|mase|days? month)\\b\\)?").matcher(t);
         if (k.find()) { of = k.group(1); t = (t.substring(0, k.start()) + t.substring(k.end())).trim(); }
@@ -186,6 +242,7 @@ final class Say {
         if (rest.length() - rest.indexOf(';') > 36) return null;
         List<String[]> a = amounts(rest);
         if (a.size() != 1 || new BigDecimal(a.get(0)[3]).compareTo(new BigDecimal(1000)) < 0 || rest.replaceAll("\\D", "").length() != a.get(0)[0].replaceAll("\\D", "").length()) return null;
+        if (new BigDecimal(a.get(0)[3]).compareTo(MONTH_MOST) > 0) return null;
         String[] r = More.pay(days + " days salary " + a.get(0)[0]);
         if (r != null && cut) r[0] = "to cut, month of";
         if (r == null || of == null) return r;
@@ -197,8 +254,8 @@ final class Say {
     static String[] emi(String text) {
         String t = low(text);
         if (!Rx.of("\\b(emi|loan|instal?lments?|kisti)\\b").matcher(t).find()) return null;
-        if (t.indexOf('%') < 0 && !Rx.of("percent|per cent|pct").matcher(t).find()) t = Rx.of("(?:\\bat|@) ?(\\d{1,2}(?:\\.\\d{1,2})?)(?! ?(?:am|pm|:|k|lakh|lac|cr|year|yr|month|\\d))").matcher(t).replaceFirst("$1%");
-        if (t.indexOf('%') < 0 && !Rx.of("percent|per cent|pct").matcher(t).find()) t = Rx.of("\\b(?:interest|rate|roi)(?: of| is| at|:|=)* ?(\\d{1,2}(?:\\.\\d{1,2})?)(?! ?(?:k|lakh|lac|cr|year|yr|month|\\d))").matcher(t).replaceFirst("$1%");
+        if (t.indexOf('%') < 0 && !Rx.of("percent|per cent|pct").matcher(t).find()) t = Rx.of("(?:\\bat|@) ?(\\d{1,2}+(?:\\.\\d{1,2}+)?+)(?![\\d.])(?! ?(?:am|pm|:|/|k\\b|lakh|lac|cr|year|yr|month|st\\b|nd\\b|rd\\b|th\\b|every|tarikh))").matcher(t).replaceFirst("$1%");
+        if (t.indexOf('%') < 0 && !Rx.of("percent|per cent|pct").matcher(t).find()) t = Rx.of("\\b(?:interest|rate|roi)(?: of| is| at|:|=)* ?(\\d{1,2}+(?:\\.\\d{1,2}+)?+)(?![\\d.])(?! ?(?:k\\b|lakh|lac|cr|year|yr|month|st\\b|nd\\b|rd\\b|th\\b))").matcher(t).replaceFirst("$1%");
         t = t.replace("@", " ").replaceAll(" +", " ");
         return More.emi(Rx.of("\\bemi\\b").matcher(t).find() ? t : "emi " + t);
     }
@@ -210,6 +267,10 @@ final class Say {
         String[] say = {"dui", "tin", "char", "panch", "choy", "chhoy", "sat", "aat", "noy", "dosh", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"};
         for (int i = 0; i < say.length; i++) if (t.contains(say[i])) t = Rx.of("\\b" + say[i] + "(?= (?:jon|ppl|people|persons?|friends|of us)\\w*\\b)").matcher(t).replaceAll("" + (i < 5 ? i + 2 : i < 10 ? i + 1 : i - 8));
         t = t.replaceAll(" half half$| adha adha$| fifty fifty$| 50 50$", " split 2 jon");
+        // an amount for each one already ("300 per head 40 jon", "dinner 500 kore 4 jon"), a room number, or friends beside herself: how many pay is not clear
+        if (Rx.of("(?:\\d|k|lakh) ?(?:/-|rs|taka)? (?:each|per head|per person|pp|matha ?pichu|kore)\\b(?! split)").matcher(t).find() && !Rx.of("(?:jon\\w*|ppl|people|persons?|members?|friends|of us) (?:each|per head|per person|matha ?pichu|koto kore)|(?:we (?:r|are|were)|amra) \\d{1,2},? (?:so )?(?:per head|each|per person|matha ?pichu)|\\bbill\\b.*(?:per head|matha ?pichu|per person)$").matcher(t).find()
+                || Rx.of("\\b(?:room|flat|seat|table|bus|gate|house|floor|no|block)\\b").matcher(t).find()
+                || Rx.of("\\b(?:friends|bondhu\\w*)\\b").matcher(t).find() && Rx.of("\\b(?:with|me|ami|amar|amr|sathe|niye|my)\\b").matcher(t).find()) return null;
         if (!Rx.of("\\b(split|divided?|bhag|vag|bhaag|shared?|among|amongst|per head|per person|matha ?pichu|koto kore|each)\\b|\\b(?:bill|dinner|lunch|cab|khabar|pizza|chanda|party)\\b.*\\d ?jon(?: e)?$").matcher(t).find()) return null;
         Matcher p = Rx.of("(?<![\\w.,/-])(\\d{1,2}) ?(?:jon\\w*|ppl|people|persons?|friends|of us|bondhu\\w*|members?)\\b").matcher(t);
         int from, to;
@@ -226,7 +287,9 @@ final class Say {
 
     // ---------- "in 9:42 am out 7:18 pm", "10 am to 7 pm minus 1 hr lunch" ----------
     static String[] hours(String text) {
-        String t = low(text).replaceAll("\\b([ap])\\.m\\.?", "$1m");
+        String t = low(text);
+        if (!Rx.of("\\d ?[ap]\\.?m\\b|\\d:\\d|ghonta|\\bhours?\\b|\\bhrs?\\b|\\bshift\\b|\\bduty\\b|\\boffice\\b|theke").matcher(t).find()) return null;
+        t = t.replaceAll("\\b([ap])\\.m\\.?", "$1m");
         // "sokal 11 ta theke bikel 4.30": the part of the day says am or pm
         Matcher q = Rx.of("\\b(sokal|shokal|bhor|dupur|bikel|bikal|sondhe|sondhye|sondha|shondhe|rat|raat|night|morning|evening|afternoon)e?(?: at)? (\\d{1,2})(?:[:.](\\d{2}))?(?: ?(?:ta|tay|te|tar|to)\\b)?(?! ?(?:am|pm))").matcher(t);
         StringBuffer sb = new StringBuffer();
@@ -238,7 +301,7 @@ final class Say {
         }
         q.appendTail(sb);
         t = sb.toString();
-        boolean about = Rx.of("\\b(hours?|hrs?|ghonta|lunch|break|shift|duty|office)\\b").matcher(t).find();
+        boolean about = Rx.of("\\b(shift|duty|office)\\b").matcher(t).find() && !Rx.of("\\d ?(?:hours?|hrs?|ghonta)$").matcher(t).find();
         t = t.replaceAll("(?:,? (?:mot ghonta|so hours|how many hrs|how many hours|total hours?|working hours|travel time|duration|hours|hrs|how long|koto ghonta|koto hours?|kotokhon|kotokkhon))+$", "");
         int less = 0;
         Matcher m = Rx.of(",? ?\\(?(?:(?:minus|less|without|excluding|with|baad|bad|and|-|\\+) )?(\\d{1,2}(?:\\.5)?|half|ek|one|an?) ?(?:an )?(hours?|hrs?|ghonta|mins?|minutes?)(?: er)? (?:lunch|break|tiffin)(?: break)?(?: baad| bad| diye| minus| less)*\\)?$").matcher(t);
@@ -252,7 +315,7 @@ final class Say {
         t = Rx.of("\\bin (?:time |at |- ?|: ?)?(\\d{1,2}(?:[:.]\\d{2})? ?(?:am|pm)?),? ?(?:and |ar |- ?)?(?:punch )?out (?:time |at |- ?|: ?)?").matcher(t).replaceFirst("$1 to ");
         t = Rx.of("\\b(?:came|come|esechi|esechilo|entered|reached|leaves?|departs?|starts?)(?: in)?(?: at)? (\\d{1,2}(?:[:.]\\d{2})? ?(?:am|pm)),? ?(?:and |ar )?(?:left|leaves|went|reaches|arrives|ends?|gelo|out)(?: at)? (?=\\d)").matcher(t).replaceFirst("$1 to ");
         t = Rx.of("(\\d ?(?:am|pm)),? (?:chhare|chharbe|chare|charbe),? (?:pouchhay|pouchay|pouchhabe|pouchabe|reaches|reach) (?=\\d)").matcher(t).replaceFirst("$1 to ");
-        if (about) t = Rx.of("(?<![\\d.:/])(\\d{1,2}) ?(?:to|-|theke) ?(\\d{1,2})$").matcher(t).replaceFirst("$1:00 to $2:00");             // "9 to 6 with 1 hr lunch"
+        if (about || less > 0) t = Rx.of("(?<![\\d.:/])(\\d{1,2}) ?(?:to|-|theke) ?(\\d{1,2})$").matcher(t).replaceFirst("$1:00 to $2:00");             // "9 to 6 with 1 hr lunch"
         int g = More.gap(t);
         if (g < 0 || less >= g) return null;
         return new String[] {less > 0 ? "less " + More.span(less) + " =" : "=", More.span(g - less)};
@@ -262,6 +325,7 @@ final class Say {
     private static final String MON = DateMath.M;
 
     static String[] date(String text, Calendar now) {
+        if (!Rx.of("(?i)\\d[/.-]\\d|\\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|days?\\b|\\bdin\\b|months?\\b|weeks?\\b|mash\\b").matcher(text).find()) return null;
         String t = low(text).replaceAll(" ?,(?= )", "").replaceAll("(?: (?:total|so|his|her|now|till now|till date|ekhon|mot))*(?: (?:service|experience|age|boyosh|boyos|tenure))+(?: here| so far| ekhane| now)*$", "");
         t = t.replaceAll("(?:,? (?:last day|last working day|kon din|which day|ki bar|kobe|koto tarikh))+$", "").replaceAll("\\b(leave|chuti|chhuti|holiday|off) (?:nebo|nibo|niyechi|lagbe|chai|thakbo|thakbe|e|e jabo|e thakbo|chilo|apply korlam|apply korbo|din|please)$", "$1");
         t = Rx.of("\\bbetween (.{4,16}) (?:and|ar|&) ").matcher(t).replaceFirst("$1 to ");
@@ -299,8 +363,14 @@ final class Say {
     static String total(String before) {
         int nl = before.lastIndexOf('\n') + 1;
         String l = before.substring(nl).trim();
+        if (Rx.of("(?i)\\b(salary|ctc|gross|basic|provision|strength|headcount|male|female|payout|budget|due|dues|paid|pay|used|taken|left|baki|present|absent|approved|claim\\w*|kata|deduct\\w*|last|previous|target|achieved|leave|fixed|variable|beton|staff|employees?|collection|received|invested|limit|out of|theke)\\b").matcher(l).find()) return null;       // a total and its own parts
         Matcher m = Rx.of("(?i)^(?:total|mot|all total)(?: koto| khoroch| holo| hoyeche| bill| cost|:| -)* (?=\\D{0,20}\\d)(.+\\d)$").matcher(l);
-        if (m.find() && amounts(m.group(1).toLowerCase(Locale.ROOT)).size() > 1) return m.group(1) + " total";
+        if (m.find()) {
+            List<String[]> a = amounts(m.group(1).toLowerCase(Locale.ROOT));
+            BigDecimal rest = BigDecimal.ZERO;
+            for (int i = 1; i < a.size(); i++) rest = rest.add(new BigDecimal(a.get(i)[3]));
+            if (a.size() > 2 && new BigDecimal(a.get(0)[3]).compareTo(rest) < 0) return m.group(1) + " total";
+        }
         if (l.endsWith("=") && l.indexOf('+') > 0 && Rx.of("\\p{L}").matcher(l).find()) return l.substring(0, l.length() - 1).trim() + " total";
         return null;
     }
