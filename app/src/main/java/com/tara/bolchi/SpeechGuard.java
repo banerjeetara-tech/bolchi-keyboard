@@ -79,6 +79,7 @@ final class SpeechGuard {
             Tok k = new Tok();
             k.raw = r;
             k.w = r.substring(c[0], c[1]).toLowerCase(Locale.ROOT).replace('\u2019', '\'');
+            if (k.w.indexOf(',') > 0 && k.w.matches("\\d{1,3}(,\\d{2,3})+")) k.w = k.w.replace(",", "");                 // 54,000 is 54000
             if (k.w.isEmpty()) {
                 boolean marks = true;
                 for (int i = 0; i < r.length(); i++) if (!isMark(r.charAt(i))) marks = false;
@@ -243,6 +244,12 @@ final class SpeechGuard {
             String l = s.get(m - 1).w, f = s.get(b).w;
             boolean kind = DAY.contains(l) && DAY.contains(f) || (NUMBER.contains(l) || hasDigit(l)) && (NUMBER.contains(f) || hasDigit(f));
             boolean neg = negs(s, a, m) > 0;
+            int n1 = 0, n2 = 0;                                                                                    // "1 lakh 40 thousand no no 50 thousand" is not 50 thousand
+            for (int i = a; i < m; i++) if (hasDigit(s.get(i).w)) n1++;
+            for (int i = b; i < Math.min(s.size(), b + 8); i++) if (hasDigit(s.get(i).w)) n2++;
+            if (n1 > n2) return false;
+            if (neg && negs(s, b, Math.min(s.size(), b + 8)) == 0) return false;                                  // "Rahul will not come sorry Priya will come": two facts
+            for (int i = b; i < Math.min(s.size(), b + 8); i++) if (s.get(i).w.matches("also|too|teo|keo")) return false;       // "... sorry Tuesday closed too"
             if (clean && (again || kind && !neg || len[0] == 2 && m - a <= 2 && !neg)) return true;
         }
         for (int i = a; i < b; i++) {
@@ -402,8 +409,26 @@ final class SpeechGuard {
 
     private static final class Span { int a, i, b, j; boolean ok; Span(int a, int i, int b, int j) { this.a = a; this.i = i; this.b = b; this.j = j; } }
 
-    /** `said` = what was written while she spoke, `ai` = the AI's version of it. */
+    /**
+     * `said` = what was written while she spoke, `ai` = the AI's version of it.
+     * She changed her mind while speaking ("cha dao na na coffee"): the AI's answer may also be the text with only the final choice. It is laid beside every text that taking the final one could give, and the one it
+     * fits better than her full words counts.
+     */
     static Result check(String said, String ai) {
+        Result r = lay(said, ai);
+        if (r.junk && said == null || r.kept == 0 && !r.junk || ai == null || said == null) return r;
+        for (String o : FinalChoice.options(said, ai.trim().endsWith("?"))) {
+            boolean place = o.startsWith(FinalChoice.PLACE);
+            Result x = lay(place ? o.substring(1) : o, ai);
+            if (x.junk || x.text.isEmpty() || place && x.kept > 0 || !(x.kept < r.kept || r.junk && x.kept == 0)) continue;
+            x.taken++;
+            r = x;
+            if (r.kept == 0) break;
+        }
+        return r;
+    }
+
+    private static Result lay(String said, String ai) {
         Result r = new Result();
         r.text = said == null ? "" : said.trim();
         List<Tok> s = cut(said == null ? "" : said, true), o = cut(ai == null ? "" : unwrap(ai), false);
@@ -454,7 +479,7 @@ final class SpeechGuard {
                 if (!out.isEmpty() && !mk.isEmpty() && endMarks(out.get(out.size() - 1)).isEmpty()) out.set(out.size() - 1, out.get(out.size() - 1) + mk);
                 continue;
             }
-            if (x.b == x.j && !out.isEmpty() && closes(out.get(out.size() - 1))) {      // it left words out and closed the sentence before them: the mark moves behind them
+            if (x.b == x.j && !out.isEmpty() && (closes(out.get(out.size() - 1)) || out.get(out.size() - 1).endsWith(",") && x.i - x.a == 1 && neg(s.get(x.a).w))) {      // it left words out and closed the sentence before them: the mark moves behind them
                 String last = out.get(out.size() - 1);
                 mk = endMarks(last);
                 out.set(out.size() - 1, noEndMarks(last));

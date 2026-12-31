@@ -35,7 +35,7 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
 - `ScriptKeys.java` — Bangla/Hindi letter layouts; top row shows full vowels at word start, vowel signs after a consonant.
 - `Phonetic.java` — type English, get Bangla/Hindi suggestions (inputtools.google.com, no key).
 - `Words.java` — English suggestions + auto-correct (word list in `app/src/main/assets/words.txt`, Banglish/Hinglish words protected).
-  `Spoken.java` — voice self-correction ("five no sorry six" → "six", "scratch that").
+  `FinalChoice.java` — voice self-correction ("Monday no Tuesday" → "Tuesday"); `Spoken.java` — repeats, stammers and marks of spoken text.
   `Swipe.java` — gesture typing decoder.
 - `Converter.java` — converter options and all Gemini prompts (tidy, polish, tone, replies). `Themes.java` — 558 themes in palette sections Subtle / Colourful / Bold / See-through (see version 157). `Emojis.java` — emoji tabs.
 - `EmojiHints.java` — emoji for a typed word (`assets/emoji.txt` + `ALIAS` short forms / Banglish + word endings) and emoji search.
@@ -898,3 +898,10 @@ Tara picked five of eight bigger ideas (31 Dec 2026: "1 Tell it whom to message 
   Not in the file: AI and GIF keys, SMS codes, copied texts, unsent messages, diary. A NEW setting must be added to the lists in `Backup`, otherwise it is not saved.
   (3) `minSdk` 28 (the handover needs Android 9+), dex kept packed so the size stays as in 161.
   After the first release with the new key: put the handover note from the sign job's log (line "Handover note", base64) in `signing/handover.lineage` and commit it; check it with one more branch run. Done on 31 Dec 2026, and the old key file and its password are out of the repo.
+- Branch `ccr-final-choice`, built on 162, merged with 163 (Tara, 31 Dec: "if I say Monday, no to Tuesday, it will finally only speak, please take the final one, not whatever I have fumbled"). NOT released: needs her separate yes. The version number is not raised here; whoever releases raises it.
+  `FinalChoice.fix` works on the phone, at once, no internet, on all three tabs, after every listening round (`BolchiIME.finalChoice`), also when she paused before the "no" and when the wrong word was typed or spoken before this Speak. It acts only when the words show what replaces what:
+  two days / dates / times / months / numbers with the same unit, the same ending ("Rahul ke na na Priya ke"), the same phrase begun again. Everything else is left to the AI (`TIDY_CORRECT` has the examples), and `SpeechGuard.check` lets the AI's answer through only when it equals one of `FinalChoice.options`.
+  Stays as said on purpose: "Monday na Tuesday asbe" (= or), "jabo na" (= won't go), "no one", "flat 5 no 6", "not on Monday no Tuesday", yes / no lists, "sorry Tuesday also closed", "X ke sorry bolechi".
+  Rule for changes here: a fumble left alone is fine, a changed ordinary sentence is a fault. Only the place where the new stretch joins the old text is judged, never the older text again.
+  The old rule in `Spoken.fix` ("cancel that ..." wiped everything before it, "no sorry" swapped the last word whatever it was) is gone.
+  Tests: PC only (real keyboard in Robolectric, three independent checkers with own sentences). The last unseen set: 199 of 200 ordinary lines untouched (the one fault is repaired), 50 of 70 fumbles right at once, 19 left to the AI, 1 half corrected ("25 hazar na 30 hazar na na 30 hazar"). About 0.06 ms for a fumble on a PC, 0.004 ms for other text. No real AI service, no real listener, no phone.

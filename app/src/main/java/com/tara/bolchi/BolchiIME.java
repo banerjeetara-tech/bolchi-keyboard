@@ -6154,7 +6154,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (was) {
             InputConnection ic = getCurrentInputConnection();
             if (ic != null) ic.finishComposingText();
-            if (composing) { spokenAll.append(lastPartial); stopTail = tailOf(lastPartial); if (ic != null) endSentence(); }     // Stop pressed while the sentence was still showing: it gets its mark now
+            if (composing) { spokenAll.append(lastPartial); stopTail = tailOf(lastPartial); if (ic != null) { finalChoice(ic, lastPartial, null); endSentence(); } }     // Stop pressed while the sentence was still showing: it gets its mark now
             else if (stopDue && ic != null) endSentence();      // Stop pressed: the last sentence gets its full stop now
             autoDot = false;
         }
@@ -6274,6 +6274,39 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         tidyPendOut = out;
         tidyPendNote = "";
         if (!composing) tidyApply();
+    }
+
+    /**
+     * She changed her mind (Tara, 31 Dec: "take the final one, not whatever I have fumbled"), also after a pause: "meeting on Monday" ... "no Tuesday". `part` = the stretch just written, with its space.
+     * On the phone, no internet. Returns the stretch as it stands now, null when more than it has changed.
+     */
+    private String finalChoice(InputConnection ic, String part, String same) {
+        if (noFix || part == null || part.isEmpty()) return same;
+        try {
+            String all = spokenAll.toString();
+            boolean more = all.length() == part.length() && FinalChoice.begins(part);      // the wrong word was written before this Speak began
+            CharSequence b = ic.getTextBeforeCursor(more ? 240 : all.length(), 0);
+            if (b == null || !b.toString().endsWith(all) || !all.endsWith(part)) return same;
+            String old = more ? b.toString() : all;
+            old = old.substring(old.lastIndexOf('\n') + 1);
+            if (old.length() < part.length()) return same;
+            int far = old.length() - part.length() - 300;
+            if (far > 0) old = old.substring(Math.max(0, old.indexOf(' ', far)));          // only the end of a long dictation is looked at
+            String neu = FinalChoice.fix(old, old.length() - part.length());
+            if (neu.equals(old)) return same;
+            int p = 0;
+            while (p < old.length() && p < neu.length() && old.charAt(p) == neu.charAt(p)) p++;
+            if (p > 0 && Character.isHighSurrogate(old.charAt(p - 1))) p--;
+            ic.beginBatchEdit();
+            ic.deleteSurroundingText(old.length() - p, 0);
+            ic.commitText(neu.substring(p), 1);
+            ic.endBatchEdit();
+            if (old.length() <= all.length()) { spokenAll.setLength(all.length() - old.length()); spokenAll.append(neu); }
+            else forgetSpoken();                       // typed text is not sent to the AI
+            stopTail = tailOf(neu);
+            flashSpace("Final one kept \u2713");
+        } catch (Throwable t) { saveProblem(t); return same; }
+        return null;
     }
 
     /** Puts the AI's tidy text in place of what was spoken, keeping anything said after it. */
@@ -6519,9 +6552,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 engineMark = engineMarksOn() && (lastC == '?' || lastC == '!') ? String.valueOf(lastC) : "";
                 // ? or ! from how the sentence is built. A full stop is NOT added at every pause (she often pauses to think in the middle of a sentence):
                 // it comes only when she stays silent for long before speaking again, or presses Stop.
-                String said = convHeard;
+                String said = noFix ? convHeard : FinalChoice.fix(convHeard);        // "Monday no Tuesday" is written as "Tuesday"
                 learnFromSpeech(said);              // no mark at a pause: it may only be a breath in the middle of a sentence (see endSentence)
-                rememberAlternatives(results, said);
+                rememberAlternatives(results, convHeard);
                 findSuspects(said);
                 lastVoiceAt = System.currentTimeMillis();
                 roundEndAt = System.currentTimeMillis();
@@ -6535,6 +6568,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 armTail = true;
             }
             ic.finishComposingText();
+            if (!heard.isEmpty() || armTail) saidNow = finalChoice(ic, saidNow == null ? lastPartial : saidNow, saidNow);
             dropSpokenOffer();
             if (!heard.isEmpty() && saidNow != null) offerSpoken(ic, saidNow);
             if (!heard.isEmpty() || armTail) armStop(ic);       // also a short question / cheer ("tumi kothay", "wow") gets its mark after the silence
@@ -6563,6 +6597,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (composing) {
             spokenAll.append(lastPartial);
             stopTail = tailOf(lastPartial);
+            if (ic != null) finalChoice(ic, lastPartial, null);
             if (ic != null) armStop(ic);
         }
         composing = false;
