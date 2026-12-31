@@ -107,8 +107,11 @@ public class TrainActivity extends Sheet {
         if (!why.isEmpty()) heard.setText(why);
     }
 
-    private void listen() {
-        final int t = ++turn;
+    private void listen() { listen(++turn, 0); }
+
+    private void listen(final int t, final int tried) {
+        if (t != turn) return;
+        final long began = System.currentTimeMillis();
         try {
             if (ear != null) ear.destroy();
             ear = SpeechRecognizer.createSpeechRecognizer(this);
@@ -116,6 +119,12 @@ public class TrainActivity extends Sheet {
                 @Override public void onResults(Bundle b) { ArrayList<String> r = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION); if (t == turn) got(r == null || r.isEmpty() ? "" : r.get(0)); }
                 @Override public void onError(int e) {
                     if (t != turn) return;
+                    if (tried < 3 && HandsFreeRun.cutOff(e, began)) {          // the old listener's end cut the new one off: see HandsFreeRun.hear
+                        try { ear.destroy(); } catch (Throwable ignored) { /* already gone */ }
+                        ear = null;
+                        handler.postDelayed(new Runnable() { @Override public void run() { listen(t, tried + 1); } }, 400);
+                        return;
+                    }
                     if (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) got("");
                     else rest(e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT ? "No internet. Check your connection, then tap Go on" : "The phone's voice service stopped (code " + e + "). Tap Go on");
                 }

@@ -54,7 +54,8 @@ final class Speaker {
             over(j, say, "\u26A0 Your phone has no " + (lang.equals("bn") ? "Bengali" : lang.equals("hi") ? "Hindi" : "English") + " voice yet. Phone Settings, search \u201Ctext to speech\u201D, install it there");
             return;
         }
-        final List<String> parts = parts(text, 1500);
+        final boolean english = tts.isLanguageAvailable(new Locale("en", "IN")) >= 0;
+        final List<String[]> parts = pieces(text, lang, english);
         if (parts.isEmpty()) { over(j, say, ""); return; }              // only emojis: nothing to say, and it must not wait for a voice that never comes
         final String last = "b" + j + "_" + (parts.size() - 1);
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
@@ -63,8 +64,32 @@ final class Speaker {
             @Override public void onError(String id) { over(j, say, "\u26A0 It could not be read aloud"); }
         });
         say.now("Reading aloud\u2026", false);
-        for (int i = 0; i < parts.size(); i++)
-            if (tts.speak(parts.get(i), i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, new Bundle(), "b" + j + "_" + i) != TextToSpeech.SUCCESS) { over(j, say, "\u26A0 It could not be read aloud"); return; }
+        for (int i = 0; i < parts.size(); i++) {
+            if (tts.setLanguage(new Locale(parts.get(i)[0], "IN")) < 0) tts.setLanguage(new Locale(lang, "IN"));
+            if (tts.speak(parts.get(i)[1], i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, new Bundle(), "b" + j + "_" + i) != TextToSpeech.SUCCESS) { over(j, say, "\u26A0 It could not be read aloud"); return; }
+        }
+    }
+
+    /**
+     * What each voice reads: {language, words}. A Bengali or Hindi voice spells English letters one by one (Tara, 31 Dec, on her Samsung: "name is saying by letter pronunciation"),
+     * so words in English letters inside a Bengali or Hindi text go to the English voice, when the phone has one.
+     */
+    static List<String[]> pieces(String text, String lang, boolean english) {
+        List<String[]> out = new ArrayList<>();
+        for (String p : parts(text, 1500)) {
+            if (!english || lang.equals("en")) { out.add(new String[]{lang, p}); continue; }
+            java.util.regex.Matcher m = LATIN.matcher(p);
+            int from = 0;
+            while (m.find()) { own(out, lang, p.substring(from, m.start())); out.add(new String[]{"en", m.group()}); from = m.end(); }
+            own(out, lang, p.substring(from));
+        }
+        return out;
+    }
+
+    private static final java.util.regex.Pattern LATIN = java.util.regex.Pattern.compile("[A-Za-z][A-Za-z.'\u2019&-]*(?: +[A-Za-z][A-Za-z.'\u2019&-]*)*");
+
+    private static void own(List<String[]> out, String lang, String s) {
+        for (int i = 0; i < s.length(); i++) if (Character.isLetterOrDigit(s.charAt(i))) { out.add(new String[]{lang, s.trim()}); return; }
     }
 
     private void over(int j, Say say, String note) { if (j != job || !speaking) return; speaking = false; say.now(note, true); }

@@ -56,11 +56,19 @@ final class HandsFree {
         read();
     }
 
+    /** The name as a voice can say it: "RAHUL SEN" is "Rahul Sen", or it may be spelt. Short ones ("TB", "HR") stay. */
+    static String called(String who) {
+        if (!who.matches("(?s).*\\b[A-Z]{3,}\\b.*") || who.matches("(?s).*[a-z].*")) return who;
+        StringBuilder b = new StringBuilder();
+        for (String w : who.split(" ")) b.append(b.length() > 0 ? " " : "").append(w.matches("[A-Z]{3,}") && w.matches(".*[AEIOUY].*") ? w.charAt(0) + w.substring(1).toLowerCase(Locale.ROOT) : w);
+        return b.toString();
+    }
+
     private void read() {
         state = READING;
         final Msg m = now;
         w.show(m.who + ": " + m.text);
-        w.say(m.who + " \u09B2\u09BF\u0996\u09C7\u099B\u09C7:", m.text, new Runnable() { @Override public void run() { if (m != now || state != READING) return; if (!w.spoken()) { leave(); return; } ask("\u0989\u09A4\u09CD\u09A4\u09B0 \u09AC\u09B2\u09C1\u09A8"); } });
+        w.say(called(m.who) + " \u09B2\u09BF\u0996\u09C7\u099B\u09C7:", m.text, new Runnable() { @Override public void run() { if (m != now || state != READING) return; if (!w.spoken()) { leave(); return; } ask("\u0989\u09A4\u09CD\u09A4\u09B0 \u09AC\u09B2\u09C1\u09A8"); } });
     }
 
     /** "Tell me your answer" (or why she has to say it again), then listens. */

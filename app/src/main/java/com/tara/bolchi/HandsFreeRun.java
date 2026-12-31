@@ -183,14 +183,33 @@ public class HandsFreeRun extends Service implements HandsFree.World {
     @Override
     public void listen() {
         if (away()) { quiet(); return; }
-        final int t = ++turn;
+        hear(++turn, 0);
+    }
+
+    private boolean earBusy;                       // it was started and has not answered yet
+
+    /** One listener for all answers. A new one right behind the old one was cut off by the phone at once (code 11, seen on the test phone 31 Dec): every second answer began with "I did not hear you". */
+    private void hear(final int t, final int again) {
+        if (t != turn) return;
+        final long began = System.currentTimeMillis();
         try {
-            if (ear != null) ear.destroy();
-            ear = SpeechRecognizer.createSpeechRecognizer(this);
+            if (ear != null && earBusy) { ear.destroy(); ear = null; }
+            if (ear == null) ear = SpeechRecognizer.createSpeechRecognizer(this);
+            earBusy = true;
             ear.setRecognitionListener(new RecognitionListener() {
-                private void over(String s) { if (t != turn) return; turn++; talk.heard(s); }
+                private void over(String s) { if (t != turn) return; earBusy = false; turn++; talk.heard(s); }
                 @Override public void onResults(Bundle b) { ArrayList<String> r = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION); over(r == null || r.isEmpty() ? "" : letters(r.get(0))); }
-                @Override public void onError(int e) { if (e != SpeechRecognizer.ERROR_NO_MATCH && e != SpeechRecognizer.ERROR_SPEECH_TIMEOUT) last = "Listening failed (code " + e + ")"; over(""); }
+                @Override public void onError(int e) {
+                    if (t != turn) return;
+                    if (again < 3 && cutOff(e, began)) {           // the listener itself, not her: tried again before she notices
+                        try { ear.destroy(); } catch (Throwable ignored) { /* already gone */ }
+                        ear = null;
+                        handler.postDelayed(new Runnable() { @Override public void run() { if (t != turn) return; if (away()) quiet(); else hear(t, again + 1); } }, 400);
+                        return;
+                    }
+                    if (e != SpeechRecognizer.ERROR_NO_MATCH && e != SpeechRecognizer.ERROR_SPEECH_TIMEOUT) last = "Listening failed (code " + e + ")";
+                    over("");
+                }
                 @Override public void onReadyForSpeech(Bundle b) { }
                 @Override public void onBeginningOfSpeech() { }
                 @Override public void onRmsChanged(float v) { }
@@ -205,9 +224,12 @@ public class HandsFreeRun extends Service implements HandsFree.World {
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
             ear.startListening(i);
-            handler.postDelayed(new Runnable() { @Override public void run() { if (t == turn) { turn++; talk.heard(""); } } }, 60000);      // a listener that never answers
+            if (again == 0) handler.postDelayed(new Runnable() { @Override public void run() { if (t == turn) { turn++; talk.heard(""); } } }, 60000);      // a listener that never answers
         } catch (Throwable e) { if (t == turn) { last = "Listening failed"; handler.post(new Runnable() { @Override public void run() { talk.heard(""); } }); } }
     }
+
+    /** The phone's listener broke off right at the start: client error (5), busy (8) or disconnected (11). */
+    static boolean cutOff(int code, long began) { return (code == 5 || code == 8 || code == 11) && System.currentTimeMillis() - began < 1500; }
 
     /** Written the way Speak on the Bangla tab writes it: Bengali in English letters, English words in English. */
     private static String letters(String heard) { return Train.apply(Train.letters(heard)); }

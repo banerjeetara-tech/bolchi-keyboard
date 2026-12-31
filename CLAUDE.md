@@ -789,6 +789,8 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
 
 ## Version 167 (NOT released; branch `claude/bolchi-167`)
 - `HandsFreeTile`: a Hands free switch in the phone's quick panel (Tara, 31 Dec: "I want to choose when i want to use handsfree not always", "Add the switch"). Off -> on goes through `HandsFreeActivity` (extra `start`), because Android gives a service the microphone only when a visible page started it; the page closes itself after 2.5 s. On -> off at once, also on a locked phone. The page offers to add it (`requestAddTileService`, Android 13+), by hand otherwise.
+- Names in hands free were spelt letter by letter on her Samsung (31 Dec: "name is saying by letter pronunciation"): English letters went to the Bengali voice. `Speaker.pieces` gives them to the English voice, in Read aloud too; "RAHUL SEN" is said as "Rahul Sen". Which language it should speak otherwise: asked, not changed.
+- Hands free missed the start of every answer after the first (listener error 11: the new listener was cut off by the end of the old one). One listener is kept now, and a cut-off start is tried again silently; the same in Teach Bolchi.
 
 ## Version 166 (released 31 Dec 2026 as build-303 from b0715eb, on her "Release 166"; public file checked: versionCode 166, key 7E5BB777. Not tried on a Samsung)
 - A button "Open Hands free" at the top of the Bolchi app (`SetupActivity`; Tara, 31 Dec: "Where is hand free option in bolchi app", then "Add the button"). It says when Hands free is on. The way through the keyboard stays.
