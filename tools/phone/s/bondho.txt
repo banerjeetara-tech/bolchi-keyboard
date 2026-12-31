@@ -1,0 +1,16 @@
+#bon	bondho koro after a message
+shell	cmd notification allow_listener com.tara.bolchi/com.tara.bolchi.HandsFreeEar
+shell	am start -n com.tara.bolchi/.SetupActivity
+wait	3000
+appkey	Open Hands free
+wait	2500
+appkey	Switch on
+wait	7000
+page	on
+ear	বন্ধ করো
+shell	am broadcast -n com.whatsapp/box.Answer --es who Rahul --es text kal office ashbe?
+wait	22000
+page	after bondho koro
+shell	am broadcast -n com.whatsapp/box.Answer --es who Rahul --es text shunecho?
+wait	9000
+page	a message after it

@@ -1,0 +1,34 @@
+#off0	off, with the permission given: a message comes
+shell	cmd notification allow_listener com.tara.bolchi/com.tara.bolchi.HandsFreeEar
+ear	আমি আসছি|হ্যাঁ
+shell	am broadcast -n com.whatsapp/box.Answer --es who Rahul --es text ektu phone koro
+shell	am start -n com.tara.bolchi/.SetupActivity
+wait	12000
+page	app while off
+appkey	Open Hands free
+wait	2500
+page	still off
+#off1	on, then Switch off with a tap
+ear	
+appkey	Switch on
+wait	45000
+page	on
+appkey	Switch off
+wait	2500
+page	after switch off
+ear	আমি আসছি|হ্যাঁ
+shell	am broadcast -n com.whatsapp/box.Answer --es who Rina --es text kal ashbe?
+wait	12000
+page	message after switch off
+#off3	Stop in the notification
+ear	
+appkey	Switch on
+wait	8000
+shell	cmd statusbar expand-notifications
+wait	2500
+page	notifications
+appkey	Stop
+wait	2000
+shell	cmd statusbar collapse
+wait	2000
+page	after Stop
