@@ -1,0 +1,41 @@
+#t0	put the switch in the panel
+shell	cmd notification allow_listener com.tara.bolchi/com.tara.bolchi.HandsFreeEar
+shell	am start -n com.tara.bolchi/.SetupActivity
+wait	3000
+appkey	Open Hands free
+wait	2500
+page	page with the offer
+appkey	Put a Hands free switch
+wait	2500
+page	the phone asks
+appkey	Add tile
+wait	2500
+page	added
+#t1	on from the panel
+open	notes
+shell	cmd statusbar expand-settings
+wait	2500
+page	panel off
+appkey	Hands free
+wait	1500
+page	starting
+wait	5000
+page	back in the notes
+shell	dumpsys activity services com.tara.bolchi | grep -c "ServiceRecord.*HandsFreeRun"
+#t2	a message while on
+ear	হ্যাঁ আমি আসছি|হ্যাঁ
+shell	am broadcast -n com.whatsapp/box.Answer --es who Rahul --es text kal office ashbe?
+wait	25000
+#t3	off from the panel
+shell	cmd statusbar expand-settings
+wait	2500
+page	panel on
+appkey	Hands free
+wait	2000
+page	panel off again
+shell	dumpsys activity services com.tara.bolchi | grep -c "ServiceRecord.*HandsFreeRun"
+shell	cmd statusbar collapse
+ear	আমি আসছি|হ্যাঁ
+shell	am broadcast -n com.whatsapp/box.Answer --es who Rina --es text ektu phone koro
+wait	12000
+page	nothing happens

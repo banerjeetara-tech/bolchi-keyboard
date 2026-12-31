@@ -1,0 +1,34 @@
+#n0	the switch before the permission
+shell	cmd statusbar add-tile com.tara.bolchi/com.tara.bolchi.HandsFreeTile
+wait	2000
+shell	cmd statusbar click-tile com.tara.bolchi/com.tara.bolchi.HandsFreeTile
+wait	4000
+page	what is missing
+shell	dumpsys activity services com.tara.bolchi | grep -c "ServiceRecord.*HandsFreeRun"
+#n1	no microphone, and she says no
+shell	cmd notification allow_listener com.tara.bolchi/com.tara.bolchi.HandsFreeEar
+shell	input keyevent 3
+shell	pm revoke com.tara.bolchi android.permission.RECORD_AUDIO
+wait	3000
+shell	cmd statusbar click-tile com.tara.bolchi/com.tara.bolchi.HandsFreeTile
+wait	4000
+page	asks for the microphone
+appkey	Don
+wait	2500
+page	after no
+shell	dumpsys activity services com.tara.bolchi | grep -c "ServiceRecord.*HandsFreeRun"
+#n2	locked: off works, on waits for the unlock
+shell	pm grant com.tara.bolchi android.permission.RECORD_AUDIO
+shell	input keyevent 3
+wait	1500
+shell	cmd statusbar click-tile com.tara.bolchi/com.tara.bolchi.HandsFreeTile
+wait	6000
+shell	dumpsys activity services com.tara.bolchi | grep -c "ServiceRecord.*HandsFreeRun"
+shell	input keyevent 223
+wait	2000
+shell	input keyevent 224
+wait	2000
+shell	cmd statusbar click-tile com.tara.bolchi/com.tara.bolchi.HandsFreeTile
+wait	3000
+shell	dumpsys activity services com.tara.bolchi | grep -c "ServiceRecord.*HandsFreeRun"
+page	locked
