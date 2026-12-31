@@ -56,7 +56,7 @@ see	tapped
 open	chat
 type	3pm georgia
 pic	georgia
-key	Georgia US
+key	US: 1
 pic	tapped
 key	Send
 type	9.30 am london

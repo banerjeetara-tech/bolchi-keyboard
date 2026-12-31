@@ -32,7 +32,7 @@ public class Trial extends Instrumentation {
     switch (k) {
       case "open": { String[] a = v.split(" ", 2); String x = a.length > 1 ? " " + a[1].replace(' ', '\u00a0').replace("\u00a0--es\u00a0copy\u00a0", " --es copy ").replace("\u00a0--ei\u00a0type\u00a0", " --ei type ") : ""; if (x.startsWith(" --ei\u00a0type\u00a0")) x = x.replace('\u00a0', ' ');  if (x.startsWith(" --es\u00a0copy\u00a0")) x = " --es copy " + x.substring(" --es\u00a0copy\u00a0".length()); sh("input keyevent 3"); SystemClock.sleep(700);
         String pk = a[0].equals("chat") ? "com.whatsapp" : a[0].equals("notes") ? "com.tara.notesbox" : a[0];
-        sh("am force-stop " + pk); sh("am start -n " + pk + "/box.BoxActivity" + x); for (int i = 0; i < 4 && !steady(6000); i++) { AccessibilityNodeInfo e = box(); if (e != null) { Rect q = at(e); touch(q.centerX(), q.centerY(), 60); } } SystemClock.sleep(500); if (!steady(3000)) { put("PROBLEM", "the keyboard did not come up"); pic("nokeys"); } break; }
+        sh("am force-stop " + pk); sh("am start -n " + pk + "/box.BoxActivity" + x); for (int i = 0; i < 6 && !(steady(5000) && ours()); i++) { if (!ours()) { sh("ime enable com.tara.bolchi/.BolchiIME"); sh("ime set com.tara.bolchi/.BolchiIME"); SystemClock.sleep(1500); } AccessibilityNodeInfo e = box(); if (e != null) { Rect q = at(e); touch(q.centerX(), q.centerY(), 60); } } SystemClock.sleep(500); if (!steady(3000)) { put("PROBLEM", "the keyboard did not come up"); pic("nokeys"); } break; }
       case "shell": put("SHELL", new String(sh(v), "UTF-8").trim()); break;
       case "wait": SystemClock.sleep(Long.parseLong(v.trim())); break;
       case "speed": { String[] a = v.trim().split(" "); hold = Integer.parseInt(a[0]); gap = Integer.parseInt(a[1]); break; }
@@ -78,6 +78,8 @@ public class Trial extends Instrumentation {
   void scan() { keys.clear(); List<AccessibilityNodeInfo> l = new ArrayList<>(); walk(ime(), l); for (AccessibilityNodeInfo n : l) { CharSequence t = n.getText(); if (t == null) continue; String x = t.toString(); Rect r = at(n); if (x.length() == 1) { String k = x.toLowerCase(); Rect o = keys.get(k); if (o == null || r.top > o.top) keys.put(k, r); } else if (!x.isEmpty() && !keys.containsKey(x)) keys.put(x, r); }
     // the space bar has a changing name: the widest thing in the row of the full stop
     Rect dot = keys.get("."); if (dot != null) { Rect best = null; for (AccessibilityNodeInfo n : l) { Rect r = at(n); if (n.getChildCount() == 0 && Math.abs(r.centerY() - dot.centerY()) < 20 && (best == null || r.width() > best.width())) best = r; } keys.put(" ", best); } }
+  /** The phone sometimes goes back to its own keyboard while it settles. */
+  boolean ours() { AccessibilityNodeInfo r = ime(); return r != null && "com.tara.bolchi".contentEquals(String.valueOf(r.getPackageName())); }
   /** True when the keys stand still: the same places in two looks, 250 ms apart. */
   boolean steady(long max) { long end = SystemClock.uptimeMillis() + max; String was = ""; while (SystemClock.uptimeMillis() < end) { scan(); String now = new TreeMap<>(keys).toString(); if (keys.size() > 20 && keys.get(" ") != null && now.equals(was)) return true; was = now; SystemClock.sleep(250); } return false; }
   /** Taps a key that turns the page and waits until the page has really turned. */
