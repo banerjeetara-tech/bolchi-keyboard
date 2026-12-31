@@ -120,6 +120,17 @@
             </intent-filter>
         </service>
 
+        <service
+            android:name=".HandsFreeTile"
+            android:exported="true"
+            android:icon="@drawable/ic_hands"
+            android:label="Hands free"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <provider
             android:name=".ShotProvider"
             android:authorities="com.tara.bolchi.shot"

@@ -787,6 +787,9 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   PC test: human-labelled spoken-English words 271 of 291 right (158: 166); with those labels kept out of the building, 256 of 291. A second checker's 281 plain Bengali sentences: only real loanwords change (table, police, glass). Not tested on a phone.
   Known left: whole English phrases ("আই লাভ ইউ", "লেট মি নো") are only partly right; "কল" (tap) still reads call.
 
+## Version 167 (NOT released; branch `claude/bolchi-167`)
+- `HandsFreeTile`: a Hands free switch in the phone's quick panel (Tara, 31 Dec: "I want to choose when i want to use handsfree not always", "Add the switch"). Off -> on goes through `HandsFreeActivity` (extra `start`), because Android gives a service the microphone only when a visible page started it; the page closes itself after 2.5 s. On -> off at once, also on a locked phone. The page offers to add it (`requestAddTileService`, Android 13+), by hand otherwise.
+
 ## Version 166 (released 31 Dec 2026 as build-303 from b0715eb, on her "Release 166"; public file checked: versionCode 166, key 7E5BB777. Not tried on a Samsung)
 - A button "Open Hands free" at the top of the Bolchi app (`SetupActivity`; Tara, 31 Dec: "Where is hand free option in bolchi app", then "Add the button"). It says when Hands free is on. The way through the keyboard stays.
 
