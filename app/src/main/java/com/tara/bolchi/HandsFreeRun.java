@@ -201,6 +201,7 @@ public class HandsFreeRun extends Service implements HandsFree.World {
                 private void over(String s) { if (t != turn) return; earBusy = false; turn++; talk.heard(s); }
                 @Override public void onResults(Bundle b) { ArrayList<String> r = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION); over(r == null || r.isEmpty() ? "" : letters(r.get(0))); }
                 @Override public void onError(int e) {
+android.util.Log.i("TRIAL", "  bolchi listener error " + e + " try " + again);
                     if (t != turn) return;
                     if (again < 3 && cutOff(e, began)) {           // the listener itself, not her: tried again before she notices
                         try { ear.destroy(); } catch (Throwable ignored) { /* already gone */ }

@@ -66,6 +66,7 @@ final class Speaker {
         say.now("Reading aloud\u2026", false);
         for (int i = 0; i < parts.size(); i++) {
             if (tts.setLanguage(new Locale(parts.get(i)[0], "IN")) < 0) tts.setLanguage(new Locale(lang, "IN"));
+android.util.Log.i("TRIAL", "  bolchi voice " + (tts.getVoice() == null ? "none" : tts.getVoice().getLocale()) + " reads " + parts.get(i)[1]);
             if (tts.speak(parts.get(i)[1], i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, new Bundle(), "b" + j + "_" + i) != TextToSpeech.SUCCESS) { over(j, say, "\u26A0 It could not be read aloud"); return; }
         }
     }
