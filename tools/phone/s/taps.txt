@@ -66,6 +66,15 @@ open	notes
 type	2nd floor, 3pm, 10% ok{space}
 see	second
 key	Send
+type	send it to rahul.sen@gmail.com{space}
+pic	mail to
+key	Send
+type	cv pathao hr.kolkata@yahoo.com{space}
+pic	mail hr
+key	Send
+type	call me. ok
+pic	two sentences
+key	Send
 type	mail riya.sen@gmail.com{space}
 see	mail
 key	Send
