@@ -787,6 +787,17 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   PC test: human-labelled spoken-English words 271 of 291 right (158: 166); with those labels kept out of the building, 256 of 291. A second checker's 281 plain Bengali sentences: only real loanwords change (table, police, glass). Not tested on a phone.
   Known left: whole English phrases ("আই লাভ ইউ", "লেট মি নো") are only partly right; "কল" (tap) still reads call.
 
+## Version 165 (NOT released; branch `claude/bolchi-165`, made from main with 164)
+Why (Tara, 31 Dec: "I tasted all the new features, but it is not working ... Why test failing?"): earlier tests ran on a computer, never on a phone, and never with the way people type. On 230 lines written by someone who did not know the patterns about a third gave no offer.
+- `Zones`: a clock time with a place -> India time, also without the word "time" ("3pm georgia", "tokyo 9am"); Georgia, US, Canada, Australia, BST show two places; India time -> abroad ("6 pm IST in london"). EDT/PDT/CDT/CEST/AEST/AEDT are fixed offsets. Two clock times in one line, or a date that was not understood: silent. Names like Jordan, Austin, Bali need "time" after them.
+- `Say`: turns everyday wordings into the plain ones that `SalaryMath`, `More`, `DateMath` know. Only for offers ADDED after the text. `fold` reads "1 lakh 20 thousand" whole (it used to take the last part). Silent on purpose: monthly or flat loan rates, "each"/"per head" amounts, "with 3 friends", a total and its own parts, "new salary X hike Y%", yearly pay in part-month sums, "5-6 hours". A wrong figure is worse than none: keep it so.
+- Bangla / Hindi keys: `asTyped` looks at the line in the letters she typed, so the sums work there too (a last word still needs its space, the choices are showing until then).
+- "Learned from you" never showed on 161 to 164 (the offer was compared before the space and used up by the first repaint): fixed.
+- Typing faults seen on the test phone: "2nd" -> "2and", "gamil" -> "tamil" after @, "riya.sen@" split by a space, a capital after a digit ("10% Hike", "3Pm"), two spaces after a mark when she presses space herself, no meaning of a tapped word when the last word had no space, a capital put right ("Friday") hid the wrong-day offer, a last word in no word list ("pathate") never counted as finished (now after 1.4 s).
+- Also in it: `FinalChoice` ("Monday, no, Tuesday") from `ccr-final-choice`.
+- Reviewer (1,200 of its own lines): its wrong figures are put right; its lines are worth keeping as a test. Known left: "mashe" sums without a pay word show no LPA; "kal raat 2 ta" gives no reminder (which night?).
+- Test phone: branch `claude/bolchi-phone-test`, `tools/phone` (real key taps on the Android 17 emulator, a stand-in chat with WhatsApp's package name, a stand-in listener that "hears" given sentences). Plain Android, no Samsung, no real WhatsApp. Push to that branch runs `tools/phone/jobs/*`. Never merge it into main.
+
 ## Version 164 (released 31 Dec 2026 as build-301, f36454c, on Tara's typed "Release 164")
 - The finished file updated the public 159, 161 and 163 on the Android 17 emulator with words, keyboard choice, app and keyboard fine. Not tried on a real phone, with real WhatsApp notifications or with real AI answers.
 - Offers now come 500 ms after the last key without a space (`restJob`, `resting()`, `wholeWord()`), and also on ab to Bangla/Hindi keys (`scriptOffer` in paintCands0). In 163 only 9 of the 21 guide lines worked as written.
