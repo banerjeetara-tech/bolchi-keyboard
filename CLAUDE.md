@@ -787,6 +787,9 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   PC test: human-labelled spoken-English words 271 of 291 right (158: 166); with those labels kept out of the building, 256 of 291. A second checker's 281 plain Bengali sentences: only real loanwords change (table, police, glass). Not tested on a phone.
   Known left: whole English phrases ("আই লাভ ইউ", "লেট মি নো") are only partly right; "কল" (tap) still reads call.
 
+## Version 166 (NOT released; branch `claude/bolchi-166`)
+- A button "Open Hands free" at the top of the Bolchi app (`SetupActivity`; Tara, 31 Dec: "Where is hand free option in bolchi app", then "Add the button"). It says when Hands free is on. The way through the keyboard stays.
+
 ## Version 165 (released 31 Dec 2026 as build-302 from 97876f5, on her "Yes"; public file checked: versionCode 165, key 7E5BB777, updates over 159 and 161 on the pretend phone. Not tried on a Samsung)
 Why (Tara, 31 Dec: "I tasted all the new features, but it is not working ... Why test failing?"): earlier tests ran on a computer, never on a phone, and never with the way people type. On 230 lines written by someone who did not know the patterns about a third gave no offer.
 - `Zones`: a clock time with a place -> India time, also without the word "time" ("3pm georgia", "tokyo 9am"); Georgia, US, Canada, Australia, BST show two places; India time -> abroad ("6 pm IST in london"). EDT/PDT/CDT/CEST/AEST/AEDT are fixed offsets. Two clock times in one line, or a date that was not understood: silent. Names like Jordan, Austin, Bali need "time" after them.

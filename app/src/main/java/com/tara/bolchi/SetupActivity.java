@@ -35,6 +35,7 @@ public class SetupActivity extends Activity {
     private static final int CARD = Color.parseColor("#FFFAF2");
     private static final int LINE = Color.parseColor("#E6D7C3");
 
+    private TextView handsBtn;
     private TextView micBtn;
     private TextView smsBtn;
     private TextView smsInfo;
@@ -91,6 +92,15 @@ public class SetupActivity extends Activity {
 
         col.addView(text("Bolchi Keyboard", 28, INK));
         col.addView(text("One keyboard for everything: type English on the keys, or tap Speak and talk in Bangla (types Banglish), Hindi (types Hinglish) or English.", 16, MUTED));
+
+        // Tara looked for it here (31 Dec: "Where is hand free option in bolchi app"): it was only in the keyboard, under the smiley and the sparkle
+        col.addView(text("Hands free WhatsApp", 17, INK));
+        col.addView(text("Bolchi reads new WhatsApp messages aloud and sends the answer you say, after your yes.", 14, MUTED));
+        handsBtn = button("Open Hands free");
+        handsBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { startActivity(new Intent(SetupActivity.this, HandsFreeActivity.class)); }
+        });
+        col.addView(handsBtn);
 
         col.addView(text("1. Allow the microphone", 17, INK));
         micBtn = button("Allow microphone");
@@ -418,7 +428,7 @@ public class SetupActivity extends Activity {
                 {Smart.ASK, "Answers a question (sent to your AI service when you tap)"}, {Smart.READ, "Reads a message aloud"}, {Smart.PHOTO, "Words from a photo"}, {Smart.VOICE, "Writes out a shared voice note (sent to your AI service when you tap)"},
                 {Smart.WHOM, "Rahul ke bolo ...: opens the WhatsApp chat with your message (sent to your AI service when you tap)"}, {Smart.KEEP, "Remembers what you tell it (mone rakho ...), on this phone only"},
                 {Smart.LIKE, "Reply as me, from a chat screenshot (sent to your AI service when you tap)"}, {Smart.TRAIN, "Corrects the words you taught it with your voice"},
-                {Smart.HANDS, "Hands free WhatsApp (does nothing until you switch it on under \u2728)"}};
+                {Smart.HANDS, "Hands free WhatsApp (does nothing until you switch it on: at the top of this page, or under \u2728)"}};
         for (final String[] sm : smart) {
             final TextView sw = text("", 15, INK);
             sw.setBackground(box(CARD, LINE, 12));
@@ -692,6 +702,7 @@ public class SetupActivity extends Activity {
     }
 
     private void refresh() {
+        handsBtn.setText(HandsFreeRun.now != null ? "\u2713 Hands free is ON, tap to open" : "Open Hands free");
         if (diagView != null && diagView.getText().toString().startsWith("Installed version")) diagView.setText(diagText());
         if (offView != null && !downloadingOffline) {
             new Thread(new Runnable() { @Override public void run() {
