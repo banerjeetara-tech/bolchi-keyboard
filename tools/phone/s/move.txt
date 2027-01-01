@@ -1,0 +1,50 @@
+#m0	fingers that stand perfectly still, as in the tests before
+speed	80 70
+open	chat
+wait	2500
+type	kal 11 tay report ta pathao 
+see	still
+key	Send
+type	send 45000 rahul ke 
+see	still
+key	Send
+type	10 lakh taka lagbe 
+see	still
+key	Send
+#m1	fingers that move a little, as real ones do
+shake	1
+type	kal 11 tay report ta pathao 
+see	moving
+key	Send
+type	send 45000 rahul ke 
+see	moving
+key	Send
+type	10 lakh taka lagbe 
+see	moving
+key	Send
+type	meeting on monday at 5 pm with team 
+see	moving
+key	Send
+type	salary 45000 for december 
+see	moving
+key	Send
+type	kal 5 tay ami asbo 
+see	moving
+key	Send
+type	tomorrow 10 am call korbo 
+see	moving
+key	Send
+#m2	the same, slower
+speed	90 380
+type	kal 11 tay report ta pathao 
+see	moving slow
+key	Send
+type	send 45000 rahul ke 
+see	moving slow
+key	Send
+type	10 lakh taka lagbe 
+see	moving slow
+key	Send
+type	meeting on monday at 5 pm with team 
+see	moving slow
+key	Send

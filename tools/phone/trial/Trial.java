@@ -36,6 +36,7 @@ public class Trial extends Instrumentation {
       case "shell": put("SHELL", new String(sh(v), "UTF-8").trim()); break;
       case "wait": SystemClock.sleep(Long.parseLong(v.trim())); break;
       case "speed": { String[] a = v.trim().split(" "); hold = Integer.parseInt(a[0]); gap = Integer.parseInt(a[1]); break; }
+      case "shake": shake = v.trim().equals("1"); break;
       case "type": type(v); break;
       case "tab": case "key": tapText(v); SystemClock.sleep(700); break;
       case "longkey": { Rect r = find(v); if (r == null) throw new Exception("not there: " + v); touch(r.centerX(), r.centerY(), 900); SystemClock.sleep(500); break; }
@@ -77,7 +78,8 @@ public class Trial extends Instrumentation {
   int w() { Rect r = new Rect(); app().getBoundsInScreen(r); return r.right; }
   int h() { Rect r = new Rect(); app().getBoundsInScreen(r); return r.bottom; }
   void swipe(int x, int y, int x2, int y2) { long d = SystemClock.uptimeMillis(); ui.injectInputEvent(ev(d, MotionEvent.ACTION_DOWN, x, y), true); for (int i = 1; i <= 12; i++) { SystemClock.sleep(16); ui.injectInputEvent(ev(d, MotionEvent.ACTION_MOVE, x + (x2 - x) * i / 12, y + (y2 - y) * i / 12), true); } SystemClock.sleep(120); ui.injectInputEvent(ev(d, MotionEvent.ACTION_UP, x2, y2), true); }
-  void touch(int x, int y, int ms) { long d = SystemClock.uptimeMillis(); ui.injectInputEvent(ev(d, MotionEvent.ACTION_DOWN, x, y), true); SystemClock.sleep(ms); ui.injectInputEvent(ev(d, MotionEvent.ACTION_UP, x, y), true); }
+  boolean shake;        // a real finger never stands quite still: a few moves of 1 or 2 points while it is down
+  void touch(int x, int y, int ms) { long d = SystemClock.uptimeMillis(); ui.injectInputEvent(ev(d, MotionEvent.ACTION_DOWN, x, y), true); if (!shake) SystemClock.sleep(ms); else for (int i = 1; i <= 4; i++) { SystemClock.sleep(ms / 4); ui.injectInputEvent(ev(d, MotionEvent.ACTION_MOVE, x + i % 2 * 2, y + i % 2), true); } ui.injectInputEvent(ev(d, MotionEvent.ACTION_UP, x, y), true); }
   MotionEvent ev(long d, int a, int x, int y) { MotionEvent e = MotionEvent.obtain(d, SystemClock.uptimeMillis(), a, x, y, 0); e.setSource(InputDevice.SOURCE_TOUCHSCREEN); return e; }
   // ---- typing
   Map<String, Rect> keys = new HashMap<>();
