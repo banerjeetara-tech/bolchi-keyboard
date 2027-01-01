@@ -787,7 +787,7 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   PC test: human-labelled spoken-English words 271 of 291 right (158: 166); with those labels kept out of the building, 256 of 291. A second checker's 281 plain Bengali sentences: only real loanwords change (table, police, glass). Not tested on a phone.
   Known left: whole English phrases ("আই লাভ ইউ", "লেট মি নো") are only partly right; "কল" (tap) still reads call.
 
-## Version 168 (released from main on 1 Jan 2027, her "Yes")
+## Version 168 (released 1 Jan 2027 as build-305 from c3ac0db, on her "Yes"; public file checked: versionCode 168, key 7E5BB777. Not tried on a Samsung)
 Tara, 1 Jan: "The speed was good and word typing was improved in between and now its gone for mess again", then "Wrong letter comes". Her diary (167): every step fast, both thumbs land LEFT of the key (2.8 and 4.5 dp).
 - Real cause, in every version from 161 to 167: an offer ("45,000") stands outside `keysBox` and the word row inside it is GONE; 25 ms after the next letter the word row comes back with the finger still down. The keys stay put on the
   screen, but the TOP of `keysBox` moves 40 dp, so a resting finger that sends one MOVE event seemed to slide: a swipe, and another word was written ("kal 11 tay re eport ta pop athao"). Since 164 also after a stop of half a second.
