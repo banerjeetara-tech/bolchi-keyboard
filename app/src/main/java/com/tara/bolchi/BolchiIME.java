@@ -218,8 +218,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             swPaint.setAntiAlias(true);
             swPath.rewind();
             int from = Math.max(0, swN - 60);
-            swPath.moveTo(swX[from], swY[from]);
-            for (int i = from + 1; i < swN; i++) swPath.lineTo(swX[i], swY[i]);
+            swPath.moveTo(swX[from], swY[from] + getHeight());
+            for (int i = from + 1; i < swN; i++) swPath.lineTo(swX[i], swY[i] + getHeight());
             canvas.drawPath(swPath, swPaint);
         }
 
@@ -230,6 +230,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 int a = ev.getActionMasked();
                 int idx = ev.getActionIndex();
                 int id = ev.getPointerId(idx);
+                // Version 168: the word row leaves this area when an offer takes its place, and comes back 25 ms after the next letter, with the finger still down. The keys stay where they are on the
+                // screen, but the area's top moves by a row, so a finger that stood still seemed to slide 40 dp: taken for a swipe, and another word was written ("kal 11 tay re eport"; since version 161).
+                // Places that are compared later are therefore counted from the BOTTOM of the area, which never moves.
+                final int floor = getHeight();
                 if (a == MotionEvent.ACTION_DOWN) heldKeys.clear();
                 if (a == MotionEvent.ACTION_DOWN || a == MotionEvent.ACTION_POINTER_DOWN) {
                     if (spaceHeld) {                          // the space comes first, also for judging which letter was meant: a new word begins here
@@ -244,10 +248,10 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                         swNeed = word.length() == 0 || swAfterDel ? 0.75f : 1.5f;
                         swId = id; swN = 0; swiping = false; swKeyW = k.getWidth();
                         swFirst = ((TextView) k).getText().toString();
-                        swAdd(ev.getX(idx), ev.getY(idx));
+                        swAdd(ev.getX(idx), ev.getY(idx) - floor);
                     }
                     slipId = swId == -1 && k != null && word.length() > 0 && letterKeys.contains(k) ? id : -1;
-                    slipX = ev.getX(idx); slipY = ev.getY(idx);
+                    slipX = ev.getX(idx); slipY = ev.getY(idx) - floor;
                     if (k != null) swAfterDel = k == delKeyView;
                     if (k != null && k != spaceKey) finishHeldSpace();      // fast typing: the next key goes down before the thumb leaves the space bar: the space comes first
                     if (k != null) { heldKeys.put(id, k); sendTo(k, MotionEvent.ACTION_DOWN, ev); }
@@ -265,9 +269,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                     }
                     int pi = swId == -1 ? -1 : ev.findPointerIndex(swId);
                     if (pi >= 0) {
-                        for (int h = 0; h < ev.getHistorySize(); h++) swAdd(ev.getHistoricalX(pi, h), ev.getHistoricalY(pi, h));
-                        swAdd(ev.getX(pi), ev.getY(pi));
-                        if (!swiping && Math.hypot(ev.getX(pi) - swX[0], ev.getY(pi) - swY[0]) > swKeyW * swNeed) swiping = true;
+                        for (int h = 0; h < ev.getHistorySize(); h++) swAdd(ev.getHistoricalX(pi, h), ev.getHistoricalY(pi, h) - floor);
+                        swAdd(ev.getX(pi), ev.getY(pi) - floor);
+                        if (!swiping && Math.hypot(ev.getX(pi) - swX[0], ev.getY(pi) - floor - swY[0]) > swKeyW * swNeed) swiping = true;
                         if (swiping) invalidate();
                     }
                 } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_POINTER_UP) {
@@ -275,7 +279,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                     heldKeys.remove(id);
                     if (k != null) sendTo(k, MotionEvent.ACTION_UP, ev);
                     if (id == delId) delId = -1;
-                    if (id == slipId) { slipId = -1; if (k != null && Math.hypot(ev.getX(idx) - slipX, ev.getY(idx) - slipY) > k.getWidth() * 0.75f) slideN++; }
+                    if (id == slipId) { slipId = -1; if (k != null && Math.hypot(ev.getX(idx) - slipX, ev.getY(idx) - floor - slipY) > k.getWidth() * 0.75f) slideN++; }
                     if (id == swId) {
                         boolean was = swiping;
                         swId = -1; swiping = false; invalidate();
@@ -312,7 +316,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
     }
 
     // ---------- gesture typing: slide over the letters of a word ----------
-    private final float[] swX = new float[600], swY = new float[600];
+    private final float[] swX = new float[600], swY = new float[600];      // swY: from the bottom of the key area (so below 0), see dispatchTouchEvent
     private int swN, swId = -1;
     private boolean swiping;
     private int slipId = -1;
@@ -340,7 +344,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             if (s.length() != 1 || s.charAt(0) < 'a' || s.charAt(0) > 'z' || !(t.getParent() instanceof View)) continue;
             View row = (View) t.getParent();
             cx[s.charAt(0) - 'a'] = row.getLeft() + t.getLeft() + t.getWidth() / 2f;
-            cy[s.charAt(0) - 'a'] = row.getTop() + t.getTop() + t.getHeight() / 2f;
+            cy[s.charAt(0) - 'a'] = row.getTop() + t.getTop() + t.getHeight() / 2f - keysBox.getHeight();
         }
         List<String> got = Swipe.decode(swX, swY, swN, cx, cy, swKeyW, 3);
         if (got.isEmpty()) return;                       // nothing fits: the first letter stays
@@ -391,6 +395,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         View lastRow = keysBox.getChildAt(keysBox.getChildCount() - 1);
         if (y >= lastRow.getTop()) return plain;                     // the bottom row (space bar and its neighbours) is hit as it is
         x -= dp(sideDp(x));                                          // version 152: each thumb's measured sideways drift (Auto only)
+        View moved = keyAt(x, y);                                    // the key at the place she aimed at, sideways
+        if (moved != null && moved.getParent() != sugRow && moved.getParent() != candRow) plain = moved;
         View base = plain;
         if (lift > 0) {
             View lifted = keyAt(x, y - lift);
@@ -409,11 +415,77 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             }
         } else {
             lift = 0;
-            View side = keyAt(x, y);
-            if (side != null && side.getParent() != sugRow && side.getParent() != candRow) base = side;
         }
+        base = noDigitInside(base, x, y - lift);
+        tapX = x;
+        tapY = y - lift - keysBox.getHeight();             // from the bottom: the top of the area moves when the word row comes and goes
         return betweenKeys(base, x, y - lift);
     }
+
+    /** "hocch3", "r7nning": inside a word a tap in the lower half of a number key was meant for the letter under it, when that letter goes on with a word (version 168). */
+    private View noDigitInside(View k, float x, float y) {
+        if (!(k instanceof TextView) || letterKeys.contains(k) || !wordGuides() || !(k.getParent() instanceof View)) return k;
+        CharSequence t = ((TextView) k).getText();
+        if (t.length() != 1 || !Character.isDigit(t.charAt(0))) return k;
+        View row = (View) k.getParent();
+        if (y < row.getTop() + k.getTop() + k.getHeight() * 0.5f) return k;
+        View under = keyAt(x, row.getTop() + k.getBottom() + k.getHeight() * 0.3f);
+        if (under == null || !letterKeys.contains(under)) return k;
+        return Words.anyWordStarts((word.toString() + ((TextView) under).getText()).toLowerCase(java.util.Locale.ROOT)) ? under : k;
+    }
+
+    // ---------- version 168: where the finger landed for every letter of the word being typed, to read the word she meant when a letter beside the right one was hit ----------
+    private float tapX = Float.NaN, tapY;                       // the last tap, with the measured drift taken off
+    private final float[] tapsX = new float[24], tapsY = new float[24];
+    private final char[] tapsC = new char[24];
+
+    /** The letter that has just been added to the word was this tap. */
+    private void keepTap() {
+        int i = word.length() - 1;
+        if (i < 0 || i >= tapsC.length) return;
+        tapsC[i] = Float.isNaN(tapX) ? 0 : word.charAt(i);
+        tapsX[i] = tapX;
+        tapsY[i] = tapY;
+        tapX = Float.NaN;
+    }
+
+    /** The word the taps meant ("tymi" with the y hit at its edge: "tumi"), or null. */
+    private String tapWord(String w) {
+        int n = w.length();
+        final boolean desi = desiRecent > 0;
+        double odd = n < 2 || n > 16 ? 0 : Words.odd(w, desi);
+        if (odd == 0 || letterKeys.size() < 26 || Character.isUpperCase(w.charAt(0)) && !wordAutoCap || !w.substring(1).equals(w.substring(1).toLowerCase(java.util.Locale.ROOT))) return null;
+        List<Taps.Tap> taps = new ArrayList<>();
+        int known = 0;
+        for (int i = 0; i < n; i++) {
+            Taps.Tap t = null;
+            if (tapsC[i] == w.charAt(i)) {
+                char c = Character.toLowerCase(w.charAt(i));
+                double own = 0;
+                char[] o = new char[26];
+                double[] l = new double[26];
+                int m = 0;
+                for (TextView k : letterKeys) {
+                    if (!(k.getParent() instanceof View) || ((View) k.getParent()).getParent() != keysBox || k.getText().length() != 1) continue;
+                    char x = Character.toLowerCase(k.getText().charAt(0));
+                    if (x < 'a' || x > 'z' || m >= 26) continue;
+                    double far = -Math.log(Math.max(1e-9, closeness(k, tapsX[i], tapsY[i] + keysBox.getHeight())));
+                    if (x == c) own = far; else if (far < 9) { o[m] = x; l[m++] = far; }
+                }
+                char[] o2 = new char[m];
+                double[] l2 = new double[m];
+                int q = 0;
+                for (int k = 0; k < m; k++) if (own - l[k] > -4.2) { o2[q] = o[k]; l2[q++] = Math.min(0.3, own - l[k]); }
+                t = new Taps.Tap(c, java.util.Arrays.copyOf(o2, q), java.util.Arrays.copyOf(l2, q));
+                known++;
+            }
+            taps.add(t);
+        }
+        if (known < n - 1) return null;
+        String r = Taps.read(w.toLowerCase(java.util.Locale.ROOT), taps, new Taps.Lexicon() { @Override public double rare(String x) { return Words.rare(x, desi); } }, odd > 90 ? n == 2 ? TAP_NEED + 1.5 : TAP_NEED : TAP_RARE - odd, TAP_LEAD);
+        return r == null ? null : Words.matchCase(w, r);
+    }
+    private static final double TAP_NEED = -11, TAP_LEAD = 0.7, TAP_RARE = 2.5;     // tried on 900 real spellings, 900 rare English words and 589 words of chat, with her own drift
 
     /**
      * Version 152: sideways drift of each thumb (left half / right half of the keys), measured like the up / down one. Used only in Auto,
@@ -423,10 +495,16 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         if (prefs().getInt("touchUp", -1) != -1 || keysBox == null) return 0f;
         boolean left = x < keysBox.getWidth() / 2f;
         int n = left ? touchNXL : touchNXR;
-        float b = left ? touchBiasXL : touchBiasXR;
+        Taps.Drift d = left ? driftL : driftR;
+        float b = d.n >= 200 && !letterKeys.isEmpty() ? (float) d.off() * keyPitch() : Math.max(-6f, Math.min(6f, left ? touchBiasXL : touchBiasXR));       // until the new measure (version 168) knows enough: the old one
         if (n < 200 || Math.abs(b) < 1.5f) return 0f;
-        return Math.max(-6f, Math.min(6f, b));
+        return Math.max(-12f, Math.min(12f, b));
     }
+
+    private Taps.Drift driftL = new Taps.Drift(), driftR = new Taps.Drift();
+
+    /** The width of one letter key with its gap, in dp. */
+    private float keyPitch() { return (keysBox == null ? 0 : keysBox.getWidth()) / 10f / getResources().getDisplayMetrics().density; }
 
     /** True when a word is being typed on the English letter keys, so the letters typed so far can tell which key a doubtful tap meant. */
     private boolean wordGuides() {
@@ -495,6 +573,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             touchBiasXR = p.getFloat("touchBiasXR", 0f);
             touchNXL = p.getInt("touchNXL", 0);
             touchNXR = p.getInt("touchNXR", 0);
+            String[] d = p.getString("tapDrift", "").split("\\|");
+            if (d.length == 2) { driftL = Taps.Drift.read(d[0]); driftR = Taps.Drift.read(d[1]); }
         }
         if (k == null || !(k instanceof TextView) || !letterKeys.contains(k) || !(k.getParent() instanceof View)) return;
         View row = (View) k.getParent();
@@ -508,7 +588,8 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         float dx = Math.max(-20f, Math.min(20f, (x - cx) / dens));
         if (keysBox != null && cx < keysBox.getWidth() / 2f) { touchNXL++; touchBiasXL += (dx - touchBiasXL) / Math.min(touchNXL, 300); }
         else { touchNXR++; touchBiasXR += (dx - touchBiasXR) / Math.min(touchNXR, 300); }
-        if (touchN % 15 == 0) prefs().edit().putFloat("touchBias", touchBias).putInt("touchN", touchN)
+        if (keysBox != null && keyPitch() > 10) (cx < keysBox.getWidth() / 2f ? driftL : driftR).add((x - cx) / dens / keyPitch());
+        if (touchN % 15 == 0) prefs().edit().putString("tapDrift", driftL + "|" + driftR).putFloat("touchBias", touchBias).putInt("touchN", touchN)
                 .putFloat("touchBiasXL", touchBiasXL).putFloat("touchBiasXR", touchBiasXR)
                 .putInt("touchNXL", touchNXL).putInt("touchNXR", touchNXR).apply();
     }
@@ -2072,10 +2153,11 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
                 capDone = true;
             }
             String own = capDone || !Smart.on(smartOff, Smart.LEARN) ? null : mend.rightFor(w);      // she has repaired this very word twice by hand: her repair counts more than the dictionary's guess
-            String fx = capDone || own != null ? null : Words.fix(w, wordAutoCap);
+            String meant = capDone || own != null || !autoFix || uriBox ? null : tapWord(w);      // version 168: no word, but letters right beside her taps make one
+            String fx = capDone || own != null ? null : meant != null ? meant : Words.fix(w, wordAutoCap);
             // right after Banglish / Hinglish words a correction is only offered, except a known English slip ("recieve"), which is always put right
-            boolean calm = desiRecent == 0 || Words.knownSlip(w) || (fx != null && Words.confidentFix(w, fx));    // "tof" -> "too" is made even between Banglish words
-            if (Words.isDesi(w)) desiRecent = 2;
+            boolean calm = meant != null || desiRecent == 0 || Words.knownSlip(w) || (fx != null && (Words.confidentFix(w, fx) || Words.plainSlip(w, fx)));    // "tof" -> "too" is made even between Banglish words
+            if (Words.isDesi(meant != null ? meant : w)) desiRecent = 2;
             else if (desiRecent > 0 && (fx != null || Words.inDictionary(w))) desiRecent--;     // a mistyped English word counts as English too
             String dfx = !capDone && own == null && !calm && !Words.known(w) ? Words.desiFix(w) : null;
             if (dfx != null) {
@@ -5095,6 +5177,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
             justEnded = "";
             ic.commitText(shown(s), 1);        // in font mode the letter is written styled but tracked plain, so suggestions and auto-correct keep working
             word.append(s);
+            keepTap();
             token.append(s);
             fixTyped = null;
             fixShownTyped = fixShownDone = null;

@@ -22,7 +22,7 @@ final class Backup {
     /** Learned habits, one "what<mark>result" on a line: both sides are kept; for the same "what" the phone's own stays. "mend" is of this kind too. */
     static final String[][] HABITS = {{"voiceFix", "="}, {"phonPick", "="}};
     /** Taken from the file only where the phone has none yet. */
-    static final String[] SMALL = {"slipStats", "recent"};
+    static final String[] SMALL = {"slipStats", "recent", "tapDrift"};
     static final String[] TEXTS = {"themeName", "smartOff"};
     static final String[] NUMBERS = {"theme", "mode", "layout", "touchUp", "engineMarks"};
     /** The last four say that a one-time change was already made: without them a fresh app would make it again over her choice. */

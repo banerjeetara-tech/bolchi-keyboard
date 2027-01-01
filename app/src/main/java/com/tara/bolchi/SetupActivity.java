@@ -687,7 +687,12 @@ public class SetupActivity extends Activity {
     private String touchText(SharedPreferences p) {
         StringBuilder b = new StringBuilder();
         int nl = p.getInt("touchNXL", 0), nr = p.getInt("touchNXR", 0);
-        if (nl + nr >= 30) {
+        String[] d = p.getString("tapDrift", "").split("\\|");
+        Taps.Drift dl = Taps.Drift.read(d[0]), dr = Taps.Drift.read(d.length > 1 ? d[1] : "");
+        if (dl.n >= 200 && dr.n >= 200) {                                       // the measure of version 168; about 41 dp a key on her phone
+            float key = getResources().getDisplayMetrics().widthPixels / 10f / getResources().getDisplayMetrics().density;
+            b.append("\nSideways (new measure, ").append(dl.n + dr.n).append(" taps): left thumb ").append(side((float) dl.off() * key)).append(", right thumb ").append(side((float) dr.off() * key));
+        } else if (nl + nr >= 30) {
             b.append("\nSideways (from ").append(nl + nr).append(" taps): left thumb ").append(side(p.getFloat("touchBiasXL", 0f)))
              .append(", right thumb ").append(side(p.getFloat("touchBiasXR", 0f)));
         }

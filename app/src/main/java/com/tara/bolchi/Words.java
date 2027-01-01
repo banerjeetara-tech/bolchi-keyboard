@@ -708,6 +708,34 @@ public final class Words {
     }
 
     /**
+     * May the taps overrule these letters? 0 = never: a word she could well mean (usual English, Banglish, a name, a brand, a word she writes or kept).
+     * 99 = they are no word at all. Between = a rare word ("habe", "amd"): how rare; only a much more usual word right beside her taps wins over it.
+     */
+    static double odd(String w, boolean desi) {
+        if (w == null || !ready || !banglishReady()) return 0;
+        String l = w.toLowerCase(Locale.ROOT);
+        Integer r = rank.get(l);
+        if (r != null && r < 6000 || DESI.contains(l) || PROTECT.contains(l) || PROPER.containsKey(l) || FIXED.containsKey(l) || isContact(l) || isKept(l) || used(l) >= 3) return 0;
+        boolean b = inBanglish(l);
+        if (b && (desi || l.length() > 5)) return 0;
+        if (r != null && r < 24000) return Math.log(r + 30);
+        return b ? Math.log(40000) : 99;
+    }
+
+    /** How unusual a word is (the natural logarithm of its place in a list), for Taps.read. `desi`: she is writing Banglish / Hinglish just now. */
+    static double rare(String w, boolean desi) {
+        double best = Taps.NO_WORD;
+        Integer r = rank.get(w);
+        if (r != null && r < 20000) best = Math.log(r + 30) + (desi ? 0.5 : 0);
+        if (DESI.contains(w)) best = Math.min(best, Math.log(desi ? 500 : 2500));
+        else if (isContact(w)) best = Math.min(best, Math.log(6000));
+        int u = used(w);
+        if (u >= 4) best = Math.min(best, Math.log(3000.0 / u + 30));
+        if (best > 90 && inBanglish(w)) best = Math.log(desi ? 15000 : 60000);
+        return best;
+    }
+
+    /**
      * True when any word she could mean starts with these letters: an English word, a Banglish / Hinglish word, a word she uses, a phone book name.
      * Asked on every key tap that lands between two letters, so it only uses quick lookups.
      */
@@ -1135,6 +1163,35 @@ public final class Words {
         if (r == null || r >= 2000) return false;
         if (looksBanglish(t) || DESI.contains(t) || isContact(t) || isKept(t)) return false;
         return oneEdit(t, f);
+    }
+
+    /**
+     * "relatiojln" right after Banglish words (Tara's diary, 1 Jan): long, no word of any kind, near no Banglish word, and an ordinary English word is a slip or two away: put right there too.
+     */
+    static boolean plainSlip(String typed, String fixed) {
+        if (typed == null || fixed == null || typed.length() < 6 || fixed.indexOf(' ') >= 0 || odd(typed, true) < 90 || looksBanglish(typed.toLowerCase(Locale.ROOT))) return false;
+        Integer r = rank.get(fixed.toLowerCase(Locale.ROOT));
+        return r != null && r < 10000 && brushed(typed.toLowerCase(Locale.ROOT), fixed.toLowerCase(Locale.ROOT)) && desiFix(typed) == null;
+    }
+
+    /** True when `t` is `f` with one or two letters too many that lie beside their neighbours on the keys (or repeat them), or with two letters swapped. */
+    private static boolean brushed(String t, String f) {
+        if (t.length() == f.length()) return typoShape(t, f) && oneSwap(t, f);
+        int more = t.length() - f.length(), k = 0;
+        if (more < 1 || more > 2) return false;
+        for (int i = 0; i < t.length(); i++) {
+            char c = t.charAt(i);
+            if (k < f.length() && f.charAt(k) == c) { k++; continue; }
+            boolean beside = i > 0 && (t.charAt(i - 1) == c || near(t.charAt(i - 1), c)) || i + 1 < t.length() && (t.charAt(i + 1) == c || near(t.charAt(i + 1), c)) || k < f.length() && near(f.charAt(k), c);
+            if (!beside || --more < 0) return false;
+        }
+        return k == f.length();
+    }
+
+    private static boolean oneSwap(String a, String b) {
+        int i = 0;
+        while (i < a.length() && a.charAt(i) == b.charAt(i)) i++;
+        return i + 1 < a.length() && a.charAt(i) == b.charAt(i + 1) && a.charAt(i + 1) == b.charAt(i);
     }
 
     /** True for a spelling from the table of known English slips ("recieve", "teh", "dont"): always safe to put right. */
