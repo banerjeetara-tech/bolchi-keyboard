@@ -1,0 +1,20 @@
+#n	numbers after letters, words and amounts
+speed	80 70
+shake	1
+open	chat
+wait	2500
+type	print it on a4 paper 
+see	numbers
+key	Send
+type	t20 match at 7 pm 
+see	numbers
+key	Send
+type	class6 result 
+see	numbers
+key	Send
+type	q4 results b2b sales 
+see	numbers
+key	Send
+type	kal sokale 9 tay meeting ache tumi join korbe to 
+see	numbers
+key	Send
