@@ -42,4 +42,4 @@ jobs:
         run: bash signing/phone.sh start
       - name: Try it
         if: env.GO
-        run: if head -1 tools/phone/jobs/${{ matrix.job }} | grep -q SPEED; then ROUNDS=1 bash tools/phone/speed.sh $(tail -n +2 tools/phone/jobs/${{ matrix.job }}); exit; fi; bash tools/phone/try.sh $PWD/bolchi.apk $(tail -n +2 tools/phone/jobs/${{ matrix.job }})
+        run: if head -1 tools/phone/jobs/${{ matrix.job }} | grep -q SPEED; then bash tools/phone/speed.sh $(tail -n +2 tools/phone/jobs/${{ matrix.job }}); exit; fi; bash tools/phone/try.sh $PWD/bolchi.apk $(tail -n +2 tools/phone/jobs/${{ matrix.job }})

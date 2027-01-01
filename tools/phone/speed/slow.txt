@@ -3,6 +3,5 @@ speed	60 430
 open	chat
 wait	2500
 type	kal meeting 11 tay report ta 45000 
-type	send it to rahul on monday 
-key	Send
-wait	1500
+see	end
+wait	1000
