@@ -787,6 +787,17 @@ Repo: github.com/banerjeetara-tech/bolchi-keyboard (branch `main`).
   PC test: human-labelled spoken-English words 271 of 291 right (158: 166); with those labels kept out of the building, 256 of 291. A second checker's 281 plain Bengali sentences: only real loanwords change (table, police, glass). Not tested on a phone.
   Known left: whole English phrases ("আই লাভ ইউ", "লেট মি নো") are only partly right; "কল" (tap) still reads call.
 
+## Version 168 (NOT released; branch `claude/bolchi-168`)
+Tara, 1 Jan: "The speed was good and word typing was improved in between and now its gone for mess again", then "Wrong letter comes". Her diary (167): every step fast, both thumbs land LEFT of the key (2.8 and 4.5 dp).
+- Real cause, in every version from 161 to 167: an offer ("45,000") stands outside `keysBox` and the word row inside it is GONE; 25 ms after the next letter the word row comes back with the finger still down. The keys stay put on the
+  screen, but the TOP of `keysBox` moves 40 dp, so a resting finger that sends one MOVE event seemed to slide: a swipe, and another word was written ("kal 11 tay re eport ta pop athao"). Since 164 also after a stop of half a second.
+  Places that are compared later (`swY`, `slipY`, `tapsY`) are counted from the BOTTOM of the area. Keep it so.
+  Why no test saw it: the test fingers stood perfectly still. Test typing with `shake 1` (phone) or with moves (rig T24) from now on.
+- Drift of each thumb measured on a circle (`Taps.Drift`, pref `tapDrift`): the plain average inside the hit key came out far too small (4.5 for a real 7 dp). Cap 12 dp. Until 200 taps a side the old measure counts.
+- `Taps.read` / `tapWord`: letters that are no word are read again from where the taps landed ("tymi" with the y hit at its edge: "tumi"), in Banglish too. A word tapped in the middle of its keys is never changed. Not again for a word she has taken back once.
+- `noDigitInside`: only the lowest fifth of a number key, after three letters that are no word yet ("hocch3"); "a4", "t20", "class6" stay. `Words.plainSlip`: "relatiojln" after Banglish words.
+- PC, 66 lines of a second checker with moving fingers, twice, wrong words of 980: 159 12, 167 48, 168 6; with a wider spread 66, 96, 40. Words tapped right that Bolchi does not know: 2.4% changed (167: 1.5%).
+
 ## Version 167 (released 31 Dec 2026 as build-304 from 273b78a, on her "Release"; public file checked: versionCode 167, key 7E5BB777. Not tried on a Samsung)
 - Known: her Bengali answer is read back from the English letters, so a word can sound wrong ("asbo" was read as "esob"); what is sent is right. Better: read back the Bengali that the listener gave.
 - `HandsFreeTile`: a Hands free switch in the phone's quick panel (Tara, 31 Dec: "I want to choose when i want to use handsfree not always", "Add the switch"). Off -> on goes through `HandsFreeActivity` (extra `start`), because Android gives a service the microphone only when a visible page started it; the page closes itself after 2.5 s. On -> off at once, also on a locked phone. The page offers to add it (`requestAddTileService`, Android 13+), by hand otherwise.

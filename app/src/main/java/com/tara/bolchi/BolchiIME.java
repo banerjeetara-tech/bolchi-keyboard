@@ -422,16 +422,19 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         return betweenKeys(base, x, y - lift);
     }
 
-    /** "hocch3", "r7nning": inside a word a tap in the lower half of a number key was meant for the letter under it, when that letter goes on with a word (version 168). */
+    /** "hocch3", "r7nning": inside a word a tap on the very bottom edge of a number key was meant for the letter under it, when that letter goes on with a word (version 168).
+     * Only after three letters that are no word yet: "a4", "t20", "class6", "team3" stay as they are. */
     private View noDigitInside(View k, float x, float y) {
-        if (!(k instanceof TextView) || letterKeys.contains(k) || !wordGuides() || !(k.getParent() instanceof View)) return k;
+        if (!(k instanceof TextView) || letterKeys.contains(k) || !wordGuides() || !autoFix || uriBox || plainField || word.length() < 3 || !(k.getParent() instanceof View)) return k;
         CharSequence t = ((TextView) k).getText();
         if (t.length() != 1 || !Character.isDigit(t.charAt(0))) return k;
         View row = (View) k.getParent();
-        if (y < row.getTop() + k.getTop() + k.getHeight() * 0.5f) return k;
+        if (y < row.getTop() + k.getTop() + k.getHeight() * 0.8f) return k;
+        String had = word.toString().toLowerCase(java.util.Locale.ROOT);
+        if (Words.known(had) || Words.isDesi(had)) return k;
         View under = keyAt(x, row.getTop() + k.getBottom() + k.getHeight() * 0.3f);
         if (under == null || !letterKeys.contains(under)) return k;
-        return Words.anyWordStarts((word.toString() + ((TextView) under).getText()).toLowerCase(java.util.Locale.ROOT)) ? under : k;
+        return Words.anyWordStarts(had + ((TextView) under).getText().toString().toLowerCase(java.util.Locale.ROOT)) ? under : k;
     }
 
     // ---------- version 168: where the finger landed for every letter of the word being typed, to read the word she meant when a letter beside the right one was hit ----------
@@ -454,7 +457,7 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         int n = w.length();
         final boolean desi = desiRecent > 0;
         double odd = n < 2 || n > 16 ? 0 : Words.odd(w, desi);
-        if (odd == 0 || letterKeys.size() < 26 || Character.isUpperCase(w.charAt(0)) && !wordAutoCap || !w.substring(1).equals(w.substring(1).toLowerCase(java.util.Locale.ROOT))) return null;
+        if (odd == 0 || undoneOnce.contains(w.toLowerCase(java.util.Locale.ROOT)) || letterKeys.size() < 26 || Character.isUpperCase(w.charAt(0)) && !wordAutoCap || !w.substring(1).equals(w.substring(1).toLowerCase(java.util.Locale.ROOT))) return null;
         List<Taps.Tap> taps = new ArrayList<>();
         int known = 0;
         for (int i = 0; i < n; i++) {
@@ -483,7 +486,9 @@ public class BolchiIME extends InputMethodService implements RecognitionListener
         }
         if (known < n - 1) return null;
         String r = Taps.read(w.toLowerCase(java.util.Locale.ROOT), taps, new Taps.Lexicon() { @Override public double rare(String x) { return Words.rare(x, desi); } }, odd > 90 ? n == 2 ? TAP_NEED + 1.5 : TAP_NEED : TAP_RARE - odd, TAP_LEAD);
-        return r == null ? null : Words.matchCase(w, r);
+        if (r == null) return null;
+        String whole = Words.knownSlip(r) || !Words.isDesi(r) ? Words.fix(r, true) : null;        // "cant" is written "can't", "monday" with its capital
+        return Words.matchCase(w, whole != null && whole.replace("'", "").equalsIgnoreCase(r) ? whole : r);
     }
     private static final double TAP_NEED = -11, TAP_LEAD = 0.7, TAP_RARE = 2.5;     // tried on 900 real spellings, 900 rare English words and 589 words of chat, with her own drift
 
