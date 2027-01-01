@@ -33,6 +33,7 @@ jobs:
         run: |
           read W < tools/phone/jobs/${{ matrix.job }}; echo "Bolchi: $W"
           case $W in
+            SPEED) ;;
             http*) curl -sSfLo bolchi.apk $W;;
             *) git worktree add ../src $W; cd ../src; gradle assembleRelease --no-daemon -q; cp app/build/outputs/apk/release/app-release-unsigned.apk $GITHUB_WORKSPACE/bolchi.apk;;
           esac
@@ -41,4 +42,4 @@ jobs:
         run: bash signing/phone.sh start
       - name: Try it
         if: env.GO
-        run: bash tools/phone/try.sh $PWD/bolchi.apk $(tail -n +2 tools/phone/jobs/${{ matrix.job }})
+        run: if head -1 tools/phone/jobs/${{ matrix.job }} | grep -q SPEED; then bash tools/phone/speed.sh $(tail -n +2 tools/phone/jobs/${{ matrix.job }}); exit; fi; bash tools/phone/try.sh $PWD/bolchi.apk $(tail -n +2 tools/phone/jobs/${{ matrix.job }})

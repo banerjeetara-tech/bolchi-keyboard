@@ -1,0 +1,19 @@
+#f	fast typing
+speed	45 50
+open	chat
+wait	2500
+type	ami aaj office theke late e berobo tumi khabar ta gorom kore rekho 
+key	Send
+type	please send the salary register for december before 5 pm tomorrow 
+key	Send
+type	kal meeting ache 11 tay client er sathe tai report ta ready rakhte hobe 
+key	Send
+type	i have checked the payroll file and the total is 45000 for three people 
+key	Send
+type	tumi ki bari pouche gecho na ekhono rastay acho bolo to 
+key	Send
+type	the team will share the final list on monday and we can close it after that 
+key	Send
+type	rahul ke bolbe kal sokale call korte ami free thakbo 
+key	Send
+wait	1500
